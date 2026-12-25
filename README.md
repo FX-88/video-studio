@@ -1,0 +1,244 @@
+# video-studio
+
+Plugin personale per Claude Code: video animati in italiano, 9:16 e 16:9.
+
+Crea script, voce, animazioni, montaggio, testi SEO e testo per la copertina. Il video si genera in codice sul tuo computer: servono solo un account Claude e internet, nessuna chiave a pagamento.
+
+**Indice:** [Strumenti necessari](#1-strumenti-necessari) · [Mac](#2-preparare-un-mac) · [Linux](#3-preparare-un-pc-linux) · [Installare il plugin](#4-installare-il-plugin) · [Prima configurazione](#5-prima-configurazione) · [Primo video](#6-primo-video) · [Aggiornare e disinstallare](#aggiornare-e-disinstallare) · [Problemi comuni](#problemi-comuni) · [Comandi](#comandi)
+
+## 1. Strumenti necessari
+
+| Strumento | Versione | A cosa serve |
+|---|---|---|
+| Claude Code | recente, con accesso già fatto | esegue il plugin |
+| Git e GitHub CLI (`gh`) | qualsiasi | scaricare questo repository privato |
+| Python | **3.12 o successivo** | voce, montaggio, controlli |
+| Node.js | **20.11 o successivo** | motore delle animazioni, musica, effetti |
+| ffmpeg | completo di sottotitoli (`libass`) | montaggio; con `libvmaf` anche i controlli del giudice video |
+| Browser | Chrome, Chromium, Brave o Edge | disegna i fotogrammi, senza aprire finestre |
+
+Spazio su disco: circa 1,5 GB, più i video. Windows non è supportato.
+
+Il resto (librerie Python, motore video, giudice video) lo scarica il plugin in una sua cartella, senza toccare il sistema.
+
+## 2. Preparare un Mac
+
+Serve [Homebrew](https://brew.sh). Poi:
+
+```bash
+brew install git gh python node ffmpeg-full
+```
+
+Se non hai nessuno dei browser indicati:
+
+```bash
+brew install --cask google-chrome
+```
+
+Se non hai Claude Code:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+`ffmpeg-full` è diverso dal normale `ffmpeg`: contiene i sottotitoli. Il plugin lo trova da solo, anche se Homebrew avvisa che non è nel PATH.
+
+## 3. Preparare un PC Linux
+
+> Non ancora provato su un PC Linux vero. Le istruzioni sono per Ubuntu 24.04 e Debian 13 o successivi: le versioni precedenti hanno un Python troppo vecchio.
+
+```bash
+sudo apt update && sudo apt install git gh curl python3 python3-venv ffmpeg
+```
+
+**Node.js:** controlla la versione con `node --version`. Quella di Ubuntu 24.04 è troppo vecchia: installa la 24 con [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) (`nvm install 24`) o dal [sito di Node](https://nodejs.org/en/download).
+
+**Browser:** consigliato [Google Chrome](https://www.google.com/chrome/) in formato `.deb`.
+
+Se non hai Claude Code:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+## 4. Installare il plugin
+
+Il repository è privato, quindi il computer deve accedere al tuo account GitHub. Si fa una volta sola; quando lo chiede, scegli **GitHub.com**, **HTTPS** e l'accesso dal browser:
+
+```bash
+gh auth login
+```
+
+```bash
+gh auth setup-git
+```
+
+Poi aggiungi il plugin a Claude Code:
+
+```bash
+claude plugin marketplace add TUO-UTENTE/video-studio
+```
+
+```bash
+claude plugin install video-studio@fedes-plugins
+```
+
+## 5. Prima configurazione
+
+Apri Claude Code nella cartella in cui vuoi tenere i lavori (il plugin ci crea dentro `lavori/`):
+
+```bash
+claude
+```
+
+e scrivi:
+
+```text
+/setup
+```
+
+`/setup` fa queste cose:
+
+1. controlla gli strumenti e, se ne manca uno, mostra il comando per installarlo;
+2. scarica le librerie e il motore video (circa 270 MB, qualche minuto);
+3. chiede nicchia, pubblico, voce e preferenze. Puoi anche partire da un documento Google: `/setup --modello` dà il modello, `/setup <link>` lo legge;
+4. mostra il riepilogo e salva solo dopo il tuo ok.
+
+Per ricontrollare tutto senza modificare nulla: `/setup --controlla`.
+
+Il profilo resta sul singolo computer e non va su GitHub: su ogni PC si rifà `/setup`. Con lo stesso documento Google bastano pochi secondi.
+
+## 6. Primo video
+
+```text
+/full-generation Perché il cielo è blu? --auto --economico
+```
+
+Richiede circa 30-40 minuti. I file finiti sono in `~/Movies/video-studio/consegne/<data>/<titolo>` (Linux: `~/Videos/...`): video, `seo.txt`, `copertina-prompt.txt` e fotogramma di riferimento. Il plugin non pubblica nulla da solo.
+
+**Guarda e ascolta sempre il video prima di pubblicarlo:** il plugin controlla fotogrammi e livelli audio, non la pronuncia.
+
+## Aggiornare e disinstallare
+
+Aggiornare, poi riavviare Claude Code:
+
+```bash
+claude plugin marketplace update fedes-plugins && claude plugin update video-studio@fedes-plugins
+```
+
+L'aggiornamento arriva solo se in `.claude-plugin/plugin.json` è cambiata `version`. Se sono cambiate le dipendenze, rilancia `/setup`.
+
+Disinstallare. Senza `--keep-data` si cancellano anche profilo e librerie; i video restano:
+
+```bash
+claude plugin uninstall video-studio@fedes-plugins --keep-data
+```
+
+## Problemi comuni
+
+| Problema | Soluzione |
+|---|---|
+| `marketplace add` dice che il repository non esiste o chiede una password | rifai `gh auth login` e `gh auth setup-git` con l'account che possiede il repository |
+| `/setup` o un altro comando non parte, o parte quello di un altro plugin | usa il nome completo: `/video-studio:setup` |
+| "MANCA Python 3.12+" su Mac dopo l'installazione | chiudi e riapri il terminale, poi controlla `python3 --version` |
+| "MANCA ffmpeg con sottotitoli" su Mac | hai solo `ffmpeg`: installa `ffmpeg-full` |
+| "MANCA Librerie Python" o "Motore video" | rilancia `/setup`: riprende da ciò che manca |
+| "AVVISO libvmaf" | i video si creano lo stesso; il giudice video ha meno misure |
+| La voce non si genera | edge-tts richiede internet: controlla la connessione e riprova |
+| Generazione interrotta | `/full-generation --riprendi` riparte dall'ultima fase completata |
+| Il computer è lento durante il render | è normale: i render vanno in coda, uno per volta e a bassa priorità |
+
+## Comandi
+
+| Compito | Comandi |
+|---|---|
+| **Tutto con un comando** | `/full-generation` |
+| Configurazione | `/setup` |
+| Idee | `/ideas-find`, `/ideas-save`, `/ideas-council` |
+| Script | `/script-short`, `/script-long`, `/script-hooks`, `/script-judge`, `/script-refine` |
+| Voce | `/audio-voice` |
+| Video | `/video-explainer`, `/video-segments`, `/video-judge` |
+| Montaggio | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff` |
+| Copertina | `/thumb-prompt`; con Canva attivo `/thumb-canva` e `/canva-visuals` |
+| SEO | `/seo-package`, `/seo-keywords` |
+| Canale | `/channel-audit`, `/channel-strategy`, `/channel-calendar`, `/channel-competitor`, `/channel-monetize`, `/channel-repurpose` |
+| Canale, con accesso Google | `/channel-analytics`, `/channel-upload`, `/channel-replies` |
+| Social | `/social-captions`, `/social-linkedin` |
+| TikTok, spente | `/social-tiktok-trends`, `/social-tiktok-analytics` |
+| Consegna | `/deliver` |
+
+Ogni comando funziona anche con il prefisso, ad esempio `/video-studio:setup`.
+
+## Chiavi, tutte facoltative
+
+Nessuna serve per creare video.
+
+| Cosa | A cosa serve | Dove si mette |
+|---|---|---|
+| Accesso Google (client OAuth "Desktop") | statistiche, caricamento, commenti YouTube | file `client.json` nella cartella indicata da `/channel-analytics` |
+| Chiave Apify, può avere costi | TikTok | Mac: Portachiavi, servizio `video-studio-apify`. Linux: `sudo apt install libsecret-tools`, poi `secret-tool store --label video-studio service video-studio-apify` |
+| Connettori Google Drive, Docs, Sheets e Canva | documento di `/setup`, foglio idee, consegna, copertine | impostazioni di claude.ai |
+
+Le chiavi non passano da `userConfig`: gli script lanciati dalle skill non potrebbero leggerle. Caricamenti e risposte ai commenti partono solo con una conferma esplicita.
+
+## Sviluppo
+
+Dalla cartella del repository scaricato:
+
+```bash
+python3 -m venv .venv && mkdir -p .data && ln -sfn ../.venv .data/venv
+scripts/vs .data installa
+.venv/bin/python -m unittest discover -s tests
+claude --plugin-dir .
+```
+
+`.venv/`, `.data/` e `lavori/` sono esclusi da git.
+
+## Repo in vendor/
+
+`vendor/sources.txt` elenca repo, commit e cartelle copiate, senza modifiche. Per aggiornarne una cambia il commit e lancia `scripts/aggiorna-vendor.sh nome`, poi rifai i test e un video di prova.
+Le licenze sono in ogni cartella; `tyler-skills` e `llm-council` dichiarano la licenza MIT nel loro README.
+
+## Musica ed effetti
+
+18 brani e 16 effetti sono generati in codice da `vendor/music-engine` e `scripts/effetti.mjs`: nessun costo e nessun diritto da pagare. Il primo uso di un brano richiede qualche secondo, poi resta in cache. Puoi usare anche un tuo file, indicandolo in `style.json` (`"musica": "percorso/brano.mp3"`).
+
+## /full-generation
+
+```
+/full-generation [argomento] [--formato 9:16|16:9|entrambi] [--durata N] [--auto] [--economico] [--canva on|off] [--riprendi]
+```
+
+Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di video, copertina e SEO. I render si mettono in coda e girano a bassa priorità, così il computer resta utilizzabile. Lo stato è in `state.json` e le scelte in `log.md`, nella cartella del lavoro: se si interrompe, `--riprendi` riparte dall'ultima fase completata.
+
+`--economico`: 2 script, un giudice, un solo video completo con lo stile scelto da due provini.
+
+### Consumi misurati
+
+| Prova | Tempo | Token scritti | Token letti dalla cache | Costo a listino API |
+|---|---|---|---|---|
+| `--auto --economico --durata 45`, 9:16, argomento trovato da solo | 33 min | circa 205.000 | circa 10 milioni | 9,79 $ |
+| `--riprendi` dalla sola consegna | 1 min | | | 0,84 $ |
+| Versione completa `--auto --durata 90`, 16:9: 3 script, 2 video, 6 giudizi | circa 40 min | circa 325.000 | circa 13,5 milioni | 16,59 $ |
+
+Le skill singole di testo costano tra 0,10 e 0,50 $, `/ideas-council` circa 1,30 $ (misurate con il modello Sonnet).
+
+Il costo è quello che Claude Code riporta ai prezzi di listino dell'API: con un abbonamento non è un addebito, ma consuma il limite d'uso.
+
+## Voce
+
+La voce è Diego (edge-tts, gratuita, richiede internet). Lo script la dirige con toni tra parentesi quadre, ad esempio `[curioso]` o `[rivelazione]`, e ogni segno di punteggiatura ha una pausa misurata. L'audio originale non viene elaborato: cambi di altezza ed eco la rendevano robotica.
+
+## Giudice video
+
+`/video-judge` usa media-judge con il dizionario italiano. La prima volta scarica circa 500 MB nella cartella dati (Python 3.12, OpenCV e un piccolo riconoscitore di testo). Non trascrive la voce e non scarica modelli per i volti.
+
+## Cosa non è stato provato
+
+- `/setup` con la lettura diretta di un documento Google: provato solo con il testo incollato, perché i connettori Docs e Drive non erano collegati.
+- Consegna su Google Drive reale, foglio delle idee, Canva (`/thumb-canva`, `/canva-visuals`).
+- `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
+- TikTok con una chiave Apify.
+- Linux. `--formato entrambi`.
+- L'audio è misurato, mai ascoltato da chi l'ha prodotto.
+- `/edit-edits` e il collegamento a Edits: Tappa F, da costruire solo su richiesta.

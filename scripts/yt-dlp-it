@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""yt-dlp con titoli in italiano e visualizzazioni corrette.
+
+Con la pagina inglese YouTube traduce i titoli; con quella italiana yt-dlp legge male i numeri abbreviati ("2,8 Mln" diventa 28).
+Negli elenchi prende quindi i titoli dall'italiano e le visualizzazioni dall'inglese.
+"""
+import json
+import os
+import subprocess
+import sys
+
+BIN = os.path.join(os.environ["VS_DATA"], "venv/bin/yt-dlp")
+
+
+def comando(lingua, argomenti):
+    return [BIN, "--extractor-args", f"youtube:lang={lingua}", *argomenti]
+
+
+def unisci(it, en):
+    viste = {v.get("id"): v.get("view_count") for v in (en or {}).get("entries") or []}
+    for v in it.get("entries") or []:
+        v["view_count"] = viste.get(v.get("id"))  # mancante è meglio che sbagliato
+    if en and en.get("channel_follower_count"):
+        it["channel_follower_count"] = en["channel_follower_count"]
+    return it
+
+
+def main():
+    a = sys.argv[1:]
+    if not {"--flat-playlist", "-J"} <= set(a):
+        os.execv(BIN, comando("it", a))
+    p = [subprocess.Popen(comando(l, a), stdout=subprocess.PIPE, stderr=None if l == "it" else subprocess.DEVNULL, text=True) for l in ("it", "en")]
+    it, en = (x.communicate()[0] for x in p)
+    if not it:
+        raise SystemExit(p[0].returncode or 1)
+    try:
+        inglese = json.loads(en)
+    except ValueError:
+        inglese = None
+        print("avviso: visualizzazioni non disponibili", file=sys.stderr)
+    print(json.dumps(unisci(json.loads(it), inglese)))
+    raise SystemExit(p[0].returncode)
+
+
+if __name__ == "__main__":
+    main()

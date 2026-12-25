@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Avvia uno script del plugin con ffmpeg, ambiente virtuale e motore video corretti.
+# Uso: vs <cartella-dati> <comando> [opzioni]   comandi: installa controlla profilo voce segmenti render unisci giudica testi consegna stato cerca youtube pezzi ffmpeg ffprobe
+set -euo pipefail
+[[ $# -ge 2 ]] || { sed -n '2,3p' "$0" >&2; exit 2; }
+export VS_ROOT; VS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export VS_DATA="$1"; comando="$2"; shift 2
+mkdir -p "$VS_DATA"; VS_DATA="$(cd "$VS_DATA" && pwd)"
+export VS_ENGINE="$VS_DATA/explainer-video"
+# Su Mac ffmpeg-full non viene collegato al PATH da Homebrew.
+for d in /opt/homebrew/opt/ffmpeg-full/bin /usr/local/opt/ffmpeg-full/bin; do
+  [[ -x "$d/ffmpeg" ]] && PATH="$d:$PATH"
+done
+export PATH="$VS_DATA/venv/bin:$PATH"
+export EXPLAINER_PYTHON="$VS_DATA/venv/bin/python"
+case "$comando" in
+  installa) exec "$VS_ROOT/scripts/installa.sh" "$@" ;;
+  controlla|profilo) exec python3 "$VS_ROOT/scripts/$comando.py" "$@" ;;
+  voce|segmenti|render|unisci|giudica|testi|consegna|stato|youtube|pezzi)
+    [[ -x "$EXPLAINER_PYTHON" ]] || { echo "Dipendenze mancanti: esegui prima /setup." >&2; exit 3; }
+    exec "$EXPLAINER_PYTHON" "$VS_ROOT/scripts/$comando.py" "$@" ;;
+  ffmpeg|ffprobe) exec "$comando" "$@" ;;
+  cerca)  # ricerca YouTube: parole chiave e opzioni di search_youtube.py, senza scaricare miniature
+    export YT_DLP_BIN="$VS_ROOT/scripts/yt-dlp-it"
+    exec "$EXPLAINER_PYTHON" "$VS_ROOT/vendor/tyler-skills/yt-search/search_youtube.py" "$@" --json --no-thumbnails ;;
+  *) echo "Comando sconosciuto: $comando" >&2; exit 2 ;;
+esac

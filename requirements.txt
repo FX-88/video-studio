@@ -1,0 +1,8 @@
+edge-tts==7.4.2
+numpy==2.5.5
+scipy==1.18.1
+Pillow==13.0.0
+yt-dlp==2026.12.12
+uv==0.14.0
+google-api-python-client==2.198.0
+google-auth-oauthlib==1.4.0

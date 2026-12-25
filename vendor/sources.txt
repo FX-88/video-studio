@@ -1,0 +1,12 @@
+# nome | repo | commit | percorsi copiati (senza modifiche)
+explainer-video|doorlessai/explainer-video|54f8e68ff3c52dd3625be3bac966ed9ecfcc5336|LICENSE package.json package-lock.json core styles skills
+claude-youtube|AgriciDaniel/claude-youtube|6b4b9d94c3b2c0f07058610a7d241fb2cea53c1e|LICENSE skills/claude-youtube
+studio-script|Melvynx/video-agent-skills|537c354e2429210a93b0dba8128624556362465a|LICENSE skills/studio-script
+writers-room|tejalogs/writers-room|2e2dbc0d5919f6658d352101693669afa9a53820|LICENSE skills/writers-room
+media-judge|vargHQ/skills|4810922f26e289cba917f0a1e5c1bb1d8e21548e|LICENSE media-judge
+ponytail|DietrichGebert/ponytail|c01848810e995f356b91dfcf5d1d24fa8c5dda67|LICENSE skills/ponytail
+ffmpeg-skill|ychoi-kr/claude-ffmpeg-skill|b88cb5ce08337ab55c66c67674100b8de29cf232|LICENSE SKILL.md examples
+llm-council|tenfoldmarc/llm-council-skill|0dc03275b0ddf542545da3a9684510fff31df353|README.md SKILL.md
+tyler-skills|tylerprogramming/claude-skills|e4a9c1fb4aec9274b095ebb8954adef66105c076|README.md yt-search yt-save-idea yt-analytics yt-upload yt-replier yt-shorts linkedin-writer tiktok tiktok-analytics
+music-engine|Melvynx/video-agent-skills|537c354e2429210a93b0dba8128624556362465a|LICENSE skills/short-editing/engine/music.mjs skills/short-editing/engine/platform.mjs skills/short-editing/engine/package.json skills/short-editing/engine/lib/chill.js skills/short-editing/engine/lib/chill-styles.js skills/short-editing/engine/lib/chill-synth.js skills/short-editing/engine/lib/dsp.js skills/short-editing/references/music.md
+video-sound|vargHQ/skills|4810922f26e289cba917f0a1e5c1bb1d8e21548e|LICENSE video-sound/SKILL.md video-sound/scripts/sound.py video-sound/references

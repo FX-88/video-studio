@@ -1,0 +1,9 @@
+.venv/
+.data/
+lavori/
+node_modules/
+__pycache__/
+.DS_Store
+profile.md
+*.mp4
+*.wav
