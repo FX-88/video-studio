@@ -15,6 +15,7 @@ Compila ciò che vuoi: solo **nicchia** e **pubblico** sono obbligatori. Non scr
 | Durata 9:16 | | 60 secondi |
 | Durata 16:9 | | 5 minuti |
 | Canva attivo: sì, no | | te lo chiede /setup |
+| Collegamento a Edits (solo Mac): sì, no | | no |
 | Colori | | nessuno |
 | Font | | nessuno |
 | Logo (link) | | nessuno |

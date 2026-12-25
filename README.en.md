@@ -8,7 +8,7 @@ It creates the script, voice, animation, edit, SEO texts and the prompt for the 
 
 > The commands' instructions and the scripts' messages are written in Italian. Claude replies in the language you write in, and the videos can be in any of the six languages. Option names stay Italian: `--formato` (format), `--durata` (seconds), `--lingua` (language), `--economico` (cheaper run), `--riprendi` (resume).
 
-**Contents:** [Requirements](#1-requirements) · [Mac](#2-preparing-a-mac) · [Linux](#3-preparing-a-linux-pc) · [Installing the plugin](#4-installing-the-plugin) · [First setup](#5-first-setup) · [First video](#6-first-video) · [Updating and uninstalling](#updating-and-uninstalling) · [Troubleshooting](#troubleshooting) · [Languages](#languages) · [Stickman](#stickman-videos) · [Commands](#commands)
+**Contents:** [Requirements](#1-requirements) · [Mac](#2-preparing-a-mac) · [Linux](#3-preparing-a-linux-pc) · [Installing the plugin](#4-installing-the-plugin) · [First setup](#5-first-setup) · [First video](#6-first-video) · [Updating and uninstalling](#updating-and-uninstalling) · [Troubleshooting](#troubleshooting) · [Languages](#languages) · [Stickman](#stickman-videos) · [Edits](#touch-ups-in-edits) · [Commands](#commands)
 
 ## 1. Requirements
 
@@ -184,6 +184,33 @@ Adding a language takes one entry in `scripts/lingue.py`. Languages that don't s
 
 The cartoon style uses Remotion: free for individuals and companies with up to 3 employees, paid for larger ones ([licence](https://www.remotion.dev/license)).
 
+## Touch-ups in Edits
+
+`/edit-edits` makes precise touch-ups inside [Edits](https://edits.instagram.com/desktop), Instagram's video editor: text, volumes, cuts, colours. **It is off**: you don't need it to create videos. To turn it on, only on a Mac with Apple silicon:
+
+1. Install Edits from the official website and sign in.
+2. In Edits: Settings > Automation > Enable Automation Server.
+3. Save the token in the Keychain. This command asks for it without showing it; never paste it into the chat:
+
+   ```bash
+   security add-generic-password -U -a "$USER" -s video-studio-edits -w
+   ```
+
+4. In Claude Code: `/setup --edits on`. It tells you if anything is missing. To turn it off: `/setup --edits off`.
+
+Then, for example:
+
+```text
+/edit-edits ~/Movies/video-studio/venere-pezzi lower the music at the end
+```
+
+- It works on a **new** project, created from the pieces made by `/edit-handoff`. If another project of yours is open in Edits, it stops.
+- It cannot delete projects, record from the microphone, publish, or use files outside the pieces folder.
+- After 40 operations it stops and asks whether to continue.
+- While the server is on, anyone with the token can change your projects: turn it off when you don't need it.
+
+Meta does not publish documentation for this connection: an Edits update may change it.
+
 ## Commands
 
 | Task | Commands |
@@ -195,7 +222,7 @@ The cartoon style uses Remotion: free for individuals and companies with up to 3
 | Voice | `/audio-voice` |
 | Video | `/video-explainer`, `/video-segments`, `/video-judge` |
 | Stickman | `/stickman-video`, `/stickman-short`, `/full-generation --style stickman` |
-| Editing | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff` |
+| Editing | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff`; with Edits turned on, `/edit-edits` |
 | Thumbnail | `/thumb-prompt`; with Canva turned on, `/thumb-canva` and `/canva-visuals` |
 | SEO | `/seo-package`, `/seo-keywords` |
 | Channel | `/channel-audit`, `/channel-strategy`, `/channel-calendar`, `/channel-competitor`, `/channel-monetize`, `/channel-repurpose` |
@@ -214,6 +241,7 @@ None is needed to create videos.
 |---|---|---|
 | Google access ("Desktop" OAuth client) | YouTube statistics, uploads, comments | a `client.json` file in the folder shown by `/channel-analytics` |
 | Apify key, may have costs | TikTok | Mac: Keychain, service `video-studio-apify`. Linux: `sudo apt install libsecret-tools`, then `secret-tool store --label video-studio service video-studio-apify` |
+| Edits token, Mac only | `/edit-edits` | Keychain, service `video-studio-edits`: see [Touch-ups in Edits](#touch-ups-in-edits) |
 | Google Drive, Docs, Sheets and Canva connectors | `/setup` document, ideas sheet, delivery, thumbnails | claude.ai settings |
 
 Keys don't go through `userConfig`: the scripts started by the skills could not read them. Uploads and comment replies are sent only after an explicit confirmation.
@@ -281,4 +309,4 @@ The Italian voice is Diego and the English one is Andrew (edge-tts, free, needs 
 - Complete videos in languages other than Italian: the voice was tested in all of them, plus one script in English.
 - Linux. `--formato entrambi`.
 - The non-Italian voices have not been listened to yet. The Italian one has: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
-- `/edit-edits` and the link to Edits: stage F, to be built only on request.
+- `/edit-edits` with the real Edits app: only tested against a fake server that imitates it, based on what other open-source projects verified with versions 454 and 455.

@@ -6,7 +6,7 @@ Plugin personale per Claude Code: video animati in italiano e in altre cinque li
 
 Crea script, voce, animazioni, montaggio, testi SEO e testo per la copertina. Il video si genera in codice sul tuo computer: servono solo un account Claude e internet, nessuna chiave a pagamento.
 
-**Indice:** [Strumenti necessari](#1-strumenti-necessari) · [Mac](#2-preparare-un-mac) · [Linux](#3-preparare-un-pc-linux) · [Installare il plugin](#4-installare-il-plugin) · [Prima configurazione](#5-prima-configurazione) · [Primo video](#6-primo-video) · [Aggiornare e disinstallare](#aggiornare-e-disinstallare) · [Problemi comuni](#problemi-comuni) · [Lingue](#lingue) · [Stickman](#video-stickman) · [Comandi](#comandi)
+**Indice:** [Strumenti necessari](#1-strumenti-necessari) · [Mac](#2-preparare-un-mac) · [Linux](#3-preparare-un-pc-linux) · [Installare il plugin](#4-installare-il-plugin) · [Prima configurazione](#5-prima-configurazione) · [Primo video](#6-primo-video) · [Aggiornare e disinstallare](#aggiornare-e-disinstallare) · [Problemi comuni](#problemi-comuni) · [Lingue](#lingue) · [Stickman](#video-stickman) · [Edits](#ritocchi-in-edits) · [Comandi](#comandi)
 
 ## 1. Strumenti necessari
 
@@ -182,6 +182,33 @@ Per aggiungere una lingua basta una voce in `scripts/lingue.py`. Quelle che non 
 
 Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendenti, a pagamento per quelle più grandi ([licenza](https://www.remotion.dev/license)).
 
+## Ritocchi in Edits
+
+`/edit-edits` fa ritocchi precisi dentro [Edits](https://edits.instagram.com/desktop), l'app di montaggio di Instagram: testi, volumi, tagli, colori. **È spento**: non serve per creare video e si accende così, solo su un Mac con chip Apple.
+
+1. Installa Edits dal sito ufficiale e accedi.
+2. In Edits: Settings > Automation > Enable Automation Server.
+3. Salva il token nel Portachiavi. Questo comando lo chiede senza mostrarlo; non incollarlo mai in chat:
+
+   ```bash
+   security add-generic-password -U -a "$USER" -s video-studio-edits -w
+   ```
+
+4. In Claude Code: `/setup --edits on`. Dice se manca qualcosa. Per spegnere: `/setup --edits off`.
+
+Poi, ad esempio:
+
+```text
+/edit-edits ~/Movies/video-studio/venere-pezzi abbassa la musica nel finale
+```
+
+- Lavora su un progetto **nuovo**, creato con i pezzi di `/edit-handoff`. Se in Edits è aperto un altro tuo progetto si ferma.
+- Non può eliminare progetti, registrare dal microfono, pubblicare o usare file fuori dalla cartella dei pezzi.
+- Dopo 40 operazioni si ferma e chiede se continuare.
+- Finché il server è acceso, chi ha il token può modificare i tuoi progetti: spegnilo quando non ti serve.
+
+Meta non pubblica la documentazione di questo collegamento: un aggiornamento di Edits può cambiarlo.
+
 ## Comandi
 
 | Compito | Comandi |
@@ -193,7 +220,7 @@ Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendent
 | Voce | `/audio-voice` |
 | Video | `/video-explainer`, `/video-segments`, `/video-judge` |
 | Stickman | `/stickman-video`, `/stickman-short`, `/full-generation --style stickman` |
-| Montaggio | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff` |
+| Montaggio | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff`; con Edits acceso `/edit-edits` |
 | Copertina | `/thumb-prompt`; con Canva attivo `/thumb-canva` e `/canva-visuals` |
 | SEO | `/seo-package`, `/seo-keywords` |
 | Canale | `/channel-audit`, `/channel-strategy`, `/channel-calendar`, `/channel-competitor`, `/channel-monetize`, `/channel-repurpose` |
@@ -212,6 +239,7 @@ Nessuna serve per creare video.
 |---|---|---|
 | Accesso Google (client OAuth "Desktop") | statistiche, caricamento, commenti YouTube | file `client.json` nella cartella indicata da `/channel-analytics` |
 | Chiave Apify, può avere costi | TikTok | Mac: Portachiavi, servizio `video-studio-apify`. Linux: `sudo apt install libsecret-tools`, poi `secret-tool store --label video-studio service video-studio-apify` |
+| Token di Edits, solo Mac | `/edit-edits` | Portachiavi, servizio `video-studio-edits`: vedi [Ritocchi in Edits](#ritocchi-in-edits) |
 | Connettori Google Drive, Docs, Sheets e Canva | documento di `/setup`, foglio idee, consegna, copertine | impostazioni di claude.ai |
 
 Le chiavi non passano da `userConfig`: gli script lanciati dalle skill non potrebbero leggerle. Caricamenti e risposte ai commenti partono solo con una conferma esplicita.
@@ -279,4 +307,4 @@ La voce italiana è Diego (edge-tts, gratuita, richiede internet); le altre ling
 - Video completi in lingue diverse dall'italiano: provati la voce in tutte e uno script in inglese.
 - Linux. `--formato entrambi`.
 - Le voci non italiane non sono ancora state ascoltate. Quella italiana sì: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
-- `/edit-edits` e il collegamento a Edits: Tappa F, da costruire solo su richiesta.
+- `/edit-edits` con la vera app Edits: provato solo contro un server finto che la imita, costruito su ciò che altri progetti aperti hanno verificato con le versioni 454 e 455.
