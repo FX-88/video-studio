@@ -80,7 +80,7 @@ gh auth setup-git
 Then add the plugin to Claude Code:
 
 ```bash
-claude plugin marketplace add FX-88/SwissKnifeVideoCreation
+claude plugin marketplace add FX-88/video-studio
 ```
 
 ```bash
@@ -262,7 +262,7 @@ claude --plugin-dir .
 ## Repositories in vendor/
 
 `vendor/sources.txt` lists the repositories, commits and folders copied, unmodified. To update one, change its commit and run `scripts/aggiorna-vendor.sh name`, then rerun the tests and make a trial video.
-The licences are in each folder; `tyler-skills` and `llm-council` state the MIT licence in their README.
+The plugin is MIT licensed ([LICENSE](LICENSE)). The copies in `vendor/` keep their own licence, found in each folder; `tyler-skills` and `llm-council` state the MIT licence in their README.
 
 ## Music and sound effects
 

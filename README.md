@@ -78,7 +78,7 @@ gh auth setup-git
 Poi aggiungi il plugin a Claude Code:
 
 ```bash
-claude plugin marketplace add FX-88/SwissKnifeVideoCreation
+claude plugin marketplace add FX-88/video-studio
 ```
 
 ```bash
@@ -260,7 +260,7 @@ claude --plugin-dir .
 ## Repo in vendor/
 
 `vendor/sources.txt` elenca repo, commit e cartelle copiate, senza modifiche. Per aggiornarne una cambia il commit e lancia `scripts/aggiorna-vendor.sh nome`, poi rifai i test e un video di prova.
-Le licenze sono in ogni cartella; `tyler-skills` e `llm-council` dichiarano la licenza MIT nel loro README.
+Il plugin ha licenza MIT ([LICENSE](LICENSE)). Le copie in `vendor/` mantengono la loro: è in ogni cartella; `tyler-skills` e `llm-council` dichiarano la licenza MIT nel loro README.
 
 ## Musica ed effetti
 
