@@ -1,7 +1,7 @@
 {
   "name": "video-studio",
-  "version": "0.1.0",
-  "description": "Video animati in italiano, 9:16 e 16:9, dallo script al file pronto per i social.",
+  "version": "0.2.0",
+  "description": "Video animati in sei lingue, 9:16 e 16:9, dallo script al file pronto per i social.",
   "author": { "name": "fedes" },
   "license": "UNLICENSED"
 }

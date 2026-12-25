@@ -1,0 +1,21 @@
+---
+name: stickman-short
+description: Crea storie verticali a puntate con omini stilizzati, in cui il pubblico sceglie A o B e la puntata dopo segue la scelta. Usala per serie "decidi tu" e puntate successive. Per spiegazioni e divulgazione c'è stickman-video.
+argument-hint: "[idea della storia | cartella della serie --parte N --scelta A|B] [--lingua it|en|es|fr|de|pt]"
+---
+
+# /stickman-short
+
+Per `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`. Lingua: dal comando, altrimenti dal profilo. Originale: `ORIG` = `${CLAUDE_PLUGIN_ROOT}/vendor/stickman-shorts/skills/stickman-shorts`.
+
+1. Leggi `ORIG/SKILL.md`, `ORIG/references/STORY.md` e `ORIG/references/STYLE.md`. Esempi di scrittura in `${CLAUDE_PLUGIN_ROOT}/vendor/stickman-shorts/stories/`: guarda la struttura, non copiare trame o personaggi.
+2. **Serie nuova**: proponi 3 idee in una riga e fai scegliere. Scrivi in `lavori/AAAA-MM-GG-titolo/`: `serie.md` (trama con tutti i bivi) e `continuita.md` (ora, luogo, oggetti, chi sa cosa). **Puntata successiva**: leggi quei due file e segui la scelta vinta; si apre con l'equivalente di "la maggior parte ha scelto...".
+3. **Puntata**, in `parte-N/`: `script.txt` di 60-90 secondi in seconda persona, frasi brevi, un bivio A/B davvero difficile alla fine. Regia della voce come in `/audio-voice`. Mostralo e chiedi l'ok prima di proseguire.
+4. `VS voce --testo parte-N/script.txt --out parte-N [--lingua XX]`; la prima volta avvisa dei 310 MB e lancia `VS stickman cartoon`; `VS segmenti parte-N --formato 9:16 --motore cartoon`.
+5. Scene secondo la parte "Cartoon" di `${CLAUDE_PLUGIN_ROOT}/modelli/stickman.md`, anche con un agente `video-studio:stickman-builder`. Qui puoi usare anche `../sets/` e, da `../kit/Overlays`, `Hud`, `RuleCard`, `ChoiceCards`, `MostOfYouSaid`: hanno testi inglesi predefiniti (`IMPACT IN`, `MOST OF YOU SAID`, `FOLLOW FOR PART`). Passa testi tradotti dove il componente lo permette, altrimenti riscrivi la scheda in `disegni.tsx`.
+6. `VS render parte-N prova`, guarda i fogli, `finale`, poi `/edit-join`. Musica tesa: `thriller`, `filature`, `compte-a-rebours`.
+7. `/seo-package`: la domanda "A o B?" va nella descrizione e nelle didascalie, non nel video. Aggiorna `continuita.md`.
+
+**Prevalgono sull'originale:** nessun clone della repo e nessun VoiceStudio; una sola voce narrante, che riporta anche le battute; volume e mix li fa `/edit-join`. Per ricreare il formato di un video altrui (`ORIG/references/CLONE-ANY-VIDEO.md`) prendi solo ritmo e struttura, mai testi, personaggi, musica o marchi.
+
+Non pubblicare nulla. Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

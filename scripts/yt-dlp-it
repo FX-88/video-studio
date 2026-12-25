@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""yt-dlp con titoli in italiano e visualizzazioni corrette.
+"""yt-dlp con titoli nella lingua del canale e visualizzazioni corrette. Lingua: VS_LINGUA, altrimenti quella del profilo.
 
-Con la pagina inglese YouTube traduce i titoli; con quella italiana yt-dlp legge male i numeri abbreviati ("2,8 Mln" diventa 28).
-Negli elenchi prende quindi i titoli dall'italiano e le visualizzazioni dall'inglese.
+Con la pagina inglese YouTube traduce i titoli; con le altre yt-dlp legge male i numeri abbreviati ("2,8 Mln" diventa 28).
+Negli elenchi prende quindi i titoli dalla lingua scelta e le visualizzazioni dall'inglese.
 """
 import json
 import os
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lingue
+import profilo
 
 BIN = os.path.join(os.environ["VS_DATA"], "venv/bin/yt-dlp")
 
@@ -27,9 +32,10 @@ def unisci(it, en):
 
 def main():
     a = sys.argv[1:]
-    if not {"--flat-playlist", "-J"} <= set(a):
-        os.execv(BIN, comando("it", a))
-    p = [subprocess.Popen(comando(l, a), stdout=subprocess.PIPE, stderr=None if l == "it" else subprocess.DEVNULL, text=True) for l in ("it", "en")]
+    lingua = lingue.codice(os.environ.get("VS_LINGUA") or profilo.leggi().get("lingua") or "it")
+    if lingua == "en" or not {"--flat-playlist", "-J"} <= set(a):
+        os.execv(BIN, comando(lingua, a))
+    p = [subprocess.Popen(comando(l, a), stdout=subprocess.PIPE, stderr=None if l == lingua else subprocess.DEVNULL, text=True) for l in (lingua, "en")]
     it, en = (x.communicate()[0] for x in p)
     if not it:
         raise SystemExit(p[0].returncode or 1)

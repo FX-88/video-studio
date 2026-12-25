@@ -8,6 +8,8 @@ argument-hint: "[cartella del lavoro o testo]"
 
 Per `$ARGUMENTS`. Leggi il passo 5 di `${CLAUDE_PLUGIN_ROOT}/vendor/tyler-skills/yt-shorts/SKILL.md` solo per la struttura. Tono e pubblico vengono da `${CLAUDE_PLUGIN_DATA}/profile.md`, i fatti da `script.txt` e `sources.md`.
 
+**Lingua:** quella del video (`lingua` in `style.json`), altrimenti `--lingua` o il profilo.
+
 **Adattamenti:** niente hashtag, inviti o argomenti dell'autore; niente X.
 
 | Piattaforma | Forma |

@@ -8,7 +8,7 @@ argument-hint: "[cartella del lavoro]"
 
 Cartella: `$ARGUMENTS`. Leggi `sub-skills/seo.md`, `sub-skills/metadata.md` e `references/seo-playbook.md` in `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/` (per i 9:16 anche `references/shorts-playbook.md`), poi `script.txt`, `sources.md`, `captions.srt` e il profilo.
 
-Scrivi `seo.txt`, testo semplice senza markdown, con questi titoli esatti, ognuno su una riga:
+Scrivi `seo.txt`, testo semplice senza markdown. I contenuti sono nella lingua del video (`lingua` in `style.json`); i titoli delle sezioni restano questi, esatti, ognuno su una riga:
 
 ```
 TITOLO

@@ -28,6 +28,7 @@ COSA EVITARE
 Regole:
 - Ogni prompt funziona da solo, incollato senza spiegazioni: soggetto, azione, espressione, sfondo, inquadratura, luce, stile, colori, spazio vuoto per il testo.
 - L'immagine è **senza scritte**, e il prompt lo dice in italiano ("senza scritte") e in inglese ("no text"). Le parole si aggiungono dopo.
+- `TESTO SULLA COPERTINA` è nella lingua del video (`lingua` in `style.json`).
 - Un soggetto dominante, forte contrasto, leggibile a 160 pixel di larghezza. Testo di massimo 4 parole, che completa il titolo e non lo ripete.
 - Il 9:16 ha una composizione propria, con soggetto e testo lontani dai bordi alto e basso.
 - La copertina mantiene ciò che il video mostra davvero. Niente marchi, personaggi protetti, artisti viventi, persone reali.

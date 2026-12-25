@@ -6,7 +6,7 @@ argument-hint: "[argomento]"
 
 # /seo-keywords
 
-Argomento: `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`.
+Argomento: `$ARGUMENTS`. Lingua: `--lingua XX`, altrimenti quella del profilo; se diversa dal profilo metti `VS_LINGUA=XX` davanti a `VS cerca`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`.
 
 1. Leggi solo la parte su keyword e intento di `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/sub-skills/seo.md`.
 2. Scrivi 8-12 candidate: come le scriverebbe una persona, domande comprese. Verificane l'uso reale con una ricerca sul web.

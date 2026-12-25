@@ -1,10 +1,12 @@
 # video-studio
 
-Plugin personale per Claude Code: video animati in italiano, 9:16 e 16:9.
+**Italiano** · [English](README.en.md)
+
+Plugin personale per Claude Code: video animati in italiano e in altre cinque lingue, 9:16 e 16:9.
 
 Crea script, voce, animazioni, montaggio, testi SEO e testo per la copertina. Il video si genera in codice sul tuo computer: servono solo un account Claude e internet, nessuna chiave a pagamento.
 
-**Indice:** [Strumenti necessari](#1-strumenti-necessari) · [Mac](#2-preparare-un-mac) · [Linux](#3-preparare-un-pc-linux) · [Installare il plugin](#4-installare-il-plugin) · [Prima configurazione](#5-prima-configurazione) · [Primo video](#6-primo-video) · [Aggiornare e disinstallare](#aggiornare-e-disinstallare) · [Problemi comuni](#problemi-comuni) · [Comandi](#comandi)
+**Indice:** [Strumenti necessari](#1-strumenti-necessari) · [Mac](#2-preparare-un-mac) · [Linux](#3-preparare-un-pc-linux) · [Installare il plugin](#4-installare-il-plugin) · [Prima configurazione](#5-prima-configurazione) · [Primo video](#6-primo-video) · [Aggiornare e disinstallare](#aggiornare-e-disinstallare) · [Problemi comuni](#problemi-comuni) · [Lingue](#lingue) · [Stickman](#video-stickman) · [Comandi](#comandi)
 
 ## 1. Strumenti necessari
 
@@ -17,7 +19,7 @@ Crea script, voce, animazioni, montaggio, testi SEO e testo per la copertina. Il
 | ffmpeg | completo di sottotitoli (`libass`) | montaggio; con `libvmaf` anche i controlli del giudice video |
 | Browser | Chrome, Chromium, Brave o Edge | disegna i fotogrammi, senza aprire finestre |
 
-Spazio su disco: circa 1,5 GB, più i video. Windows non è supportato.
+Spazio su disco: circa 1,5 GB, più i video. Facoltativi: 310 MB per lo stile cartoon, 860 MB per tutti gli stili stickman. Windows non è supportato.
 
 Il resto (librerie Python, motore video, giudice video) lo scarica il plugin in una sua cartella, senza toccare il sistema.
 
@@ -144,9 +146,41 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 | "MANCA ffmpeg con sottotitoli" su Mac | hai solo `ffmpeg`: installa `ffmpeg-full` |
 | "MANCA Librerie Python" o "Motore video" | rilancia `/setup`: riprende da ciò che manca |
 | "AVVISO libvmaf" | i video si creano lo stesso; il giudice video ha meno misure |
-| La voce non si genera | edge-tts richiede internet: controlla la connessione e riprova |
+| La voce non si genera | edge-tts richiede internet: controlla la connessione e riprova. Se Microsoft ha tolto una voce, chiedi a `/audio-voice` l'elenco attuale e usa `--voce` |
 | Generazione interrotta | `/full-generation --riprendi` riparte dall'ultima fase completata |
 | Il computer è lento durante il render | è normale: i render vanno in coda, uno per volta e a bassa priorità |
+
+## Lingue
+
+Italiano (`it`), inglese (`en`), spagnolo (`es`), francese (`fr`), tedesco (`de`), portoghese (`pt`).
+
+| Cosa vuoi | Come |
+|---|---|
+| Un solo video in un'altra lingua | aggiungi `--lingua en` a `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video`, `/audio-voice` |
+| Cambiare lingua per tutti i video | `/setup --lingua en` |
+| Sentire le voci di una lingua | `/setup --lingua en`, oppure `/audio-voice` chiedendo le prove |
+
+La lingua vale per script, voce, sottotitoli, testi a schermo, SEO e testo di copertina. I comandi e le spiegazioni restano in italiano. Lo script viene scritto da zero in quella lingua, non tradotto. La voce del profilo si usa solo per la lingua del profilo; per le altre c'è una voce predefinita, che cambi con `--voce`.
+
+Per aggiungere una lingua basta una voce in `scripts/lingue.py`. Quelle che non separano le parole con spazi (cinese, giapponese) non funzionano.
+
+## Video stickman
+
+```text
+/full-generation Perché sbadigliamo? --style stickman --auto
+```
+
+| Stile | Aspetto | Da scaricare |
+|---|---|---|
+| `--style stickman` | omini e schemi disegnati a mano su una lavagna, un tratto alla volta | niente |
+| `--style stickman-cartoon` | personaggi piatti a colori che camminano e usano oggetti | circa 310 MB, la prima volta |
+
+`--style` cambia solo il disegno: script, giudici, voce, musica, copertina, SEO e consegna restano uguali. Crea un solo video invece di due a confronto. Senza `--style` non cambia nulla.
+
+- `/stickman-video`: un video stickman senza tutto il processo. Dà accesso anche agli altri stili di [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--stile B3`), scaricando la skill completa dopo una conferma. Molti richiedono immagini o video generati da servizi a pagamento: il comando lo dice prima.
+- `/stickman-short`: storie a puntate in cui il pubblico sceglie A o B, da [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts).
+
+Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendenti, a pagamento per quelle più grandi ([licenza](https://www.remotion.dev/license)).
 
 ## Comandi
 
@@ -158,6 +192,7 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 | Script | `/script-short`, `/script-long`, `/script-hooks`, `/script-judge`, `/script-refine` |
 | Voce | `/audio-voice` |
 | Video | `/video-explainer`, `/video-segments`, `/video-judge` |
+| Stickman | `/stickman-video`, `/stickman-short`, `/full-generation --style stickman` |
 | Montaggio | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff` |
 | Copertina | `/thumb-prompt`; con Canva attivo `/thumb-canva` e `/canva-visuals` |
 | SEO | `/seo-package`, `/seo-keywords` |
@@ -206,7 +241,8 @@ Le licenze sono in ogni cartella; `tyler-skills` e `llm-council` dichiarano la l
 ## /full-generation
 
 ```
-/full-generation [argomento] [--formato 9:16|16:9|entrambi] [--durata N] [--auto] [--economico] [--canva on|off] [--riprendi]
+/full-generation [argomento] [--formato 9:16|16:9|entrambi] [--durata N] [--lingua it|en|es|fr|de|pt]
+                 [--style stickman|stickman-cartoon] [--auto] [--economico] [--canva on|off] [--riprendi]
 ```
 
 Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di video, copertina e SEO. I render si mettono in coda e girano a bassa priorità, così il computer resta utilizzabile. Lo stato è in `state.json` e le scelte in `log.md`, nella cartella del lavoro: se si interrompe, `--riprendi` riparte dall'ultima fase completata.
@@ -227,11 +263,11 @@ Il costo è quello che Claude Code riporta ai prezzi di listino dell'API: con un
 
 ## Voce
 
-La voce è Diego (edge-tts, gratuita, richiede internet). Lo script la dirige con toni tra parentesi quadre, ad esempio `[curioso]` o `[rivelazione]`, e ogni segno di punteggiatura ha una pausa misurata. L'audio originale non viene elaborato: cambi di altezza ed eco la rendevano robotica.
+La voce italiana è Diego (edge-tts, gratuita, richiede internet); le altre lingue hanno la loro. Lo script la dirige con toni tra parentesi quadre, ad esempio `[curioso]` o `[rivelazione]`, e ogni segno di punteggiatura ha una pausa misurata. L'audio originale non viene elaborato: cambi di altezza ed eco la rendevano robotica.
 
 ## Giudice video
 
-`/video-judge` usa media-judge con il dizionario italiano. La prima volta scarica circa 500 MB nella cartella dati (Python 3.12, OpenCV e un piccolo riconoscitore di testo). Non trascrive la voce e non scarica modelli per i volti.
+`/video-judge` usa media-judge con il dizionario della lingua del video. La prima volta scarica circa 500 MB nella cartella dati (Python 3.12, OpenCV e un piccolo riconoscitore di testo). Non trascrive la voce e non scarica modelli per i volti.
 
 ## Cosa non è stato provato
 
@@ -239,6 +275,8 @@ La voce è Diego (edge-tts, gratuita, richiede internet). Lo script la dirige co
 - Consegna su Google Drive reale, foglio delle idee, Canva (`/thumb-canva`, `/canva-visuals`).
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
 - TikTok con una chiave Apify.
+- Video stickman completi: provati voce, scene, fogli di fotogrammi e codifica di un secondo, mai un video intero con musica e giudice.
+- Video completi in lingue diverse dall'italiano: provati la voce in tutte e uno script in inglese.
 - Linux. `--formato entrambi`.
-- L'audio è misurato, mai ascoltato da chi l'ha prodotto.
+- L'audio è misurato dal plugin, mai ascoltato: l'unico controllo a orecchio è il tuo. Le voci non italiane non le ha ancora ascoltate nessuno.
 - `/edit-edits` e il collegamento a Edits: Tappa F, da costruire solo su richiesta.

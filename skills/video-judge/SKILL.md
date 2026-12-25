@@ -8,7 +8,7 @@ argument-hint: "[cartella del lavoro] [seconda cartella]"
 
 Cartelle: `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`.
 
-1. **Misura** ogni video, in background perché dura circa il doppio del video: `VS giudica video-misura CARTELLA`. Usa media-judge con il dizionario italiano e crea in `CARTELLA/giudizio/` i fogli di fotogrammi e `misure.json`. La prima volta scarica circa 500 MB di librerie. Aggiungi `--con-banding` solo se le sfumature scure sembrano a gradini.
+1. **Misura** ogni video, in background perché dura circa il doppio del video: `VS giudica video-misura CARTELLA`. Usa media-judge con il dizionario della lingua del video e crea in `CARTELLA/giudizio/` i fogli di fotogrammi e `misure.json`. La prima volta scarica circa 500 MB di librerie. Aggiungi `--con-banding` solo se le sfumature scure sembrano a gradini.
 2. **Giudica.** Avvia un agente `video-studio:giudice-video`, mai chi ha costruito il video, con: percorso di `misure.json`, pubblico, file dei voti `giudizio/voti-1.json`. Per due video avviane due in parallelo, uno con ordine A poi B, l'altro con B poi A, e file dei voti in una cartella comune.
    Controlla che i file dei voti esistano prima di proseguire.
 3. **Decidi.** `VS giudica video-decidi CARTELLA-DEI-VOTI`. Un difetto bloccante conta più del punteggio. Se serve il terzo giudice, avvialo.

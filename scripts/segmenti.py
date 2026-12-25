@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Divide la voce in segmenti di 10-20 secondi, solo a fine frase, su fotogrammi interi a 30 fps.
 
-  vs DATI segmenti CARTELLA [--formato 9:16|16:9] [--intero]     --intero: un solo pezzo
+  vs DATI segmenti CARTELLA [--formato 9:16|16:9] [--intero] [--motore lavagna|cartoon]
+
+--intero: un solo pezzo. --motore: chi disegna le scene, se non è explainer-video (stili stickman).
 
 Legge captions.json. Scrive segments.json (descrizione, immagini ed effetti li completa l'agente)
 e, se non esiste, un style.json di partenza. Rilanciandolo, i segmenti rimasti uguali conservano i dati già scritti.
@@ -50,6 +52,7 @@ def main():
     p.add_argument("cartella", type=Path)
     p.add_argument("--formato", choices=list(FORMATI), default="9:16")
     p.add_argument("--intero", action="store_true")
+    p.add_argument("--motore", choices=["lavagna", "cartoon"])
     a = p.parse_args()
     cap = leggi_json(a.cartella / "captions.json")
     f_seg, f_stile = a.cartella / "segments.json", a.cartella / "style.json"
@@ -67,8 +70,8 @@ def main():
     scrivi_json(f_seg, seg)
     if not f_stile.exists():
         prof = profilo.leggi()
-        scrivi_json(f_stile, {"formato": a.formato, "stile": "", "colori": prof.get("colori", "nessuno"), "font": prof.get("font", "nessuno"),
-                              "sottotitoli": {"preset": "kinetic_pop"}, "musica": "arpege", "volume_musica_db": 0, "elementi_ricorrenti": []})
+        scrivi_json(f_stile, {"formato": a.formato, "lingua": cap.get("lingua", "it"), "stile": "", "colori": prof.get("colori", "nessuno"), "font": prof.get("font", "nessuno"),
+                              "sottotitoli": {"preset": "kinetic_pop"}, "musica": "arpege", "volume_musica_db": 0, "elementi_ricorrenti": [], **({"motore": a.motore, "stile": f"stickman-{a.motore}"} if a.motore else {})})
     (a.cartella / "scene").mkdir(exist_ok=True)
     for s in seg:
         d = s["fotogrammi"] / FPS

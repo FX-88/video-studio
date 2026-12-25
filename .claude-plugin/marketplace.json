@@ -3,6 +3,6 @@
   "description": "Plugin personali",
   "owner": { "name": "fedes" },
   "plugins": [
-    { "name": "video-studio", "source": "./", "description": "Video animati in italiano, 9:16 e 16:9, dallo script al file pronto per i social." }
+    { "name": "video-studio", "source": "./", "description": "Video animati in sei lingue, 9:16 e 16:9, dallo script al file pronto per i social." }
   ]
 }

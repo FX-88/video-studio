@@ -22,7 +22,7 @@ In `segments.json` completa per ogni segmento `descrizione` ed `effetti`.
 Applica le regole di `video-scene-code`. Un file `scene/seg-NN.html` per segmento e un solo `scene/disegni.js` con i disegni condivisi: così stile, colori ed elementi restano uguali. `base.js`, `dettagli.js`, `tred.js` e `dati.js` li mette lo script a ogni prova: non scriverli tu.
 
 ```html
-<!doctype html><html lang="it"><meta charset="utf-8"><body><script type="module">
+<!doctype html><html><meta charset="utf-8"><body><script type="module">
 import { prepara, avvia, quando, testo, st, c } from "./base.js";
 prepara(1);                                   // numero del segmento
 const errore = quando("Sembra");              // secondo in cui la voce dice quella parola; il 2° argomento è l'occorrenza
@@ -50,7 +50,7 @@ Finitura (alone, vignettatura, grana, ombra sotto i testi) è automatica; si reg
 
 - Nuova inquadratura ogni 3-5 secondi. Aggancia comparse e contatori a `quando(...)`, non a secondi scritti a mano.
 - Tutto dipende solo dal tempo: mai `Math.random()` o `Date.now()`; usa `createRng` di `/core/runtime/motion.js`.
-- I testi passano da `testo()` o `st.drawText()`, altrimenti il controllo automatico non li vede. Pochi, grandi, in italiano corretto.
+- I testi passano da `testo()` o `st.drawText()`, altrimenti il controllo automatico non li vede. Pochi, grandi, nella lingua del video (`lingua` in `style.json`), con i suoi separatori dei numeri: 1.000 in italiano, 1,000 in inglese.
 - I sottotitoli li disegna già `base.js`: in 9:16 lascia libera la fascia tra y 1400 e 1600, in 16:9 tra 870 e 990. Tieni il resto dentro `st.safe`.
 - Giunture: o stesso sfondo, o stacco netto voluto. Le dissolvenze si fanno dentro una scena, non tra due segmenti.
 - Il primo secondo deve funzionare senza audio. In 9:16 fai coincidere ultima e prima inquadratura, con `fermo: true`, così il video si ripete senza salti.

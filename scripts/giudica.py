@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepara e calcola i giudizi su script e video. I voti li danno gli agenti giudici, qui si misura e si conta.
 
-  vs DATI giudica script-prepara --out CARTELLA [--durata 60] A/ B/ [C/ ...]   ogni cartella contiene script.txt e sources.md
+  vs DATI giudica script-prepara --out CARTELLA [--durata 60] [--lingua en] A/ B/ [C/ ...]   ogni cartella contiene script.txt e sources.md
   vs DATI giudica script-decidi  CARTELLA            legge voti-*.json, scrive il risultato
   vs DATI giudica video-misura   LAVORO [--out CARTELLA] [--video file.mp4]    misure oggettive e fogli di fotogrammi
   vs DATI giudica video-decidi   CARTELLA            legge voti-*.json (uno o due video)
@@ -15,6 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import lingue
 import profilo
 import voce
 from comune import esci, esegui, leggi_json, probe, scrivi_json
@@ -47,12 +48,15 @@ def script_prepara(a):
     ordine = list(a.cartelle)
     random.SystemRandom().shuffle(ordine)  # la lettera non deve suggerire chi l'ha scritto
     chiave, esiti = {}, {}
-    voce_scelta = profilo.leggi().get("voce") or profilo.PREDEFINITI["voce"]
+    try:
+        lingua, voce_scelta = lingue.scegli(a.lingua, profilo.leggi())
+    except ValueError as e:
+        esci(str(e))
     for lettera, c in zip("ABCDE", ordine):
         testo = (c / "script.txt").read_text(encoding="utf-8").strip()
         fonti = (c / "sources.md").read_text(encoding="utf-8") if (c / "sources.md").exists() else ""
         prova = a.out / "voci-di-prova" / lettera  # la durata si misura sull'audio, non sulle parole
-        durata = voce.genera(testo, prova, voce_scelta, {})["durata"]
+        durata = voce.genera(testo, prova, voce_scelta, {}, lingua)["durata"]
         parole = leggi_json(prova / "captions.json")["words"]
         primi = " ".join(p["text"] for p in parole if p["start"] < 3)
         bl = blocchi_script(testo, fonti, durata, a.durata, primi)
@@ -137,7 +141,7 @@ def video_misura(a):
     w, h = (1080, 1920) if verticale else (1920, 1080)
     nomi = {p for x in cap["words"] for p in re.findall(r"[^\W\d_]+", x["text"])}
     env = {**os.environ, "UV_CACHE_DIR": str(Path(os.environ["VS_DATA"]) / "uv"), "UV_PYTHON_INSTALL_DIR": str(Path(os.environ["VS_DATA"]) / "uv-python"),
-           "UV_PYTHON_PREFERENCE": "managed", "MEDIA_JUDGE_THREADS": "6"}
+           "UV_PYTHON_PREFERENCE": "managed", "VS_LINGUA": stile.get("lingua", "it"), "MEDIA_JUDGE_THREADS": "6"}
     env.pop("VIRTUAL_ENV", None)
     comando = ["uv", "run", "--quiet", "--script", str(Path(__file__).parent / "misura_video.py"), "video", str(video), "--out", str(out / "misure"),
                "--allow", ",".join(sorted(nomi)), "--platform", "shorts" if verticale else "youtube", "--size", f"{w}x{h}"]
@@ -180,7 +184,7 @@ def video_decidi(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(required=True)
-    x = s.add_parser("script-prepara"); x.add_argument("cartelle", nargs="+", type=Path); x.add_argument("--out", type=Path, required=True); x.add_argument("--durata", type=float, default=60); x.set_defaults(f=script_prepara)
+    x = s.add_parser("script-prepara"); x.add_argument("cartelle", nargs="+", type=Path); x.add_argument("--out", type=Path, required=True); x.add_argument("--durata", type=float, default=60); x.add_argument("--lingua"); x.set_defaults(f=script_prepara)
     x = s.add_parser("script-decidi"); x.add_argument("cartella", type=Path); x.set_defaults(f=script_decidi)
     x = s.add_parser("video-misura"); x.add_argument("lavoro", type=Path); x.add_argument("--out", type=Path); x.add_argument("--video", type=Path); x.add_argument("--con-banding", action="store_true"); x.set_defaults(f=video_misura)
     x = s.add_parser("video-decidi"); x.add_argument("cartella", type=Path); x.set_defaults(f=video_decidi)

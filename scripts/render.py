@@ -5,6 +5,7 @@
   vs DATI render CARTELLA finale [--solo 1,3]   render 1080p a 30 fps, senza audio
 
 Ogni scena è scene/seg-NN.html. Prima di ogni passaggio aggiorna base.js, dettagli.js, tred.js e dati.js in scene/ (stile, tempi e sottotitoli locali).
+Con "motore" in style.json cambia chi disegna: "lavagna" (scene/seg-NN.py, vedi lavagna.py) o "cartoon" (scene/seg-NN.tsx, vedi modelli/cartoon.tsx).
 """
 import argparse
 import json
@@ -19,6 +20,8 @@ import subprocess
 
 from comune import FORMATI, FPS, coda, esci, esegui, leggi_json, motore, probe, scrivi_json
 
+SCENE = {None: "html", "lavagna": "py", "cartoon": "tsx"}
+
 
 def locali(voci: list, da: float, al: float) -> list:
     """Voci che iniziano nel segmento, con i tempi riportati a zero e chiusi dentro il segmento."""
@@ -32,20 +35,66 @@ def locali(voci: list, da: float, al: float) -> list:
     return out
 
 
+def dati_segmenti(cartella: Path, seg: list) -> list:
+    cap = leggi_json(cartella / "captions.json")
+    return [{"numero": s["numero"], "durata": s["fotogrammi"] / FPS, "effetti": s["effetti"],
+             "parole": locali(cap["words"], s["inizio"], s["fine"]),
+             "sottotitoli": locali(cap["cues"], s["inizio"], s["fine"])} for s in seg]
+
+
 def scrivi_dati(cartella: Path, seg: list, stile: dict):
     for f in ("base.js", "dettagli.js", "tred.js"):
         shutil.copy(Path(os.environ["VS_ROOT"]) / "modelli" / f, cartella / "scene" / f)
-    cap = leggi_json(cartella / "captions.json")
-    dati = [{"numero": s["numero"], "durata": s["fotogrammi"] / FPS, "effetti": s["effetti"],
-             "parole": locali(cap["words"], s["inizio"], s["fine"]),
-             "sottotitoli": locali(cap["cues"], s["inizio"], s["fine"])} for s in seg]
+    dati = dati_segmenti(cartella, seg)
     (cartella / "scene/dati.js").write_text(
         "// Generato da render.py: non modificare.\n"
         f"export const STILE = {json.dumps(stile, ensure_ascii=False)};\n"
         f"export const SEGMENTI = {json.dumps(dati, ensure_ascii=False)};\n", encoding="utf-8")
 
 
-def prova(cartella: Path, s: dict, formato: str) -> tuple:
+def prepara_cartoon(cartella: Path, seg: list, stile: dict):
+    """Progetto Remotion del lavoro: kit e scene copiati, librerie condivise nella cartella dati."""
+    libs, kit = Path(os.environ["VS_DATA"]) / "stickman-shorts/node_modules", Path(os.environ["VS_ROOT"]) / "vendor/stickman-shorts"
+    if not (libs / "remotion").is_dir():
+        esci("motore cartoon non installato: esegui prima  vs DATI stickman cartoon")
+    p = cartella / "remotion"
+    for d in ("kit", "sets"):
+        shutil.copytree(kit / "src" / d, p / "src" / d, dirs_exist_ok=True)
+    shutil.copytree(cartella / "scene", p / "src/scene", dirs_exist_ok=True)
+    shutil.copy(kit / "tsconfig.json", p)
+    shutil.copy(kit / "package.json", p)
+    shutil.copy(Path(os.environ["VS_ROOT"]) / "modelli/cartoon.tsx", p / "src/base.tsx")
+    if not (p / "node_modules").exists():
+        (p / "node_modules").symlink_to(libs)
+    scrivi_json(p / "src/dati.json", {"stile": stile, "segmenti": dati_segmenti(cartella, seg)})
+    pronte = [s["numero"] for s in seg if (cartella / f"scene/seg-{s['numero']:02d}.tsx").exists()]
+    (p / "src/index.tsx").write_text('import { registerRoot } from "remotion";\nimport { radice } from "./base";\n'
+                                     + "".join(f'import S{n} from "./scene/seg-{n:02d}";\n' for n in pronte)
+                                     + f"registerRoot(radice({{ {', '.join(f'{n}: S{n}' for n in pronte)} }}));\n", encoding="utf-8")
+    r = subprocess.run(["node", str(libs / "typescript/bin/tsc"), "--noEmit", "-p", str(p)], capture_output=True, text=True, cwd=p)
+    if r.returncode:
+        esci("errori nelle scene (i percorsi remotion/src/scene sono copie di scene/):\n" + r.stdout[-3000:])
+
+
+def altro_motore(cartella: Path, s: dict, formato: str, nome: str, azione: str, out: Path, puliti: bool = False) -> tuple:
+    """Prova o render con lavagna o cartoon. Restituisce problemi e tempi dei fotogrammi."""
+    n, qui = s["numero"], Path(__file__).parent
+    cmd = ([sys.executable, str(qui / "lavagna.py"), str(cartella), str(n), azione, str(out)] if nome == "lavagna"
+           else ["node", str(qui / "cartoon.mjs"), str(cartella / "remotion"), str(motore()), str(n), azione, str(out), formato])
+    r = subprocess.run(cmd + (["--puliti"] if puliti else []), capture_output=True, text=True)
+    if r.returncode:
+        out.unlink(missing_ok=True)  # mai un file a metà scambiato per buono
+        return [(r.stderr or r.stdout).strip()[-900:]], []
+    e = json.loads(r.stdout.strip().splitlines()[-1])
+    return e["problemi"], e["tempi"]
+
+
+def prova(cartella: Path, s: dict, formato: str, nome: str | None = None) -> tuple:
+    if nome:
+        foglio = cartella / f"provini/seg-{s['numero']:02d}.jpg"
+        foglio.parent.mkdir(exist_ok=True)
+        problemi, tempi = altro_motore(cartella, s, formato, nome, "prova", foglio)
+        return s["numero"], problemi, f"{foglio} (tempi: {', '.join(f'{t:.2f}' for t in tempi)})"
     n, scena = s["numero"], cartella / f"scene/seg-{s['numero']:02d}.html"
     durata = s["fotogrammi"] / FPS
     rc = subprocess.run(["node", str(motore() / "core/render/readcheck.mjs"), str(scena), "--aspect", formato], capture_output=True, text=True)
@@ -71,14 +120,18 @@ def prova(cartella: Path, s: dict, formato: str) -> tuple:
     return n, problemi, f"{foglio} (tempi: {', '.join(map(str, tempi))})"
 
 
-def finale(cartella: Path, s: dict, formato: str, puliti: bool = False) -> tuple:
+def finale(cartella: Path, s: dict, formato: str, puliti: bool = False, nome: str | None = None) -> tuple:
     n = s["numero"]
     out = cartella / f"{'segmenti-puliti' if puliti else 'segmenti'}/seg-{n:02d}.mp4"
     out.parent.mkdir(exist_ok=True)
     tmp = out.with_suffix(".parziale.mp4")
     inizio = time.time()
-    r = subprocess.run(["node", str(motore() / "core/render/render-video.mjs"), str(cartella / f"scene/seg-{n:02d}.html") + ("?senza=sottotitoli" if puliti else ""), "--aspect", formato,
-                        "--fps", str(FPS), "--duration", str(s["fotogrammi"] / FPS), "--out", str(tmp)], capture_output=True, text=True)
+    if nome:
+        note = altro_motore(cartella, s, formato, nome, "finale", tmp, puliti)[0]
+        r = subprocess.CompletedProcess([], 0 if tmp.exists() else 1, "", "\n".join(note))  # con il video fatto le note sono avvisi, già visti nella prova
+    else:
+        r = subprocess.run(["node", str(motore() / "core/render/render-video.mjs"), str(cartella / f"scene/seg-{n:02d}.html") + ("?senza=sottotitoli" if puliti else ""), "--aspect", formato,
+                            "--fps", str(FPS), "--duration", str(s["fotogrammi"] / FPS), "--out", str(tmp)], capture_output=True, text=True)
     problemi = []
     if r.returncode:
         problemi.append(r.stderr.strip()[-600:])
@@ -107,15 +160,21 @@ def main():
     a = p.parse_args()
     cartella = a.cartella.resolve()
     seg, stile = leggi_json(cartella / "segments.json"), leggi_json(cartella / "style.json")
-    scrivi_dati(cartella, seg, stile)
+    nome = stile.get("motore")
+    if nome not in SCENE:
+        esci(f"motore sconosciuto in style.json: {nome}. Ammessi: lavagna, cartoon")
     scelti = {int(x) for x in a.solo.split(",")} if a.solo else {s["numero"] for s in seg}
     lavori = [s for s in seg if s["numero"] in scelti and s["tipo"] == "scena"]
-    mancanti = [s["numero"] for s in lavori if not (cartella / f"scene/seg-{s['numero']:02d}.html").exists()]
+    mancanti = [s["numero"] for s in lavori if not (cartella / f"scene/seg-{s['numero']:02d}.{SCENE[nome]}").exists()]
     if mancanti or not lavori:
-        esci(f"scene mancanti: {mancanti or a.solo}")
+        esci(f"scene .{SCENE[nome]} mancanti: {mancanti or a.solo}")
+    if nome == "cartoon":
+        prepara_cartoon(cartella, seg, stile)
+    elif not nome:
+        scrivi_dati(cartella, seg, stile)
     os.nice(10)  # il computer resta utilizzabile durante il render
     with coda("render"), ThreadPoolExecutor(a.insieme) as ex:
-        esiti = list(ex.map(lambda s: prova(cartella, s, stile["formato"]) if a.azione == "prova" else finale(cartella, s, stile["formato"], a.senza_sottotitoli), lavori))
+        esiti = list(ex.map(lambda s: prova(cartella, s, stile["formato"], nome) if a.azione == "prova" else finale(cartella, s, stile["formato"], a.senza_sottotitoli, nome), lavori))
     if a.azione == "finale" and not a.senza_sottotitoli:
         f = cartella / "tempi-render.json"
         scrivi_json(f, {**(leggi_json(f) if f.exists() else {}), **{str(n): t for n, pr, t in esiti if not pr}})

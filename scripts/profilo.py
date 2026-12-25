@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+import lingue
+
 OBBLIGATORI = ("nicchia", "pubblico")
 PREDEFINITI = {
     "nicchia": "", "pubblico": "",
@@ -63,6 +65,8 @@ def valida(dati: dict) -> dict:
             v = v.lower().replace("ì", "i")
             if v not in SCELTE[k]:
                 raise ValueError(f"'{k}' può valere: {', '.join(sorted(SCELTE[k]))}")
+        if k == "lingua":
+            v = lingue.LINGUE[lingue.codice(v)][0]
         puliti[k] = v
     return puliti
 
@@ -73,7 +77,10 @@ def confronta(nuovi: dict) -> dict:
 
 
 def salva(nuovi: dict) -> dict:
-    dati = {**leggi(), **valida(nuovi)}
+    vecchi, puliti = leggi(), valida(nuovi)
+    dati = {**vecchi, **puliti}
+    if "lingua" in puliti and "voce" not in puliti and puliti["lingua"] != vecchi.get("lingua", PREDEFINITI["lingua"]):
+        dati["voce"] = lingue.LINGUE[lingue.codice(puliti["lingua"])][2]  # la voce vecchia parla un'altra lingua
     mancanti = [k for k in OBBLIGATORI if not dati.get(k)]
     if mancanti:
         raise ValueError(f"Mancano dati obbligatori: {', '.join(mancanti)}")

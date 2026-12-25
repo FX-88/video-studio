@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Voce italiana con i tempi di ogni parola, sopra tts_align.py di explainer-video.
+"""Voce con i tempi di ogni parola, sopra tts_align.py di explainer-video. Lingue in lingue.py.
 
-  vs DATI voce --elenco                                  voci it-IT disponibili adesso
-  vs DATI voce --prove CARTELLA [--extra VOCE ...]       stessa frase letta da ogni voce
-  vs DATI voce --testo script.txt --out CARTELLA [--voce it-IT-...] [--pronuncia mappa.json]
+  vs DATI voce --elenco [--lingua en]                    voci disponibili adesso
+  vs DATI voce --prove CARTELLA [--lingua en] [--extra VOCE ...]   stessa frase letta da ogni voce
+  vs DATI voce --testo script.txt --out CARTELLA [--lingua en] [--voce it-IT-...] [--pronuncia mappa.json]
+
+Senza --lingua vale quella del profilo. La voce del profilo si usa solo per la lingua del profilo.
 
 --pronuncia: {"NASA": "Nasa"} cambia solo ciò che legge la voce, mai i sottotitoli.
 
@@ -21,12 +23,11 @@ from pathlib import Path
 
 import numpy as np
 
+import lingue
 import profilo
 from comune import coda, esci, esegui, leggi_json, scrivi_json
 
-FRASE_PROVA = "Lo sapevi che su Venere un giorno dura più di un anno? Sembra impossibile, ma è tutto vero."
 FINE_FRASE = re.compile(r"[.!?…][\"'»”’)]*$")
-LEGATE = set("il lo la i gli le un uno una di a da in con su per tra fra del dello della dei degli delle al allo alla ai agli alle dal dalla nel nella sul sulla e o che non più se ne".split())
 # velocità %, volume %, durata delle pause (1 = normale). Niente altezza né effetti: rovinano la qualità della voce.
 TONI = {
     "neutro": (0, 0, 1.0), "curioso": (2, 0, 1.0), "energico": (6, 5, .85), "incalzante": (9, 3, .75), "ironico": (1, 0, 1.1),
@@ -75,8 +76,9 @@ def allinea(originali: list, letti: list, parole: list) -> list:
     return out
 
 
-def sottotitoli(parole: list, massimo: int = 5) -> list:
+def sottotitoli(parole: list, massimo: int = 5, lingua: str = "it") -> list:
     """Gruppi brevi che rispettano la punteggiatura, senza parole isolate né articoli a fine riga."""
+    legate = set(lingue.LINGUE[lingua][4].split())
     frasi, frase = [], []
     for i, p in enumerate(parole):
         frase.append(p)
@@ -88,7 +90,7 @@ def sottotitoli(parole: list, massimo: int = 5) -> list:
         righe, inizio = -(-len(frase) // massimo), 0
         for r in range(righe, 0, -1):
             fine = inizio + round((len(frase) - inizio) / r)
-            while r > 1 and fine - inizio > 2 and norm(frase[fine - 1]["text"]) in LEGATE:
+            while r > 1 and fine - inizio > 2 and norm(frase[fine - 1]["text"]) in legate:
                 fine -= 1
             gruppi.append(frase[inizio:fine])
             inizio = fine
@@ -112,8 +114,14 @@ def battute(testo: str) -> list:
     for pezzo in re.split(r"(\[[^\]]*\])", testo):
         m = REGIA.fullmatch(pezzo)
         if not m:
-            if pezzo.split():
-                out.append({"token": pezzo.split(), "tono": tono, "extra": {}})
+            token = []
+            for t in pezzo.split():
+                if norm(t) or not token:
+                    token.append(t)
+                else:  # segno isolato, come "?" in francese: resta con la parola prima
+                    token[-1] += " " + t
+            if token:
+                out.append({"token": token, "tono": tono, "extra": {}})
             continue
         nome = m[1].strip().lower()
         pausa = re.fullmatch(r"pausa (\d+(?:\.\d+)?)", nome)
@@ -211,7 +219,7 @@ def leggi_blocco(i: int, b: dict, voce: str, mappa: dict, tmp: Path) -> tuple:
     return y, [{**p, "start": p["start"] - da, "end": min(p["end"], al) - da} for p in parole]
 
 
-def genera(testo: str, cartella: Path, voce: str, mappa: dict) -> dict:
+def genera(testo: str, cartella: Path, voce: str, mappa: dict, lingua: str = "it") -> dict:
     from scipy.io import wavfile
     cartella.mkdir(parents=True, exist_ok=True)
     try:
@@ -237,16 +245,16 @@ def genera(testo: str, cartella: Path, voce: str, mappa: dict) -> dict:
         grezzo = Path(tmp) / "voce.wav"
         wavfile.write(grezzo, SR, np.concatenate(traccia).astype(np.float32))
         esegui(["ffmpeg", "-y", "-i", grezzo, "-af", f"aformat=channel_layouts=stereo,apad,atrim=0:{t:.4f}", "-ar", SR, "-c:a", "pcm_s16le", cartella / "voice.wav"])
-    cue = sottotitoli(parole)
-    scrivi_json(cartella / "captions.json", {"voice": voce, "duration": round(t, 3), "words": parole, "cues": cue})
+    cue = sottotitoli(parole, lingua=lingua)
+    scrivi_json(cartella / "captions.json", {"voice": voce, "lingua": lingua, "duration": round(t, 3), "words": parole, "cues": cue})
     (cartella / "captions.srt").write_text(srt(cue), encoding="utf-8")
-    return {"durata": round(t, 2), "parole": len(parole), "parole_al_minuto": round(len(parole) / t * 60), "blocchi": len(frasi), "voce": voce}
+    return {"durata": round(t, 2), "parole": len(parole), "parole_al_minuto": round(len(parole) / t * 60), "blocchi": len(frasi), "voce": voce, "lingua": lingua}
 
 
-def voci_italiane() -> list:
+def voci(lingua: str) -> list:
     import edge_tts
     try:
-        return [v for v in asyncio.run(edge_tts.list_voices()) if v["Locale"] == "it-IT"]
+        return [v for v in asyncio.run(edge_tts.list_voices()) if v["Locale"].startswith(lingua + "-")]
     except Exception as e:  # rete assente o servizio cambiato
         esci(f"elenco delle voci non disponibile ({type(e).__name__}: {e})")
 
@@ -259,23 +267,28 @@ def main():
     p.add_argument("--testo", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--voce", default=None)
+    p.add_argument("--lingua", help="predefinita: quella del profilo")
     p.add_argument("--pronuncia", type=Path)
     a = p.parse_args()
+    try:
+        lingua, voce = lingue.scegli(a.lingua, profilo.leggi())
+    except ValueError as e:
+        esci(str(e))
     if a.elenco:
-        for v in voci_italiane():
+        for v in voci(lingua):
             print(v["ShortName"], v["Gender"])
     elif a.prove:
         a.prove.mkdir(parents=True, exist_ok=True)
-        for v in [v["ShortName"] for v in voci_italiane()] + a.extra:
-            genera(FRASE_PROVA, a.prove / v, v, {})
+        locale = lingue.LINGUE[lingua][2][:5]  # solo il paese predefinito: l'inglese ha decine di voci
+        for v in [v["ShortName"] for v in voci(lingua) if v["Locale"] == locale] + a.extra:
+            genera(lingue.LINGUE[lingua][3], a.prove / v, v, {}, lingua)
             esegui(["ffmpeg", "-y", "-i", a.prove / v / "voice.wav", "-b:a", "160k", a.prove / f"{v}.mp3"])
             print(a.prove / f"{v}.mp3")
     elif a.testo and a.out:
         testo = a.testo.read_text(encoding="utf-8").strip()
         if not testo:
             esci(f"{a.testo} è vuoto")
-        voce = a.voce or profilo.leggi().get("voce") or profilo.PREDEFINITI["voce"]
-        print(genera(testo, a.out, voce, leggi_json(a.pronuncia) if a.pronuncia else {}))
+        print(genera(testo, a.out, a.voce or voce, leggi_json(a.pronuncia) if a.pronuncia else {}, lingua))
     else:
         p.error("indica --elenco, --prove oppure --testo con --out")
 

@@ -2,14 +2,16 @@
 # requires-python = ">=3.10,<3.13"
 # dependencies = ["opencv-python-headless>=4.9", "numpy", "pyspellchecker>=0.8", "rapidocr-onnxruntime"]
 # ///
-"""Avvia judge.py di media-judge adattato all'italiano, senza modificare l'originale.
+"""Avvia judge.py di media-judge nella lingua del video (VS_LINGUA), senza modificare l'originale.
 
-- dizionario italiano al posto di quello inglese, accenti e apostrofi compresi;
+- dizionario della lingua giusta, accenti e apostrofi compresi;
 - nessun download di modelli per i volti: i video sono animati;
 - la voce non viene trascritta: i tempi arrivano già dal testo letto, lo script è confrontato alla creazione.
 """
+import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 GIUDICE = Path(__file__).resolve().parent.parent / "vendor/media-judge/media-judge/scripts"
@@ -22,11 +24,14 @@ import spellchecker  # noqa: E402
 _Originale = spellchecker.SpellChecker
 
 
-class Italiano(_Originale):
+def piatta(p):
+    return "".join(c for c in unicodedata.normalize("NFD", p) if not unicodedata.combining(c))
+
+
+class Dizionario(_Originale):
     def __init__(self, *a, **k):
-        super().__init__(language="it", distance=k.get("distance", 2))
-        senza = str.maketrans("àèéìíòóùú", "aeeiioouu")
-        self._piatte = {w.translate(senza) for w in self.word_frequency.words()}  # l'OCR perde spesso gli accenti
+        super().__init__(language=os.environ.get("VS_LINGUA", "it"), distance=k.get("distance", 2))
+        self._piatte = {piatta(w) for w in self.word_frequency.words()}  # l'OCR perde spesso gli accenti
 
     def known(self, parole):
         noti = set(super().known(parole))
@@ -35,12 +40,12 @@ class Italiano(_Originale):
             if b in self._piatte or re.fullmatch(r"[\d.,%]+(m|km|ª|º)?", b):
                 noti.add(b)
             elif "'" in b or "’" in b:  # l'acqua, un'alba, dall'altra
-                if all(len(x) < 3 or x in self._piatte or super(Italiano, self).known([x]) for x in re.split("['’]", b)):
+                if all(len(x) < 3 or x in self._piatte or super(Dizionario, self).known([x]) for x in re.split("['’]", b)):
                     noti.add(b)
         return noti
 
 
-spellchecker.SpellChecker = Italiano
+spellchecker.SpellChecker = Dizionario
 mj_text._words = lambda s: re.findall(r"[^\W\d_](?:[^\W\d_]|['’])*[^\W\d_]|[^\W\d_]", " ".join(c for c in s.split() if not re.search(r"[/@_]|\w\.\w", c)))
 mj_common.fetch_model = lambda nome, url: None
 
