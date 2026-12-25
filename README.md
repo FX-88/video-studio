@@ -76,7 +76,7 @@ gh auth setup-git
 Poi aggiungi il plugin a Claude Code:
 
 ```bash
-claude plugin marketplace add TUO-UTENTE/video-studio
+claude plugin marketplace add FX-88/SwissKnifeVideoCreation
 ```
 
 ```bash
