@@ -278,5 +278,5 @@ La voce italiana è Diego (edge-tts, gratuita, richiede internet); le altre ling
 - Video stickman completi: provati voce, scene, fogli di fotogrammi e codifica di un secondo, mai un video intero con musica e giudice.
 - Video completi in lingue diverse dall'italiano: provati la voce in tutte e uno script in inglese.
 - Linux. `--formato entrambi`.
-- L'audio è misurato dal plugin, mai ascoltato: l'unico controllo a orecchio è il tuo. Le voci non italiane non le ha ancora ascoltate nessuno.
+- Le voci non italiane non sono ancora state ascoltate. Quella italiana sì: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
 - `/edit-edits` e il collegamento a Edits: Tappa F, da costruire solo su richiesta.

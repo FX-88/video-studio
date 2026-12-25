@@ -280,5 +280,5 @@ The Italian voice is Diego and the English one is Andrew (edge-tts, free, needs 
 - Complete stickman videos: voice, scenes, contact sheets and one-second encodes were tested, never a whole video with music and judge.
 - Complete videos in languages other than Italian: the voice was tested in all of them, plus one script in English.
 - Linux. `--formato entrambi`.
-- The plugin measures the audio but never listens to it: yours is the only check by ear. Nobody has listened to the non-Italian voices yet.
+- The non-Italian voices have not been listened to yet. The Italian one has: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
 - `/edit-edits` and the link to Edits: stage F, to be built only on request.
