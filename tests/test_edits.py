@@ -136,7 +136,7 @@ class ProvaEdits(unittest.TestCase):
         self.assertEqual(self.vs("chiama", self.p, dati=[["clips", {}]] * 40)[0], 0)
         c, o = self.vs("chiama", self.p, dati=[["clips", {}]])
         self.assertEqual(c, 1); self.assertIn("chiedi se continuare", o)
-        self.assertEqual(self.vs("chiama", self.p, "--continua", dati=[["clips", {}]])[0], 0)
+        self.assertEqual(self.vs("chiama", self.p, "--continue", dati=[["clips", {}]])[0], 0)
 
     def test_errore_a_meta_ferma_il_gruppo(self):
         self.vs("importa", self.p); self.f.errore = "setVolume"

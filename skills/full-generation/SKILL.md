@@ -1,7 +1,7 @@
 ---
 name: full-generation
 description: Crea un video completo da solo, dall'argomento alla consegna, con più agenti in parallelo. Parte solo quando lo chiama l'utente.
-argument-hint: "[argomento] [--formato 9:16|16:9|entrambi] [--durata N] [--lingua it|en|es|fr|de|pt] [--style stickman|stickman-cartoon] [--auto] [--economico] [--canva on|off] [--riprendi]"
+argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--lang it|en|es|fr|de|pt] [--style stickman|stickman-cartoon] [--auto] [--economy] [--canva on|off] [--resume]"
 disable-model-invocation: true
 ---
 
@@ -17,7 +17,7 @@ Argomenti: `$ARGUMENTS`
 
 - `--auto`: nessuna domanda. Ogni scelta va in `VS stato log C "scelta: motivo"`.
 - Senza `--auto`: al massimo una domanda sull'argomento, se manca, e una conferma dopo lo script finale. Tutte le domande le fai tu, prima di avviare gli agenti.
-- Ogni fase: `VS stato fase C NOME inizia`, poi `finita --nota "..."` oppure `fallita --nota "..."`. Dopo 2 tentativi il comando rifiuta: fermati e spiega il problema in parole semplici.
+- Ogni fase: `VS stato fase C NOME inizia`, poi `finita --note "..."` oppure `fallita --note "..."`. Dopo 2 tentativi il comando rifiuta: fermati e spiega il problema in parole semplici.
 - Avvia gli agenti dello stesso gruppo **insieme, nello stesso messaggio**, e aspetta che finiscano tutti. Verifica che i file promessi esistano davvero prima di chiudere la fase.
 - Se un agente fallisce, rilancia solo quello. Se resta un solo risultato utile su più, prosegui e scrivilo.
 - Mai pubblicare nulla sui social.
@@ -26,16 +26,16 @@ Argomenti: `$ARGUMENTS`
 ## Fase 0: preparazione
 
 1. `VS controlla`. Se il profilo manca o è incompleto: con `--auto` fermati e segnalalo, altrimenti proponi `/setup`. Se mancano dipendenze, fermati e indica `/setup`.
-2. `--riprendi`: `VS stato riprendi`, poi salta alla fase `prossima` con formato, durata e opzioni salvate. Riusa ciò che c'è: non rifare le fasi finite.
-3. Formato e durata: dal comando, altrimenti dal profilo. Canva: `--canva` vale solo per questo video, altrimenti il profilo. Se è spento, non cercare nemmeno il connettore.
-4. **Lingua**: `--lingua`, altrimenti `lingua` del profilo. Vale per script, voce, testi a schermo, SEO e testo di copertina: dilla a ogni agente e passa `--lingua XX` a `voce` e `script-prepara`. Con l'utente parla nella sua lingua.
+2. `--resume`: `VS stato riprendi`, poi salta alla fase `prossima` con formato, durata e opzioni salvate. Riusa ciò che c'è: non rifare le fasi finite.
+3. Formato e durata: dal comando, altrimenti dal profilo (`entrambi` nel profilo = `both`). Canva: `--canva` vale solo per questo video, altrimenti il profilo. Se è spento, non cercare nemmeno il connettore.
+4. **Lingua**: `--lang`, altrimenti `lingua` del profilo. Vale per script, voce, testi a schermo, SEO e testo di copertina: dilla a ogni agente e passa `--lang XX` a `voce` e `script-prepara`. Con l'utente parla nella sua lingua.
 5. **`--style`**: senza, tutto procede come sotto. Con `stickman` (lavagna) o `stickman-cartoon` cambia **solo la fase 4**, vedi in fondo. Un altro valore non esiste: con `--auto` fermati e dillo, altrimenti fai scegliere.
 
 ## Fase 1: argomento
 
 Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `da fare` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in corso`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
 
-`VS stato nuovo "argomento" --formato F --durata N --opzioni "lingua=XX style=... auto economico"` crea `C` (solo le opzioni usate). Poi chiudi la fase `argomento`.
+`VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... auto economy"` crea `C` (solo le opzioni usate). Poi chiudi la fase `argomento`.
 
 ## Fase 2: script
 
@@ -49,15 +49,15 @@ Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la ri
 
 ## Fase 3: voce
 
-`VS voce --testo C/script.txt --out C/voce --lingua XX [--pronuncia C/pronuncia.json]`, **una volta sola**. Se la durata supera del 10% quella richiesta, torna a `script-refine` una volta.
+`VS voce --text C/script.txt --out C/voce --lang XX [--pronunciation C/pronuncia.json]`, **una volta sola**. Se la durata supera del 10% quella richiesta, torna a `script-refine` una volta.
 
 ## Fase 4: video
 
 Con `--style` salta questa sezione e usa "`--style stickman`" in fondo.
 
 1. Scegli due stili adatti all'argomento in `style-catalog.md` (`${CLAUDE_PLUGIN_ROOT}/vendor/explainer-video/skills/explainer-video/references/`): uno **2D** e uno **3D**. Non ripetere lo stile dell'ultimo lavoro. Scegli anche due musiche diverse.
-2. Prepara `C/video-2d` e `C/video-3d`: in ognuna copia `voice.wav`, `captions.json`, `captions.srt`, `script.txt`, `sources.md`, poi `VS segmenti CARTELLA --formato F`.
-   Con `entrambi`, ogni agente impagina le stesse scene per i due formati, in due cartelle (`video-2d-9x16`, `video-2d-16x9`): composizioni proprie, non ritagli.
+2. Prepara `C/video-2d` e `C/video-3d`: in ognuna copia `voice.wav`, `captions.json`, `captions.srt`, `script.txt`, `sources.md`, poi `VS segmenti CARTELLA --format F`.
+   Con `both`, ogni agente impagina le stesse scene per i due formati, in due cartelle (`video-2d-9x16`, `video-2d-16x9`): composizioni proprie, non ritagli.
 3. Se Canva è attivo, prima la skill `video-studio:canva-visuals`, una volta sola, per entrambi.
 4. Due agenti `video-studio:video-builder` in parallelo, uno per stile. I render si mettono in coda da soli.
 5. Skill `video-studio:video-judge` sui due video. Se il vincitore ha difetti bloccanti o importanti, fai correggere **solo quei segmenti** a un `video-builder`, massimo 2 volte.
@@ -82,7 +82,7 @@ Mostra, in breve:
 
 Ricorda che il video si può rifinire a mano con i segmenti separati nella cartella del lavoro, e che nulla è stato pubblicato.
 
-## `--economico`
+## `--economy`
 
 - 2 script (curiosità e controcorrente) e un solo giudice.
 - Un solo video completo. Un agente `video-builder` prepara un **provino** del segmento 1 in ciascuno dei due stili, in `C/provino-2d` e `C/provino-3d`. Guarda i due fogli, scegli lo stile migliore con una riga di motivo in `log.md`, poi un `video-builder` completa solo quello in `C/video`, riusando il suo provino.
@@ -92,10 +92,10 @@ Ricorda che il video si può rifinire a mano con i segmenti separati nella carte
 
 Sostituisce la fase 4. Un solo motore, isolato dagli altri stili: niente `style-catalog.md`, `video-builder` o `canva-visuals`.
 
-1. `stickman` usa il motore `lavagna`, `stickman-cartoon` il motore `cartoon`. Per `cartoon` lancia prima `VS stickman cartoon` (la prima volta scarica circa 310 MB: scrivilo nel log).
-2. Prepara `C/video-stickman` con gli stessi file del punto 2 della fase 4, poi `VS segmenti C/video-stickman --formato F --motore lavagna|cartoon`. Con `entrambi`, due cartelle (`video-stickman-9x16`, `video-stickman-16x9`), ognuna con la sua composizione.
-3. Un agente `video-studio:stickman-builder` per cartella, con motore, lingua e pubblico. Nessun secondo video a confronto e nessun provino, nemmeno con `--economico`.
-4. Skill `video-studio:video-judge` sul video: approva o indica i difetti. Correzioni solo sui segmenti interessati, sempre con `stickman-builder`, massimo 2 volte (1 con `--economico`).
+1. `stickman` usa il motore `whiteboard`, `stickman-cartoon` il motore `cartoon`. Per `cartoon` lancia prima `VS stickman cartoon` (la prima volta scarica circa 310 MB: scrivilo nel log).
+2. Prepara `C/video-stickman` con gli stessi file del punto 2 della fase 4, poi `VS segmenti C/video-stickman --format F --engine whiteboard|cartoon`. Con `both`, due cartelle (`video-stickman-9x16`, `video-stickman-16x9`), ognuna con la sua composizione.
+3. Un agente `video-studio:stickman-builder` per cartella, con motore, lingua e pubblico. Nessun secondo video a confronto e nessun provino, nemmeno con `--economy`.
+4. Skill `video-studio:video-judge` sul video: approva o indica i difetti. Correzioni solo sui segmenti interessati, sempre con `stickman-builder`, massimo 2 volte (1 con `--economy`).
 
 Nel resoconto finale scrivi lo stile al posto del confronto tra due video.
 

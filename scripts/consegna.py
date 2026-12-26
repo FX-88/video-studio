@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Raccoglie i file finali in AAAA-MM-GG/titolo-breve/, in locale e, se possibile, su Google Drive. Non sovrascrive mai.
 
-  vs DATI consegna LAVORO [LAVORO-ALTRO-FORMATO] --titolo "Titolo breve" [--in CARTELLA] [--drive CARTELLA]
+  vs DATI consegna LAVORO [LAVORO-ALTRO-FORMATO] --title "Titolo breve" [--in CARTELLA] [--drive CARTELLA]
 
 Google Drive: usa la cartella dell'app Google Drive per Mac, se installata. --drive indica una sottocartella o un percorso completo.
 """
@@ -68,7 +68,7 @@ def raccogli(lavori: list) -> dict:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("lavori", nargs="+", type=Path)
-    p.add_argument("--titolo", required=True)
+    p.add_argument("--title", dest="titolo", required=True)
     p.add_argument("--in", dest="base", type=Path)
     p.add_argument("--drive")
     a = p.parse_args()

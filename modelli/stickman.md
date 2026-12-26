@@ -4,10 +4,10 @@ Due motori che sostituiscono **solo il disegno delle scene**. Script, voce, segm
 
 | Motore | Aspetto | Quando |
 |---|---|---|
-| `lavagna` | omini e schemi disegnati un tratto alla volta su bianco, scritte a mano | spiegare un'idea, un confronto, una causa |
+| `whiteboard` | omini e schemi disegnati un tratto alla volta su bianco, scritte a mano | spiegare un'idea, un confronto, una causa |
 | `cartoon` | personaggi piatti a colori su fondi scuri, camminano e afferrano oggetti | raccontare una storia, un caso, una situazione |
 
-`VS segmenti CARTELLA --formato F --motore lavagna` (o `cartoon`) prepara la cartella; il motore resta scritto in `style.json`. Poi `VS render CARTELLA prova`, **guarda ogni foglio**, correggi (massimo 3 giri), `VS render CARTELLA finale`, `/edit-join`. Non usare `base.js`, `dettagli.js`, `tred.js` o gli stili di explainer-video.
+`VS segmenti CARTELLA --format F --engine whiteboard` (o `cartoon`) prepara la cartella; il motore resta scritto in `style.json`. Poi `VS render CARTELLA prova`, **guarda ogni foglio**, correggi (massimo 3 giri), `VS render CARTELLA finale`, `/edit-join`. Non usare `base.js`, `dettagli.js`, `tred.js` o gli stili di explainer-video.
 
 Il testo a schermo e le scritte sono nella `lingua` di `style.json`. Mai `random` o l'orologio: tutto dipende dal tempo. Non copiare personaggi, storie o disegni degli esempi originali.
 

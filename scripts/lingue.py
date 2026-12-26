@@ -1,6 +1,6 @@
 """Lingue dei video. Per aggiungerne una basta una voce in LINGUE (serve una lingua che separi le parole con spazi)."""
 
-# Microsoft cambia le voci nel tempo: se una predefinita sparisce, "vs DATI voce --elenco --lingua xx" mostra quelle attuali.
+# Microsoft cambia le voci nel tempo: se una predefinita sparisce, "vs DATI voce --list --lang xx" mostra quelle attuali.
 # nome, altri nomi accettati, voce predefinita di edge-tts, frase di prova, parole da non lasciare a fine riga nei sottotitoli
 LINGUE = {
     "it": ("italiano", "italian", "it-IT-DiegoNeural", "Lo sapevi che su Venere un giorno dura più di un anno? Sembra impossibile, ma è tutto vero.",

@@ -4,11 +4,11 @@
   vs DATI edits stato                            che cosa manca per usarlo
   vs DATI edits importa    PEZZI                 crea un progetto NUOVO con i pezzi di "vs DATI pezzi"
   vs DATI edits strumenti  PEZZI parola          strumenti ammessi che contengono la parola, con gli argomenti
-  vs DATI edits chiama     PEZZI [--continua] < x.json    più modifiche in una volta: [["addText", {"text": "Ciao", ...}], ...]
+  vs DATI edits chiama     PEZZI [--continue] < x.json    più modifiche in una volta: [["addText", {"text": "Ciao", ...}], ...]
   vs DATI edits fotogrammi PEZZI 1.5,4,9         foglio di controllo del montaggio
   vs DATI edits esporta    PEZZI                 esporta in PEZZI/edits/ e verifica il file
 
-Lavora solo sul progetto creato da "importa" e solo con file dentro PEZZI. Dopo 40 chiamate si ferma: --continua ne concede altre 40.
+Lavora solo sul progetto creato da "importa" e solo con file dentro PEZZI. Dopo 40 chiamate si ferma: --continue ne concede altre 40.
 Il token sta nel Portachiavi (servizio "video-studio-edits"): lo salva l'utente e non viene mai stampato.
 Edits non ha documentazione pubblica: nomi e comportamenti vengono dalle versioni 454-455, schema 2026.10.19-1.
 """
@@ -180,7 +180,7 @@ def progetto(pezzi: Path) -> tuple:
 
 def conta(pezzi: Path, s: dict, quante: int):
     if s["chiamate"] + quante > s["limite"]:
-        esci(f"{s['chiamate']} chiamate già fatte su {s['limite']}: ne servono altre {quante}. Fermati, riassumi all'utente e chiedi se continuare; solo dopo il suo sì usa --continua.")
+        esci(f"{s['chiamate']} chiamate già fatte su {s['limite']}: ne servono altre {quante}. Fermati, riassumi all'utente e chiedi se continuare; solo dopo il suo sì usa --continue.")
     s["chiamate"] += quante
     scrivi_json(pezzi / "edits.json", s)  # prima di eseguire: un errore a metà conta comunque
 
@@ -333,7 +333,7 @@ def main():
         elif nome == "fotogrammi":
             x.add_argument("tempi")
         elif nome == "chiama":
-            x.add_argument("--continua", action="store_true", help="solo dopo il sì dell'utente: altre 40 chiamate")
+            x.add_argument("--continue", dest="continua", action="store_true", help="solo dopo il sì dell'utente: altre 40 chiamate")
     a = p.parse_args()
     if a.cmd != "stato" and profilo.leggi().get("edits") != "si":
         esci("il collegamento a Edits è spento. Si accende con /setup --edits on")

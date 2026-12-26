@@ -7,7 +7,7 @@ argument-hint: "[cartella del lavoro]"
 # /deliver
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}" consegna CARTELLA [CARTELLA-ALTRO-FORMATO] --titolo "Titolo breve"
+"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}" consegna CARTELLA [CARTELLA-ALTRO-FORMATO] --title "Titolo breve"
 ```
 
 Servono il video finito, `copertina-prompt.txt`, `copertina-riferimento.png` e `seo.txt`: se mancano, prima `/thumb-prompt` e `/seo-package`.

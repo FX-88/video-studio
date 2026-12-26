@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Prepara i pezzi separati di un video, da rifinire a mano in Edits o in un altro programma.
 
-  vs DATI pezzi LAVORO [--titolo "Nome"] [--senza-sottotitoli] [--in CARTELLA]
+  vs DATI pezzi LAVORO [--title "Nome"] [--no-captions] [--in CARTELLA]
 
---senza-sottotitoli rifà il render dei segmenti senza testo parlato a schermo: serve circa un minuto ogni 3 di video.
+--no-captions rifà il render dei segmenti senza testo parlato a schermo: serve circa un minuto ogni 3 di video.
 """
 import argparse
 import json
@@ -21,13 +21,13 @@ from testi import video_di
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("lavoro", type=Path)
-    p.add_argument("--titolo")
-    p.add_argument("--senza-sottotitoli", action="store_true")
+    p.add_argument("--title", dest="titolo")
+    p.add_argument("--no-captions", dest="senza_sottotitoli", action="store_true")
     p.add_argument("--in", dest="base", type=Path)
     a = p.parse_args()
     l = a.lavoro.resolve()
     seg, video, suoni = leggi_json(l / "segments.json"), video_di(l), l / "unione/mix_stems"
-    if a.senza_sottotitoli and subprocess.run([sys.executable, str(Path(__file__).parent / "render.py"), str(l), "finale", "--senza-sottotitoli"]).returncode:
+    if a.senza_sottotitoli and subprocess.run([sys.executable, str(Path(__file__).parent / "render.py"), str(l), "finale", "--no-captions"]).returncode:
         esci("render senza sottotitoli non riuscito")
     origine = l / ("segmenti-puliti" if a.senza_sottotitoli else "segmenti")
     base = a.base or Path.home() / ("Movies" if platform.system() == "Darwin" else "Videos") / "video-studio"

@@ -2,9 +2,9 @@
 """Motore "lavagna": omini e schemi disegnati un tratto alla volta su fondo bianco. Usa il kit B9 di stickman-video-director.
 
   lavagna.py CARTELLA N prova  foglio.jpg
-  lavagna.py CARTELLA N finale video.mp4 [--puliti]
+  lavagna.py CARTELLA N finale video.mp4 [--clean]
 
-Lo chiama render.py quando style.json ha "motore": "lavagna". La scena è scene/seg-NN.py con una funzione scena(L); vedi Lavagna.
+Lo chiama render.py quando style.json ha "motore": "whiteboard". La scena è scene/seg-NN.py con una funzione scena(L); vedi Lavagna.
 """
 import argparse
 import importlib.util
@@ -346,7 +346,7 @@ def finale(L, cue, fotogrammi, formato, out: Path):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("cartella", type=Path); a.add_argument("n", type=int); a.add_argument("azione", choices=["prova", "finale"]); a.add_argument("out", type=Path); a.add_argument("--puliti", action="store_true")
+    a.add_argument("cartella", type=Path); a.add_argument("n", type=int); a.add_argument("azione", choices=["prova", "finale"]); a.add_argument("out", type=Path); a.add_argument("--clean", dest="puliti", action="store_true")
     a = a.parse_args()
     L, cue, fotogrammi, formato = carica(a.cartella.resolve(), a.n)
     problemi = L.problemi()

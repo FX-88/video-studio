@@ -1,14 +1,14 @@
 ---
 name: script-long
 description: Scrive lo script parlato, in italiano o in un'altra lingua, per un video lungo 16:9 animato (YouTube), con ricerca e fonti. Usala per video orizzontali di più minuti. Non per Shorts, Reels o TikTok.
-argument-hint: "[argomento] [--lingua it|en|es|fr|de|pt]"
+argument-hint: "[argomento] [--lang it|en|es|fr|de|pt]"
 ---
 
 # /script-long
 
 Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
 
-**Lingua:** quella indicata con `--lingua`, altrimenti `lingua` del profilo (italiano, inglese, spagnolo, francese, tedesco, portoghese). Tutto ciò che sente o legge il pubblico è in quella lingua, scritto direttamente e non tradotto; le fonti possono essere in qualsiasi lingua. Con l'utente parla nella sua. Passa `--lingua` a ogni comando `voce`.
+**Lingua:** quella indicata con `--lang`, altrimenti `lingua` del profilo (italiano, inglese, spagnolo, francese, tedesco, portoghese). Tutto ciò che sente o legge il pubblico è in quella lingua, scritto direttamente e non tradotto; le fonti possono essere in qualsiasi lingua. Con l'utente parla nella sua. Passa `--lang` a ogni comando `voce`.
 
 1. Leggi `${CLAUDE_PLUGIN_DATA}/profile.md`. Se non esiste, proponi `/setup` e fermati. Nicchia, pubblico, tono e durata (`durata_16x9`) vengono da lì, non chiederli.
 2. Leggi `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/sub-skills/script.md` e il riferimento `retention-scripting-guide.md` in `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/references/`. Segui la struttura: gancio in tre parti (colpo, promessa, posta in gioco), blocchi che finiscono con un'anticipazione, secondo gancio verso il 60%, controlli finali.

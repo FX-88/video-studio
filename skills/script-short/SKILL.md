@@ -1,14 +1,14 @@
 ---
 name: script-short
 description: Scrive lo script parlato, in italiano o in un'altra lingua, per un video breve 9:16 animato (Shorts, Reels, TikTok), con ricerca e fonti. Usala quando serve uno script fino a 3 minuti. Non per video 16:9 lunghi né per la sola didascalia.
-argument-hint: "[argomento] [--lingua it|en|es|fr|de|pt]"
+argument-hint: "[argomento] [--lang it|en|es|fr|de|pt]"
 ---
 
 # /script-short
 
 Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
 
-**Lingua:** quella indicata con `--lingua`, altrimenti `lingua` del profilo (italiano, inglese, spagnolo, francese, tedesco, portoghese). Tutto ciò che sente o legge il pubblico è in quella lingua, scritto direttamente e non tradotto; le fonti possono essere in qualsiasi lingua. Con l'utente parla nella sua. Passa `--lingua` a ogni comando `voce`.
+**Lingua:** quella indicata con `--lang`, altrimenti `lingua` del profilo (italiano, inglese, spagnolo, francese, tedesco, portoghese). Tutto ciò che sente o legge il pubblico è in quella lingua, scritto direttamente e non tradotto; le fonti possono essere in qualsiasi lingua. Con l'utente parla nella sua. Passa `--lang` a ogni comando `voce`.
 
 1. Leggi `${CLAUDE_PLUGIN_DATA}/profile.md`. Se non esiste, proponi `/setup` e fermati. Non chiedere nulla che il profilo contiene già: nicchia, pubblico, obiettivo e durata vengono da lì.
 2. Leggi `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/sub-skills/shorts.md` e i riferimenti che indica, in `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/references/`. Segui la sua struttura: gancio in 1-3 secondi, cambio visivo almeno ogni 3 secondi, finale che si ricollega all'inizio.

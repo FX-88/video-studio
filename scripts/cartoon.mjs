@@ -1,5 +1,5 @@
 // Prova e render di un segmento "cartoon" con Remotion. Lo chiama render.py.
-// Uso: node cartoon.mjs <progetto remotion> <motore explainer> <n> prova|finale <uscita> <formato> [--puliti]
+// Uso: node cartoon.mjs <progetto remotion> <motore explainer> <n> prova|finale <uscita> <formato> [--clean]
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -22,7 +22,7 @@ try {
   const serveUrl = await bundle({ entryPoint: path.join(progetto, "src/index.tsx"), outDir: path.join(tmp, "sito"), enableCaching: true });
   const problemi = [];
   const comuni = {
-    serveUrl, inputProps: { puliti: opzione === "--puliti" }, browserExecutable: findChromeExecutable(), chromeMode: "chrome-for-testing", logLevel: "error",
+    serveUrl, inputProps: { puliti: opzione === "--clean" }, browserExecutable: findChromeExecutable(), chromeMode: "chrome-for-testing", logLevel: "error",
     onBrowserLog: (l) => l.type === "error" && problemi.push(l.text.slice(0, 300)),
   };
   const composition = await selectComposition({ ...comuni, id: `seg-${n}` });

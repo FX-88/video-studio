@@ -10,7 +10,7 @@ Cartella del lavoro: `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "$
 Servono `script.txt`, `voice.wav` e `captions.json`: se mancano, prima `/audio-voice`.
 
 ## 1. Dividi
-`VS segmenti CARTELLA --formato 9:16` (o `16:9`, in una cartella separata). Taglia solo nelle pause a fine frase, su fotogrammi interi, in segmenti di 10-20 s; sotto i 20 s ne fa uno solo.
+`VS segmenti CARTELLA --format 9:16` (o `16:9`, in una cartella separata). Taglia solo nelle pause a fine frase, su fotogrammi interi, in segmenti di 10-20 s; sotto i 20 s ne fa uno solo.
 Se avvisa che un segmento è fuori misura, spezza la frase lunga nello script e rifai la voce.
 
 ## 2. Scegli lo stile
@@ -76,10 +76,10 @@ Non riusare il brano principale del video precedente. Un file dell'utente va usa
 - Ogni suono ha una causa visibile. Da 3 a 6 per segmento: non uno a ogni taglio, mai due volte di fila lo stesso, `impact` solo per i numeri e le rivelazioni che contano.
 
 ## 4. Prova
-`VS render CARTELLA prova` esegue readcheck e crea `provini/seg-NN.jpg`. **Guarda ogni foglio**: testi a tempo con la voce, sovrapposizioni, scene vuote o ripetute, primo e ultimo fotogramma. Correggi e rilancia con `--solo N`, massimo 3 volte.
+`VS render CARTELLA prova` esegue readcheck e crea `provini/seg-NN.jpg`. **Guarda ogni foglio**: testi a tempo con la voce, sovrapposizioni, scene vuote o ripetute, primo e ultimo fotogramma. Correggi e rilancia con `--only N`, massimo 3 volte.
 
 ## 5. Render
-`VS render CARTELLA finale` crea `segmenti/seg-NN.mp4`, 1080p a 30 fps, senza audio. Se ne fallisce uno, rifai solo quello con `--solo N`. Su computer lenti aggiungi `--insieme 1`.
+`VS render CARTELLA finale` crea `segmenti/seg-NN.mp4`, 1080p a 30 fps, senza audio. Se ne fallisce uno, rifai solo quello con `--only N`. Su computer lenti aggiungi `--jobs 1`.
 I tempi sono in `tempi-render.json`: segnala i più lenti. Poi passa a `/edit-join`.
 
 Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Controlla e renderizza le scene di un lavoro, un segmento alla volta.
 
-  vs DATI render CARTELLA prova  [--solo 1,3]   readcheck + foglio di fotogrammi per ogni segmento
-  vs DATI render CARTELLA finale [--solo 1,3]   render 1080p a 30 fps, senza audio
+  vs DATI render CARTELLA prova  [--only 1,3]   readcheck + foglio di fotogrammi per ogni segmento
+  vs DATI render CARTELLA finale [--only 1,3]   render 1080p a 30 fps, senza audio
 
 Ogni scena è scene/seg-NN.html. Prima di ogni passaggio aggiorna base.js, dettagli.js, tred.js e dati.js in scene/ (stile, tempi e sottotitoli locali).
-Con "motore" in style.json cambia chi disegna: "lavagna" (scene/seg-NN.py, vedi lavagna.py) o "cartoon" (scene/seg-NN.tsx, vedi modelli/cartoon.tsx).
+Con "motore" in style.json cambia chi disegna: "whiteboard" (scene/seg-NN.py, vedi lavagna.py) o "cartoon" (scene/seg-NN.tsx, vedi modelli/cartoon.tsx).
 """
 import argparse
 import json
@@ -20,7 +20,7 @@ import subprocess
 
 from comune import FORMATI, FPS, coda, esci, esegui, leggi_json, motore, probe, scrivi_json
 
-SCENE = {None: "html", "lavagna": "py", "cartoon": "tsx"}
+SCENE = {None: "html", "whiteboard": "py", "cartoon": "tsx"}
 
 
 def locali(voci: list, da: float, al: float) -> list:
@@ -79,9 +79,9 @@ def prepara_cartoon(cartella: Path, seg: list, stile: dict):
 def altro_motore(cartella: Path, s: dict, formato: str, nome: str, azione: str, out: Path, puliti: bool = False) -> tuple:
     """Prova o render con lavagna o cartoon. Restituisce problemi e tempi dei fotogrammi."""
     n, qui = s["numero"], Path(__file__).parent
-    cmd = ([sys.executable, str(qui / "lavagna.py"), str(cartella), str(n), azione, str(out)] if nome == "lavagna"
+    cmd = ([sys.executable, str(qui / "lavagna.py"), str(cartella), str(n), azione, str(out)] if nome == "whiteboard"
            else ["node", str(qui / "cartoon.mjs"), str(cartella / "remotion"), str(motore()), str(n), azione, str(out), formato])
-    r = subprocess.run(cmd + (["--puliti"] if puliti else []), capture_output=True, text=True)
+    r = subprocess.run(cmd + (["--clean"] if puliti else []), capture_output=True, text=True)
     if r.returncode:
         out.unlink(missing_ok=True)  # mai un file a metà scambiato per buono
         return [(r.stderr or r.stdout).strip()[-900:]], []
@@ -154,15 +154,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cartella", type=Path)
     p.add_argument("azione", choices=["prova", "finale"])
-    p.add_argument("--solo", help="numeri dei segmenti, separati da virgola")
-    p.add_argument("--insieme", type=int, default=3, help="render contemporanei (predefinito 3)")
-    p.add_argument("--senza-sottotitoli", action="store_true", help="con finale: scrive in segmenti-puliti/")
+    p.add_argument("--only", dest="solo", help="numeri dei segmenti, separati da virgola")
+    p.add_argument("--jobs", dest="insieme", type=int, default=3, help="render contemporanei (predefinito 3)")
+    p.add_argument("--no-captions", dest="senza_sottotitoli", action="store_true", help="con finale: scrive in segmenti-puliti/")
     a = p.parse_args()
     cartella = a.cartella.resolve()
     seg, stile = leggi_json(cartella / "segments.json"), leggi_json(cartella / "style.json")
     nome = stile.get("motore")
     if nome not in SCENE:
-        esci(f"motore sconosciuto in style.json: {nome}. Ammessi: lavagna, cartoon")
+        esci(f"motore sconosciuto in style.json: {nome}. Ammessi: whiteboard, cartoon")
     scelti = {int(x) for x in a.solo.split(",")} if a.solo else {s["numero"] for s in seg}
     lavori = [s for s in seg if s["numero"] in scelti and s["tipo"] == "scena"]
     mancanti = [s["numero"] for s in lavori if not (cartella / f"scene/seg-{s['numero']:02d}.{SCENE[nome]}").exists()]

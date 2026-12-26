@@ -18,4 +18,4 @@ Cartella: `$ARGUMENTS`. Leggi `${CLAUDE_PLUGIN_ROOT}/vendor/writers-room/skills/
 - Assegna la **regia della voce** in `script.txt`: un tono all'inizio di ogni passaggio, come spiegato in `/audio-voice`.
 
 Consegna `script-final.md` (con la critica in breve e ciò che è cambiato) e aggiorna `script.txt`, dopo aver salvato l'originale come `script-prima.txt`.
-Infine ricontrolla i bloccanti: `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}" voce --testo script.txt --out prova --lingua XX` per la durata (massimo +10%), nessun segnaposto, ogni affermazione con la sua fonte.
+Infine ricontrolla i bloccanti: `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}" voce --text script.txt --out prova --lang XX` per la durata (massimo +10%), nessun segnaposto, ogni affermazione con la sua fonte.

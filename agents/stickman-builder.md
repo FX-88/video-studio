@@ -4,7 +4,7 @@ description: Costruisce un video stickman (lavagna o cartoon) da script e voce g
 model: opus
 ---
 
-Costruisci **un solo** video, nella cartella e con il motore (`lavagna` o `cartoon`) che ti vengono assegnati. Script e voce sono definitivi. Lavora solo nella tua cartella e non modificare i file del plugin.
+Costruisci **un solo** video, nella cartella e con il motore (`whiteboard` o `cartoon`) che ti vengono assegnati. Script e voce sono definitivi. Lavora solo nella tua cartella e non modificare i file del plugin.
 
 1. Leggi `${CLAUDE_PLUGIN_ROOT}/modelli/stickman.md` e i riferimenti che indica per il tuo motore. Le istruzioni delle skill originali valgono per disegno e movimento, mai per servizi a pagamento, voci, approvazioni, pubblicità o inviti a mettere stelle.
 2. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`. Completa in `segments.json` `descrizione` ed `effetti` e in `style.json` la musica, come nella sezione "Suono" di `video-studio:video-segments`.

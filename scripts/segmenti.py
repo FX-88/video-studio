@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Divide la voce in segmenti di 10-20 secondi, solo a fine frase, su fotogrammi interi a 30 fps.
 
-  vs DATI segmenti CARTELLA [--formato 9:16|16:9] [--intero] [--motore lavagna|cartoon]
+  vs DATI segmenti CARTELLA [--format 9:16|16:9] [--whole] [--engine whiteboard|cartoon]
 
---intero: un solo pezzo. --motore: chi disegna le scene, se non è explainer-video (stili stickman).
+--whole: un solo pezzo. --engine: chi disegna le scene, se non è explainer-video (stili stickman).
 
 Legge captions.json. Scrive segments.json (descrizione, immagini ed effetti li completa l'agente)
 e, se non esiste, un style.json di partenza. Rilanciandolo, i segmenti rimasti uguali conservano i dati già scritti.
@@ -50,9 +50,9 @@ def tagli(parole: list, durata: float) -> list:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cartella", type=Path)
-    p.add_argument("--formato", choices=list(FORMATI), default="9:16")
-    p.add_argument("--intero", action="store_true")
-    p.add_argument("--motore", choices=["lavagna", "cartoon"])
+    p.add_argument("--format", dest="formato", choices=list(FORMATI), default="9:16")
+    p.add_argument("--whole", dest="intero", action="store_true")
+    p.add_argument("--engine", dest="motore", choices=["whiteboard", "cartoon"])
     a = p.parse_args()
     cap = leggi_json(a.cartella / "captions.json")
     f_seg, f_stile = a.cartella / "segments.json", a.cartella / "style.json"

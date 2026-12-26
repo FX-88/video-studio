@@ -1,12 +1,12 @@
 # video-studio
 
-[Italiano](README.md) · **English**
+[Italiano](README.md) · **English** · [How it works](DOC.md)
 
 Personal Claude Code plugin: animated videos in six languages, 9:16 and 16:9.
 
 It creates the script, voice, animation, edit, SEO texts and the prompt for the thumbnail. Videos are drawn in code on your own computer: all you need is a Claude account and an internet connection, no paid keys.
 
-> The commands' instructions and the scripts' messages are written in Italian. Claude replies in the language you write in, and the videos can be in any of the six languages. Option names stay Italian: `--formato` (format), `--durata` (seconds), `--lingua` (language), `--economico` (cheaper run), `--riprendi` (resume).
+> The commands' instructions and the scripts' messages are written in Italian. Claude replies in the language you write in, and the videos can be in any of the six languages. All `--options` are in English.
 
 **Contents:** [Requirements](#1-requirements) · [Mac](#2-preparing-a-mac) · [Linux](#3-preparing-a-linux-pc) · [Installing the plugin](#4-installing-the-plugin) · [First setup](#5-first-setup) · [First video](#6-first-video) · [Updating and uninstalling](#updating-and-uninstalling) · [Troubleshooting](#troubleshooting) · [Languages](#languages) · [Stickman](#stickman-videos) · [Edits](#touch-ups-in-edits) · [Commands](#commands)
 
@@ -105,17 +105,17 @@ and type:
 
 1. checks the tools and, if one is missing, shows the command to install it;
 2. downloads the libraries and the video engine (about 270 MB, a few minutes);
-3. asks for your niche, audience, voice and preferences. You can also start from a Google document: `/setup --modello` gives you the template, `/setup <link>` reads it;
+3. asks for your niche, audience, voice and preferences. You can also start from a Google document: `/setup --template` gives you the template, `/setup <link>` reads it;
 4. shows a summary and saves only after you confirm.
 
-To make videos in English by default, run `/setup --lingua en` afterwards. To check everything again without changing anything: `/setup --controlla`.
+To make videos in English by default, run `/setup --lang en` afterwards. To check everything again without changing anything: `/setup --check`.
 
 Your profile stays on that computer and never goes to GitHub: run `/setup` again on each PC. With the same Google document it takes a few seconds.
 
 ## 6. First video
 
 ```text
-/full-generation Why is the sky blue? --lingua en --auto --economico
+/full-generation Why is the sky blue? --lang en --auto --economy
 ```
 
 It takes about 30-40 minutes. The finished files are in `~/Movies/video-studio/consegne/<date>/<title>` (Linux: `~/Videos/...`): video, `seo.txt`, `copertina-prompt.txt` (thumbnail prompt) and a reference frame. The plugin never publishes anything by itself.
@@ -148,8 +148,8 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 | "MANCA ffmpeg con sottotitoli" on a Mac | you only have `ffmpeg`: install `ffmpeg-full` |
 | "MANCA Librerie Python" or "Motore video" | run `/setup` again: it picks up what is missing |
 | "AVVISO libvmaf" | videos are still created; the video judge has fewer measurements |
-| The voice is not generated | edge-tts needs the internet: check your connection and try again. If Microsoft has removed a voice, ask `/audio-voice` for the current list and use `--voce` |
-| Generation was interrupted | `/full-generation --riprendi` resumes from the last completed phase |
+| The voice is not generated | edge-tts needs the internet: check your connection and try again. If Microsoft has removed a voice, ask `/audio-voice` for the current list and use `--voice` |
+| Generation was interrupted | `/full-generation --resume` resumes from the last completed phase |
 | The computer is slow while rendering | this is normal: renders are queued, one at a time and at low priority |
 
 ## Languages
@@ -158,18 +158,18 @@ Italian (`it`), English (`en`), Spanish (`es`), French (`fr`), German (`de`), Po
 
 | What you want | How |
 |---|---|
-| A single video in another language | add `--lingua en` to `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video` or `/audio-voice` |
-| Change the language of every video | `/setup --lingua en` |
-| Hear the voices of a language | `/setup --lingua en`, or ask `/audio-voice` for samples |
+| A single video in another language | add `--lang en` to `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video` or `/audio-voice` |
+| Change the language of every video | `/setup --lang en` |
+| Hear the voices of a language | `/setup --lang en`, or ask `/audio-voice` for samples |
 
-The language applies to script, voice, subtitles, on-screen text, SEO and thumbnail text. The script is written from scratch in that language, not translated. The profile's voice is used only for the profile's language; the others have a default voice, which you can change with `--voce`.
+The language applies to script, voice, subtitles, on-screen text, SEO and thumbnail text. The script is written from scratch in that language, not translated. The profile's voice is used only for the profile's language; the others have a default voice, which you can change with `--voice`.
 
 Adding a language takes one entry in `scripts/lingue.py`. Languages that don't separate words with spaces (Chinese, Japanese) don't work.
 
 ## Stickman videos
 
 ```text
-/full-generation Why do we yawn? --lingua en --style stickman --auto
+/full-generation Why do we yawn? --lang en --style stickman --auto
 ```
 
 | Style | Look | Download |
@@ -179,7 +179,7 @@ Adding a language takes one entry in `scripts/lingue.py`. Languages that don't s
 
 `--style` changes only the drawing: script, judges, voice, music, thumbnail, SEO and delivery stay the same. It creates one video instead of comparing two. Without `--style` nothing changes.
 
-- `/stickman-video`: a stickman video without the whole process. It also gives access to the other styles of [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--stile B3`), downloading the complete skill after you confirm. Many of them need images or videos generated by paid services: the command tells you beforehand.
+- `/stickman-video`: a stickman video without the whole process. It also gives access to the other styles of [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--style B3`), downloading the complete skill after you confirm. Many of them need images or videos generated by paid services: the command tells you beforehand.
 - `/stickman-short`: episodic stories in which the audience picks A or B, from [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts).
 
 The cartoon style uses Remotion: free for individuals and companies with up to 3 employees, paid for larger ones ([licence](https://www.remotion.dev/license)).
@@ -271,21 +271,21 @@ The plugin is MIT licensed ([LICENSE](LICENSE)). The copies in `vendor/` keep th
 ## /full-generation
 
 ```
-/full-generation [topic] [--formato 9:16|16:9|entrambi] [--durata N] [--lingua it|en|es|fr|de|pt]
-                 [--style stickman|stickman-cartoon] [--auto] [--economico] [--canva on|off] [--riprendi]
+/full-generation [topic] [--format 9:16|16:9|both] [--duration N] [--lang it|en|es|fr|de|pt]
+                 [--style stickman|stickman-cartoon] [--auto] [--economy] [--canva on|off] [--resume]
 ```
 
-`entrambi` means both formats. The script writers, the judges, the two video builders, and thumbnail and SEO work in parallel. Renders are queued and run at low priority, so the computer stays usable. The state is in `state.json` and the decisions in `log.md`, in the work folder: if it is interrupted, `--riprendi` resumes from the last completed phase.
+The script writers, the judges, the two video builders, and thumbnail and SEO work in parallel. Renders are queued and run at low priority, so the computer stays usable. The state is in `state.json` and the decisions in `log.md`, in the work folder: if it is interrupted, `--resume` resumes from the last completed phase.
 
-`--economico`: 2 scripts, one judge, and a single complete video whose style is chosen from two samples.
+`--economy`: 2 scripts, one judge, and a single complete video whose style is chosen from two samples.
 
 ### Measured usage
 
 | Run | Time | Tokens written | Tokens read from cache | Cost at API list price |
 |---|---|---|---|---|
-| `--auto --economico --durata 45`, 9:16, topic found by itself | 33 min | about 205,000 | about 10 million | $9.79 |
-| `--riprendi` from delivery only | 1 min | | | $0.84 |
-| Full version `--auto --durata 90`, 16:9: 3 scripts, 2 videos, 6 judgements | about 40 min | about 325,000 | about 13.5 million | $16.59 |
+| `--auto --economy --duration 45`, 9:16, topic found by itself | 33 min | about 205,000 | about 10 million | $9.79 |
+| `--resume` from delivery only | 1 min | | | $0.84 |
+| Full version `--auto --duration 90`, 16:9: 3 scripts, 2 videos, 6 judgements | about 40 min | about 325,000 | about 13.5 million | $16.59 |
 
 Single text skills cost between $0.10 and $0.50, `/ideas-council` about $1.30 (measured with the Sonnet model).
 
@@ -305,8 +305,8 @@ The Italian voice is Diego and the English one is Andrew (edge-tts, free, needs 
 - Delivery to a real Google Drive, the ideas sheet, Canva (`/thumb-canva`, `/canva-visuals`).
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` with a real account: only the checks and the block without confirmation were tested.
 - TikTok with an Apify key.
-- Complete stickman videos: voice, scenes, contact sheets and one-second encodes were tested, never a whole video with music and judge.
+- A full-length stickman video and an A/B series with several episodes: a 16-second cartoon clip was completed with voice, music, effects and technical checks, but without the judge's score.
 - Complete videos in languages other than Italian: the voice was tested in all of them, plus one script in English.
-- Linux. `--formato entrambi`.
+- Linux. `--format both`.
 - The non-Italian voices have not been listened to yet. The Italian one has: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
 - `/edit-edits` with the real Edits app: only tested against a fake server that imitates it, based on what other open-source projects verified with versions 454 and 455.

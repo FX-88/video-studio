@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Stato di un lavoro di /full-generation: fasi, tentativi, ripresa, registro.
 
-  vs DATI stato nuovo "argomento" [--formato 9:16] [--durata 60] [--opzioni "auto economico"] [--in lavori]
-  vs DATI stato fase CARTELLA NOME inizia|finita|fallita [--nota "..."]
+  vs DATI stato nuovo "argomento" [--format 9:16] [--duration 60] [--options "auto economy"] [--in lavori]
+  vs DATI stato fase CARTELLA NOME inizia|finita|fallita [--note "..."]
   vs DATI stato riprendi [CARTELLA] [--in lavori]     prima fase da fare dell'ultimo lavoro incompleto
   vs DATI stato log CARTELLA "scelta fatta e perché"
   vs DATI stato argomenti                             argomenti già usati
@@ -92,8 +92,8 @@ def riprendi(cartella: Path | None, base: Path) -> dict:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
-    x = s.add_parser("nuovo"); x.add_argument("argomento"); x.add_argument("--formato", choices=["9:16", "16:9", "entrambi"], default="9:16"); x.add_argument("--durata", type=float, default=60); x.add_argument("--opzioni", default=""); x.add_argument("--in", dest="base", type=Path, default=Path("lavori"))
-    x = s.add_parser("fase"); x.add_argument("cartella", type=Path); x.add_argument("nome"); x.add_argument("azione", choices=["inizia", "finita", "fallita"]); x.add_argument("--nota", default="")
+    x = s.add_parser("nuovo"); x.add_argument("argomento"); x.add_argument("--format", dest="formato", choices=["9:16", "16:9", "both"], default="9:16"); x.add_argument("--duration", dest="durata", type=float, default=60); x.add_argument("--options", dest="opzioni", default=""); x.add_argument("--in", dest="base", type=Path, default=Path("lavori"))
+    x = s.add_parser("fase"); x.add_argument("cartella", type=Path); x.add_argument("nome"); x.add_argument("azione", choices=["inizia", "finita", "fallita"]); x.add_argument("--note", dest="nota", default="")
     x = s.add_parser("riprendi"); x.add_argument("cartella", type=Path, nargs="?"); x.add_argument("--in", dest="base", type=Path, default=Path("lavori"))
     x = s.add_parser("log"); x.add_argument("cartella", type=Path); x.add_argument("testo")
     s.add_parser("argomenti")

@@ -1,6 +1,6 @@
 # video-studio
 
-**Italiano** · [English](README.en.md)
+**Italiano** · [English](README.en.md) · [Come funziona](DOC.md#video-studio-come-funziona)
 
 Plugin personale per Claude Code: video animati in italiano e in altre cinque lingue, 9:16 e 16:9.
 
@@ -103,17 +103,17 @@ e scrivi:
 
 1. controlla gli strumenti e, se ne manca uno, mostra il comando per installarlo;
 2. scarica le librerie e il motore video (circa 270 MB, qualche minuto);
-3. chiede nicchia, pubblico, voce e preferenze. Puoi anche partire da un documento Google: `/setup --modello` dà il modello, `/setup <link>` lo legge;
+3. chiede nicchia, pubblico, voce e preferenze. Puoi anche partire da un documento Google: `/setup --template` dà il modello, `/setup <link>` lo legge;
 4. mostra il riepilogo e salva solo dopo il tuo ok.
 
-Per ricontrollare tutto senza modificare nulla: `/setup --controlla`.
+Per ricontrollare tutto senza modificare nulla: `/setup --check`.
 
 Il profilo resta sul singolo computer e non va su GitHub: su ogni PC si rifà `/setup`. Con lo stesso documento Google bastano pochi secondi.
 
 ## 6. Primo video
 
 ```text
-/full-generation Perché il cielo è blu? --auto --economico
+/full-generation Perché il cielo è blu? --auto --economy
 ```
 
 Richiede circa 30-40 minuti. I file finiti sono in `~/Movies/video-studio/consegne/<data>/<titolo>` (Linux: `~/Videos/...`): video, `seo.txt`, `copertina-prompt.txt` e fotogramma di riferimento. Il plugin non pubblica nulla da solo.
@@ -146,8 +146,8 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 | "MANCA ffmpeg con sottotitoli" su Mac | hai solo `ffmpeg`: installa `ffmpeg-full` |
 | "MANCA Librerie Python" o "Motore video" | rilancia `/setup`: riprende da ciò che manca |
 | "AVVISO libvmaf" | i video si creano lo stesso; il giudice video ha meno misure |
-| La voce non si genera | edge-tts richiede internet: controlla la connessione e riprova. Se Microsoft ha tolto una voce, chiedi a `/audio-voice` l'elenco attuale e usa `--voce` |
-| Generazione interrotta | `/full-generation --riprendi` riparte dall'ultima fase completata |
+| La voce non si genera | edge-tts richiede internet: controlla la connessione e riprova. Se Microsoft ha tolto una voce, chiedi a `/audio-voice` l'elenco attuale e usa `--voice` |
+| Generazione interrotta | `/full-generation --resume` riparte dall'ultima fase completata |
 | Il computer è lento durante il render | è normale: i render vanno in coda, uno per volta e a bassa priorità |
 
 ## Lingue
@@ -156,11 +156,11 @@ Italiano (`it`), inglese (`en`), spagnolo (`es`), francese (`fr`), tedesco (`de`
 
 | Cosa vuoi | Come |
 |---|---|
-| Un solo video in un'altra lingua | aggiungi `--lingua en` a `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video`, `/audio-voice` |
-| Cambiare lingua per tutti i video | `/setup --lingua en` |
-| Sentire le voci di una lingua | `/setup --lingua en`, oppure `/audio-voice` chiedendo le prove |
+| Un solo video in un'altra lingua | aggiungi `--lang en` a `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video`, `/audio-voice` |
+| Cambiare lingua per tutti i video | `/setup --lang en` |
+| Sentire le voci di una lingua | `/setup --lang en`, oppure `/audio-voice` chiedendo le prove |
 
-La lingua vale per script, voce, sottotitoli, testi a schermo, SEO e testo di copertina. I comandi e le spiegazioni restano in italiano. Lo script viene scritto da zero in quella lingua, non tradotto. La voce del profilo si usa solo per la lingua del profilo; per le altre c'è una voce predefinita, che cambi con `--voce`.
+La lingua vale per script, voce, sottotitoli, testi a schermo, SEO e testo di copertina. I comandi e le spiegazioni restano in italiano. Lo script viene scritto da zero in quella lingua, non tradotto. La voce del profilo si usa solo per la lingua del profilo; per le altre c'è una voce predefinita, che cambi con `--voice`.
 
 Per aggiungere una lingua basta una voce in `scripts/lingue.py`. Quelle che non separano le parole con spazi (cinese, giapponese) non funzionano.
 
@@ -177,7 +177,7 @@ Per aggiungere una lingua basta una voce in `scripts/lingue.py`. Quelle che non 
 
 `--style` cambia solo il disegno: script, giudici, voce, musica, copertina, SEO e consegna restano uguali. Crea un solo video invece di due a confronto. Senza `--style` non cambia nulla.
 
-- `/stickman-video`: un video stickman senza tutto il processo. Dà accesso anche agli altri stili di [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--stile B3`), scaricando la skill completa dopo una conferma. Molti richiedono immagini o video generati da servizi a pagamento: il comando lo dice prima.
+- `/stickman-video`: un video stickman senza tutto il processo. Dà accesso anche agli altri stili di [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--style B3`), scaricando la skill completa dopo una conferma. Molti richiedono immagini o video generati da servizi a pagamento: il comando lo dice prima.
 - `/stickman-short`: storie a puntate in cui il pubblico sceglie A o B, da [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts).
 
 Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendenti, a pagamento per quelle più grandi ([licenza](https://www.remotion.dev/license)).
@@ -269,21 +269,21 @@ Il plugin ha licenza MIT ([LICENSE](LICENSE)). Le copie in `vendor/` mantengono 
 ## /full-generation
 
 ```
-/full-generation [argomento] [--formato 9:16|16:9|entrambi] [--durata N] [--lingua it|en|es|fr|de|pt]
-                 [--style stickman|stickman-cartoon] [--auto] [--economico] [--canva on|off] [--riprendi]
+/full-generation [argomento] [--format 9:16|16:9|both] [--duration N] [--lang it|en|es|fr|de|pt]
+                 [--style stickman|stickman-cartoon] [--auto] [--economy] [--canva on|off] [--resume]
 ```
 
-Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di video, copertina e SEO. I render si mettono in coda e girano a bassa priorità, così il computer resta utilizzabile. Lo stato è in `state.json` e le scelte in `log.md`, nella cartella del lavoro: se si interrompe, `--riprendi` riparte dall'ultima fase completata.
+Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di video, copertina e SEO. I render si mettono in coda e girano a bassa priorità, così il computer resta utilizzabile. Lo stato è in `state.json` e le scelte in `log.md`, nella cartella del lavoro: se si interrompe, `--resume` riparte dall'ultima fase completata.
 
-`--economico`: 2 script, un giudice, un solo video completo con lo stile scelto da due provini.
+`--economy`: 2 script, un giudice, un solo video completo con lo stile scelto da due provini.
 
 ### Consumi misurati
 
 | Prova | Tempo | Token scritti | Token letti dalla cache | Costo a listino API |
 |---|---|---|---|---|
-| `--auto --economico --durata 45`, 9:16, argomento trovato da solo | 33 min | circa 205.000 | circa 10 milioni | 9,79 $ |
-| `--riprendi` dalla sola consegna | 1 min | | | 0,84 $ |
-| Versione completa `--auto --durata 90`, 16:9: 3 script, 2 video, 6 giudizi | circa 40 min | circa 325.000 | circa 13,5 milioni | 16,59 $ |
+| `--auto --economy --duration 45`, 9:16, argomento trovato da solo | 33 min | circa 205.000 | circa 10 milioni | 9,79 $ |
+| `--resume` dalla sola consegna | 1 min | | | 0,84 $ |
+| Versione completa `--auto --duration 90`, 16:9: 3 script, 2 video, 6 giudizi | circa 40 min | circa 325.000 | circa 13,5 milioni | 16,59 $ |
 
 Le skill singole di testo costano tra 0,10 e 0,50 $, `/ideas-council` circa 1,30 $ (misurate con il modello Sonnet).
 
@@ -303,8 +303,8 @@ La voce italiana è Diego (edge-tts, gratuita, richiede internet); le altre ling
 - Consegna su Google Drive reale, foglio delle idee, Canva (`/thumb-canva`, `/canva-visuals`).
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
 - TikTok con una chiave Apify.
-- Video stickman completi: provati voce, scene, fogli di fotogrammi e codifica di un secondo, mai un video intero con musica e giudice.
+- Un video stickman di durata piena e una serie A/B di più puntate: provata una clip cartoon di 16 secondi, completa di voce, musica, effetti e controlli tecnici, ma senza il voto del giudice.
 - Video completi in lingue diverse dall'italiano: provati la voce in tutte e uno script in inglese.
-- Linux. `--formato entrambi`.
+- Linux. `--format both`.
 - Le voci non italiane non sono ancora state ascoltate. Quella italiana sì: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
 - `/edit-edits` con la vera app Edits: provato solo contro un server finto che la imita, costruito su ciò che altri progetti aperti hanno verificato con le versioni 454 e 455.

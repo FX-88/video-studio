@@ -6,10 +6,10 @@ Senza credenziali:
 Con l'accesso Google (DATI/google/client.json, creato dall'utente in Google Cloud):
   vs DATI youtube accesso                                  stato delle credenziali
   vs DATI youtube statistiche [--days 28] [--video ID] [--shorts]
-  vs DATI youtube carica LAVORO [--privacy private|unlisted|public] [--publish-at ISO] [--conferma]
+  vs DATI youtube carica LAVORO [--privacy private|unlisted|public] [--publish-at ISO] [--confirm]
   vs DATI youtube commenti                                 nuovi commenti senza risposta, sola lettura
   vs DATI youtube bozza --cid ID --reply "testo"           mette una risposta in coda, non la invia
-  vs DATI youtube rispondi [--limit N] [--conferma]        senza --conferma mostra soltanto
+  vs DATI youtube rispondi [--limit N] [--confirm]        senza --confirm mostra soltanto
 Con Apify (chiave nel Portachiavi, servizio "video-studio-apify"):
   vs DATI youtube tiktok-tendenze --hashtags a b [--timeframe "3 months"] [--limit 50]
   vs DATI youtube tiktok-profilo @nome [--limit 50]
@@ -123,7 +123,7 @@ def piano_caricamento(lavoro: Path, privacy: str, quando: str | None) -> dict:
 def carica(a):
     p = piano_caricamento(a.lavoro.resolve(), a.privacy, a.publish_at)
     if not a.conferma:
-        print(json.dumps({"NON CARICATO": "manca --conferma. Mostra questo piano all'utente e aspetta il suo ok.", **p}, ensure_ascii=False, indent=1))
+        print(json.dumps({"NON CARICATO": "manca --confirm. Mostra questo piano all'utente e aspetta il suo ok.", **p}, ensure_ascii=False, indent=1))
         return
     client = credenziali()
     m = carica_modulo("yt-upload/yt.py")
@@ -206,10 +206,10 @@ def main():
     x = s.add_parser("pubblico"); x.add_argument("canale"); x.add_argument("--max", type=int, default=40); x.set_defaults(f=pubblico)
     x = s.add_parser("accesso"); x.set_defaults(f=accesso)
     x = s.add_parser("statistiche"); x.add_argument("--days", type=int, default=28); x.add_argument("--video"); x.add_argument("--shorts", action="store_true"); x.set_defaults(f=statistiche)
-    x = s.add_parser("carica"); x.add_argument("lavoro", type=Path); x.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private"); x.add_argument("--publish-at"); x.add_argument("--conferma", action="store_true"); x.set_defaults(f=carica)
+    x = s.add_parser("carica"); x.add_argument("lavoro", type=Path); x.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private"); x.add_argument("--publish-at"); x.add_argument("--confirm", dest="conferma", action="store_true"); x.set_defaults(f=carica)
     x = s.add_parser("commenti"); x.set_defaults(f=commenti)
     x = s.add_parser("bozza"); x.add_argument("--cid", required=True); x.add_argument("--reply", required=True); x.set_defaults(f=bozza)
-    x = s.add_parser("rispondi"); x.add_argument("--limit", type=int); x.add_argument("--conferma", action="store_true"); x.set_defaults(f=rispondi)
+    x = s.add_parser("rispondi"); x.add_argument("--limit", type=int); x.add_argument("--confirm", dest="conferma", action="store_true"); x.set_defaults(f=rispondi)
     x = s.add_parser("tiktok-tendenze"); x.add_argument("--hashtags", nargs="+", required=True); x.add_argument("--timeframe", default="3 months"); x.add_argument("--limit", type=int, default=50); x.set_defaults(f=tiktok_tendenze)
     x = s.add_parser("tiktok-profilo"); x.add_argument("nome"); x.add_argument("--limit", type=int, default=50); x.set_defaults(f=tiktok_profilo)
     a = p.parse_args()

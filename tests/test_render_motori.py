@@ -9,7 +9,7 @@ import render
 
 class Motori(unittest.TestCase):
     def test_file_e_comandi_dichiarati_esistono(self):
-        self.assertEqual(set(render.SCENE), {None, "lavagna", "cartoon"})
+        self.assertEqual(set(render.SCENE), {None, "whiteboard", "cartoon"})
         for f in ("lavagna.py", "cartoon.mjs", "stickman.sh"):
             self.assertTrue((RADICE / "scripts" / f).exists(), f)
         for t in [*(RADICE / "skills").glob("*/SKILL.md"), *(RADICE / "agents").glob("*.md"), RADICE / "modelli/stickman.md"]:

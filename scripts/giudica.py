@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepara e calcola i giudizi su script e video. I voti li danno gli agenti giudici, qui si misura e si conta.
 
-  vs DATI giudica script-prepara --out CARTELLA [--durata 60] [--lingua en] A/ B/ [C/ ...]   ogni cartella contiene script.txt e sources.md
+  vs DATI giudica script-prepara --out CARTELLA [--duration 60] [--lang en] A/ B/ [C/ ...]   ogni cartella contiene script.txt e sources.md
   vs DATI giudica script-decidi  CARTELLA            legge voti-*.json, scrive il risultato
   vs DATI giudica video-misura   LAVORO [--out CARTELLA] [--video file.mp4]    misure oggettive e fogli di fotogrammi
   vs DATI giudica video-decidi   CARTELLA            legge voti-*.json (uno o due video)
@@ -184,9 +184,9 @@ def video_decidi(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(required=True)
-    x = s.add_parser("script-prepara"); x.add_argument("cartelle", nargs="+", type=Path); x.add_argument("--out", type=Path, required=True); x.add_argument("--durata", type=float, default=60); x.add_argument("--lingua"); x.set_defaults(f=script_prepara)
+    x = s.add_parser("script-prepara"); x.add_argument("cartelle", nargs="+", type=Path); x.add_argument("--out", type=Path, required=True); x.add_argument("--duration", dest="durata", type=float, default=60); x.add_argument("--lang", dest="lingua"); x.set_defaults(f=script_prepara)
     x = s.add_parser("script-decidi"); x.add_argument("cartella", type=Path); x.set_defaults(f=script_decidi)
-    x = s.add_parser("video-misura"); x.add_argument("lavoro", type=Path); x.add_argument("--out", type=Path); x.add_argument("--video", type=Path); x.add_argument("--con-banding", action="store_true"); x.set_defaults(f=video_misura)
+    x = s.add_parser("video-misura"); x.add_argument("lavoro", type=Path); x.add_argument("--out", type=Path); x.add_argument("--video", type=Path); x.add_argument("--banding", dest="con_banding", action="store_true"); x.set_defaults(f=video_misura)
     x = s.add_parser("video-decidi"); x.add_argument("cartella", type=Path); x.set_defaults(f=video_decidi)
     a = p.parse_args()
     a.f(a)

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Voce con i tempi di ogni parola, sopra tts_align.py di explainer-video. Lingue in lingue.py.
 
-  vs DATI voce --elenco [--lingua en]                    voci disponibili adesso
-  vs DATI voce --prove CARTELLA [--lingua en] [--extra VOCE ...]   stessa frase letta da ogni voce
-  vs DATI voce --testo script.txt --out CARTELLA [--lingua en] [--voce it-IT-...] [--pronuncia mappa.json]
+  vs DATI voce --list [--lang en]                    voci disponibili adesso
+  vs DATI voce --samples CARTELLA [--lang en] [--extra VOCE ...]   stessa frase letta da ogni voce
+  vs DATI voce --text script.txt --out CARTELLA [--lang en] [--voice it-IT-...] [--pronunciation mappa.json]
 
-Senza --lingua vale quella del profilo. La voce del profilo si usa solo per la lingua del profilo.
+Senza --lang vale quella del profilo. La voce del profilo si usa solo per la lingua del profilo.
 
---pronuncia: {"NASA": "Nasa"} cambia solo ciò che legge la voce, mai i sottotitoli.
+--pronunciation: {"NASA": "Nasa"} cambia solo ciò che legge la voce, mai i sottotitoli.
 
 Regia: nel testo, [tono] vale dalla frase che segue fino al prossimo tono, [pausa 0.8] aggiunge silenzio in quel punto.
 Le indicazioni non vengono lette e non compaiono nei sottotitoli. Toni: vedi TONI.
@@ -261,14 +261,14 @@ def voci(lingua: str) -> list:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--elenco", action="store_true")
-    p.add_argument("--prove", type=Path)
+    p.add_argument("--list", dest="elenco", action="store_true")
+    p.add_argument("--samples", dest="prove", type=Path)
     p.add_argument("--extra", nargs="*", default=[])
-    p.add_argument("--testo", type=Path)
+    p.add_argument("--text", dest="testo", type=Path)
     p.add_argument("--out", type=Path)
-    p.add_argument("--voce", default=None)
-    p.add_argument("--lingua", help="predefinita: quella del profilo")
-    p.add_argument("--pronuncia", type=Path)
+    p.add_argument("--voice", dest="voce", default=None)
+    p.add_argument("--lang", dest="lingua", help="predefinita: quella del profilo")
+    p.add_argument("--pronunciation", dest="pronuncia", type=Path)
     a = p.parse_args()
     try:
         lingua, voce = lingue.scegli(a.lingua, profilo.leggi())
@@ -290,7 +290,7 @@ def main():
             esci(f"{a.testo} è vuoto")
         print(genera(testo, a.out, a.voce or voce, leggi_json(a.pronuncia) if a.pronuncia else {}, lingua))
     else:
-        p.error("indica --elenco, --prove oppure --testo con --out")
+        p.error("indica --list, --samples oppure --text con --out")
 
 
 if __name__ == "__main__":
