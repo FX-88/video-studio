@@ -7,3 +7,4 @@ __pycache__/
 profile.md
 *.mp4
 *.wav
+!docs/examples/*.mp4
