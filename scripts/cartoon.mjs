@@ -1,4 +1,4 @@
-// Prova e render di un segmento "cartoon" con Remotion. Lo chiama render.py.
+// Prova e render di un segmento "cartoon" o "cartoon-3d" con Remotion. Lo chiama render.py.
 // Uso: node cartoon.mjs <progetto remotion> <motore explainer> <n> prova|finale <uscita> <formato> [--clean]
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -21,7 +21,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vs-cartoon-"));
 try {
   const serveUrl = await bundle({ entryPoint: path.join(progetto, "src/index.tsx"), outDir: path.join(tmp, "sito"), enableCaching: true });
   const problemi = [];
+  const tred = fs.existsSync(path.join(progetto, "src/diorama.tsx")); // il 3D usa la scheda grafica su Mac, il calcolo software altrove
   const comuni = {
+    ...(tred ? { chromiumOptions: { gl: process.platform === "darwin" ? "angle" : "swangle" }, timeoutInMilliseconds: 120000 } : {}),
     serveUrl, inputProps: { puliti: opzione === "--clean" }, browserExecutable: findChromeExecutable(), chromeMode: "chrome-for-testing", logLevel: "error",
     onBrowserLog: (l) => l.type === "error" && problemi.push(l.text.slice(0, 300)),
   };

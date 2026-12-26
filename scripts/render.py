@@ -5,7 +5,8 @@
   vs DATI render CARTELLA finale [--only 1,3]   render 1080p a 30 fps, senza audio
 
 Ogni scena è scene/seg-NN.html. Prima di ogni passaggio aggiorna base.js, dettagli.js, tred.js e dati.js in scene/ (stile, tempi e sottotitoli locali).
-Con "motore" in style.json cambia chi disegna: "whiteboard" (scene/seg-NN.py, vedi lavagna.py) o "cartoon" (scene/seg-NN.tsx, vedi modelli/cartoon.tsx).
+Con "motore" in style.json cambia chi disegna: "whiteboard" (scene/seg-NN.py, vedi lavagna.py), "cartoon" (scene/seg-NN.tsx, vedi modelli/cartoon.tsx),
+"cutout" (scene/seg-NN.py, vedi ritagli.py) o "cartoon-3d" (scene/seg-NN.tsx, vedi modelli/cartoon-3d/).
 """
 import argparse
 import json
@@ -20,7 +21,8 @@ import subprocess
 
 from comune import FORMATI, FPS, coda, esci, esegui, leggi_json, motore, probe, scrivi_json
 
-SCENE = {None: "html", "whiteboard": "py", "cartoon": "tsx"}
+SCENE = {None: "html", "whiteboard": "py", "cartoon": "tsx", "cutout": "py", "cartoon-3d": "tsx"}
+PYTHON = {"whiteboard": "lavagna.py", "cutout": "ritagli.py"}
 
 
 def locali(voci: list, da: float, al: float) -> list:
@@ -52,18 +54,24 @@ def scrivi_dati(cartella: Path, seg: list, stile: dict):
         f"export const SEGMENTI = {json.dumps(dati, ensure_ascii=False)};\n", encoding="utf-8")
 
 
-def prepara_cartoon(cartella: Path, seg: list, stile: dict):
+def prepara_cartoon(cartella: Path, seg: list, stile: dict, tre_d: bool = False):
     """Progetto Remotion del lavoro: kit e scene copiati, librerie condivise nella cartella dati."""
-    libs, kit = Path(os.environ["VS_DATA"]) / "stickman-shorts/node_modules", Path(os.environ["VS_ROOT"]) / "vendor/stickman-shorts"
+    radice, kit = Path(os.environ["VS_ROOT"]), Path(os.environ["VS_ROOT"]) / "vendor/stickman-shorts"
+    libs = Path(os.environ["VS_DATA"]) / ("cartoon-3d" if tre_d else "stickman-shorts") / "node_modules"
     if not (libs / "remotion").is_dir():
-        esci("motore cartoon non installato: esegui prima  vs DATI stickman cartoon")
+        esci("motore non installato: esegui prima  vs DATI " + ("stili cartoon-3d" if tre_d else "stickman cartoon"))
     p = cartella / "remotion"
     for d in ("kit", "sets"):
         shutil.copytree(kit / "src" / d, p / "src" / d, dirs_exist_ok=True)
     shutil.copytree(cartella / "scene", p / "src/scene", dirs_exist_ok=True)
     shutil.copy(kit / "tsconfig.json", p)
     shutil.copy(kit / "package.json", p)
-    shutil.copy(Path(os.environ["VS_ROOT"]) / "modelli/cartoon.tsx", p / "src/base.tsx")
+    shutil.copy(radice / "modelli/cartoon.tsx", p / "src/base.tsx")
+    if tre_d:
+        (p / "src/kit3d").mkdir(exist_ok=True)
+        for f in ("cardshade", "chars", "lensblur", "rig", "shade", "tex", "toon"):
+            shutil.copy(radice / f"vendor/cartoon-3d/skills/cartoon-3d-short/templates/diorama/{f}.ts", p / "src/kit3d")
+        shutil.copy(radice / "modelli/cartoon-3d/diorama.tsx", p / "src/diorama.tsx")
     if not (p / "node_modules").exists():
         (p / "node_modules").symlink_to(libs)
     scrivi_json(p / "src/dati.json", {"stile": stile, "segmenti": dati_segmenti(cartella, seg)})
@@ -77,9 +85,9 @@ def prepara_cartoon(cartella: Path, seg: list, stile: dict):
 
 
 def altro_motore(cartella: Path, s: dict, formato: str, nome: str, azione: str, out: Path, puliti: bool = False) -> tuple:
-    """Prova o render con lavagna o cartoon. Restituisce problemi e tempi dei fotogrammi."""
+    """Prova o render con un motore diverso da explainer-video. Restituisce problemi e tempi dei fotogrammi."""
     n, qui = s["numero"], Path(__file__).parent
-    cmd = ([sys.executable, str(qui / "lavagna.py"), str(cartella), str(n), azione, str(out)] if nome == "whiteboard"
+    cmd = ([sys.executable, str(qui / PYTHON[nome]), str(cartella), str(n), azione, str(out)] if nome in PYTHON
            else ["node", str(qui / "cartoon.mjs"), str(cartella / "remotion"), str(motore()), str(n), azione, str(out), formato])
     r = subprocess.run(cmd + (["--clean"] if puliti else []), capture_output=True, text=True)
     if r.returncode:
@@ -162,14 +170,14 @@ def main():
     seg, stile = leggi_json(cartella / "segments.json"), leggi_json(cartella / "style.json")
     nome = stile.get("motore")
     if nome not in SCENE:
-        esci(f"motore sconosciuto in style.json: {nome}. Ammessi: whiteboard, cartoon")
+        esci(f"motore sconosciuto in style.json: {nome}. Ammessi: {', '.join(filter(None, SCENE))}")
     scelti = {int(x) for x in a.solo.split(",")} if a.solo else {s["numero"] for s in seg}
     lavori = [s for s in seg if s["numero"] in scelti and s["tipo"] == "scena"]
     mancanti = [s["numero"] for s in lavori if not (cartella / f"scene/seg-{s['numero']:02d}.{SCENE[nome]}").exists()]
     if mancanti or not lavori:
         esci(f"scene .{SCENE[nome]} mancanti: {mancanti or a.solo}")
-    if nome == "cartoon":
-        prepara_cartoon(cartella, seg, stile)
+    if nome in ("cartoon", "cartoon-3d"):
+        prepara_cartoon(cartella, seg, stile, nome == "cartoon-3d")
     elif not nome:
         scrivi_dati(cartella, seg, stile)
     os.nice(10)  # il computer resta utilizzabile durante il render

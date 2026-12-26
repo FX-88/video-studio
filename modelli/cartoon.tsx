@@ -15,6 +15,7 @@ export const BASSO = VERTICALE ? 1380 : 860;
 type Parola = { text: string; start: number; end: number };
 type Segmento = { numero: number; durata: number; parole: Parola[]; sottotitoli: { start: number; end: number; words: Parola[] }[] };
 const segmento = (n: number) => (dati.segmenti as unknown as Segmento[]).find((s) => s.numero === n)!;
+export const parole = (n: number) => segmento(n).parole;
 const norm = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, "");
 
 /** Fotogramma in cui la voce dice la n-esima "parola" nel segmento. Con la maiuscola trova solo maiuscole. */

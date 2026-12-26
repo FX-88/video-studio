@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Avvia uno script del plugin con ffmpeg, ambiente virtuale e motore video corretti.
-# Uso: vs <cartella-dati> <comando> [opzioni]   comandi: installa stickman controlla profilo voce segmenti render unisci giudica testi consegna stato cerca youtube pezzi edits ffmpeg ffprobe
+# Uso: vs <cartella-dati> <comando> [opzioni]   comandi: installa stickman stili controlla profilo voce segmenti render unisci giudica testi consegna stato cerca youtube pezzi edits ffmpeg ffprobe
 set -euo pipefail
 [[ $# -ge 2 ]] || { sed -n '2,3p' "$0" >&2; exit 2; }
 export VS_ROOT; VS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,7 +14,7 @@ done
 export PATH="$VS_DATA/venv/bin:$PATH"
 export EXPLAINER_PYTHON="$VS_DATA/venv/bin/python"
 case "$comando" in
-  installa|stickman) exec "$VS_ROOT/scripts/$comando.sh" "$@" ;;
+  installa|stickman|stili) exec "$VS_ROOT/scripts/$comando.sh" "$@" ;;
   controlla|profilo) exec python3 "$VS_ROOT/scripts/$comando.py" "$@" ;;
   voce|segmenti|render|unisci|giudica|testi|consegna|stato|youtube|pezzi|edits)
     [[ -x "$EXPLAINER_PYTHON" ]] || { echo "Dipendenze mancanti: esegui prima /setup." >&2; exit 3; }

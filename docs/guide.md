@@ -50,19 +50,21 @@ With `--long-video` the script and the voice stay in one piece. One agent draws 
 | explainer-video (default) | over 100 2D and 3D styles | nothing to add |
 | `whiteboard` | stick figures drawn by hand, one stroke at a time | `--style stickman`, or `/stickman-video --style whiteboard` |
 | `cartoon` | flat coloured stick characters that walk and hold objects | `--style stickman-cartoon`, or `/stickman-video --style cartoon` |
+| `cutout` | flat cutout characters, name tags, stamps, speech bubbles | `/cutout-video` |
+| `cartoon-3d` | paper characters in a 3D miniature | `/cartoon-3d` |
 
-Only the drawing changes: script, voice, music, effects, judge and delivery are the same for all three. A folder uses one engine.
+Only the drawing changes: script, voice, music, effects, judge and delivery are the same for all of them. A folder uses one engine. `cutout` and `cartoon-3d` are not part of `/full-generation`: their commands stop at the finished video, and you add judge, thumbnail, SEO and delivery with the separate commands.
 
 ## Options
 
 | Option | Commands | Meaning |
 |---|---|---|
-| `--format 9:16\|16:9\|both` | `/full-generation`, `/stickman-video` (not `both`) | vertical, horizontal or both |
-| `--duration N` | `/full-generation`, `/stickman-video` | length in seconds |
+| `--format 9:16\|16:9\|both` | `/full-generation`, and without `both`: `/stickman-video`, `/cutout-video`, `/cartoon-3d` | vertical, horizontal or both |
+| `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | length in seconds |
 | `--long-video` | `/full-generation` | horizontal video of about 9 minutes, or the `--duration` you give (at least 180): one style, scenes shared by three agents |
-| `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short` | video language, English if omitted; with `/setup` it becomes the default |
+| `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | video language, English if omitted; with `/setup` it becomes the default |
 | `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes |
-| `--model opus\|sonnet` | `/full-generation` | one model for every agent; without it, see [the agents](#the-agents) |
+| `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | one model for every agent; without it, see [the agents](#the-agents) |
 | `--auto` | `/full-generation` | no questions; decisions are written in `log.md` |
 | `--economy` | `/full-generation` | 2 scripts, 1 judge, 1 video: cheaper |
 | `--resume` | `/full-generation` | continues an interrupted job |
@@ -76,7 +78,7 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 
 ## The skills
 
-41 in total: 40 commands and one internal skill.
+43 in total: 42 commands and one internal skill.
 
 **Everything and setup**
 
@@ -107,6 +109,8 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 | `/video-segments` | a longer video, made of several segments |
 | `/stickman-video` | explanation with stick figures |
 | `/stickman-short` | "you decide" stories in episodes, with an A/B choice at the end |
+| `/cutout-video` | story with flat cutout characters, tags, stamps and speech bubbles |
+| `/cartoon-3d` | true story with paper characters in a 3D miniature |
 | `/canva-visuals` | images made with Canva, only if it is on |
 | `video-scene-code` | internal: rules for writing scene code ([ponytail](https://github.com/DietrichGebert/ponytail), `lite` level) |
 | `/edit-join` | joins the segments with voice, music and effects, then checks the result |
@@ -145,14 +149,14 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 
 ## The agents
 
-`/full-generation` starts them; you never call them yourself.
+`/full-generation` starts them; `/stickman-video`, `/cutout-video` and `/cartoon-3d` use only `stickman-builder`. You never call them yourself.
 
 | Agent | Job | Model without `--model` |
 |---|---|---|
 | `script-writer` | one script from one angle | Opus |
 | `giudice-script` | scores anonymous scripts | Opus |
 | `video-builder` | a complete video in one style, or one part of a long video | Opus |
-| `stickman-builder` | a complete stickman video | Opus |
+| `stickman-builder` | a complete stickman, cutout or cartoon 3D video | Opus |
 | `giudice-video` | scores the videos, without having made them | Opus |
 | `thumb-maker`, `seo-writer` | thumbnail text; SEO text | Sonnet |
 
@@ -210,6 +214,7 @@ You can still correct a scene or use `/edit-handoff` afterwards: `/edit-join` re
 |---|---|
 | Scenes and styles | [explainer-video](https://github.com/doorlessai/explainer-video) |
 | Stick figures | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts), [stickman-video-director](https://github.com/doorlessai/stickman-video-director) |
+| Cutout and cartoon 3D | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill): `growkaz-cutout-tales` by Grow With Kaz, `cartoon-3d-short` by Mr omi and Fahni |
 | Channel, short scripts, SEO | [claude-youtube](https://github.com/AgriciDaniel/claude-youtube) |
 | Hooks and music | [video-agent-skills](https://github.com/Melvynx/video-agent-skills) |
 | Long scripts and refining | [writers-room](https://github.com/tejalogs/writers-room) |
@@ -281,19 +286,21 @@ Con `--long-video` script e voce restano in un pezzo solo. Un agente disegna una
 | explainer-video (predefinito) | oltre 100 stili 2D e 3D | niente da aggiungere |
 | `whiteboard` | omini disegnati a mano, un tratto alla volta | `--style stickman`, oppure `/stickman-video --style whiteboard` |
 | `cartoon` | omini piatti a colori che camminano e tengono oggetti | `--style stickman-cartoon`, oppure `/stickman-video --style cartoon` |
+| `cutout` | personaggi piatti ritagliati, etichette, timbri, fumetti | `/cutout-video` |
+| `cartoon-3d` | personaggi di carta in un modellino 3D | `/cartoon-3d` |
 
-Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono gli stessi per tutti e tre. Ogni cartella usa un solo motore.
+Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono gli stessi per tutti. Ogni cartella usa un solo motore. `cutout` e `cartoon-3d` non fanno parte di `/full-generation`: i loro comandi si fermano al video finito, e giudice, copertina, SEO e consegna si aggiungono con i comandi separati.
 
 ## Opzioni
 
 | Opzione | Comandi | Significato |
 |---|---|---|
-| `--format 9:16\|16:9\|both` | `/full-generation`, `/stickman-video` (senza `both`) | verticale, orizzontale o entrambi |
-| `--duration N` | `/full-generation`, `/stickman-video` | durata in secondi |
+| `--format 9:16\|16:9\|both` | `/full-generation`, e senza `both`: `/stickman-video`, `/cutout-video`, `/cartoon-3d` | verticale, orizzontale o entrambi |
+| `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | durata in secondi |
 | `--long-video` | `/full-generation` | video orizzontale di circa 9 minuti, o della `--duration` indicata (almeno 180): un solo stile, scene divise tra tre agenti |
-| `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short` | lingua del video, inglese se manca; con `/setup` diventa quella predefinita |
+| `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | lingua del video, inglese se manca; con `/setup` diventa quella predefinita |
 | `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene |
-| `--model opus\|sonnet` | `/full-generation` | un solo modello per tutti gli agenti; senza, vedi [gli agenti](#gli-agenti) |
+| `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | un solo modello per tutti gli agenti; senza, vedi [gli agenti](#gli-agenti) |
 | `--auto` | `/full-generation` | nessuna domanda; le scelte finiscono in `log.md` |
 | `--economy` | `/full-generation` | 2 script, 1 giudice, 1 video: costa meno |
 | `--resume` | `/full-generation` | riprende un lavoro interrotto |
@@ -307,7 +314,7 @@ Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono g
 
 ## Le skill
 
-In tutto 41: 40 comandi e una skill interna.
+In tutto 43: 42 comandi e una skill interna.
 
 **Tutto insieme e configurazione**
 
@@ -338,6 +345,8 @@ In tutto 41: 40 comandi e una skill interna.
 | `/video-segments` | un video più lungo, fatto di più segmenti |
 | `/stickman-video` | spiegazione con gli omini |
 | `/stickman-short` | storie "decidi tu" a puntate, con una scelta A/B alla fine |
+| `/cutout-video` | racconto con personaggi piatti ritagliati, etichette, timbri e fumetti |
+| `/cartoon-3d` | storia vera con personaggi di carta in un modellino 3D |
 | `/canva-visuals` | immagini fatte con Canva, solo se è acceso |
 | `video-scene-code` | interna: regole per il codice delle scene ([ponytail](https://github.com/DietrichGebert/ponytail), livello `lite`) |
 | `/edit-join` | unisce i segmenti con voce, musica ed effetti, poi controlla il risultato |
@@ -376,14 +385,14 @@ In tutto 41: 40 comandi e una skill interna.
 
 ## Gli agenti
 
-Li avvia `/full-generation`: tu non li chiami mai.
+Li avvia `/full-generation`; `/stickman-video`, `/cutout-video` e `/cartoon-3d` usano solo `stickman-builder`. Tu non li chiami mai.
 
 | Agente | Compito | Modello senza `--model` |
 |---|---|---|
 | `script-writer` | uno script da un angolo | Opus |
 | `giudice-script` | dà i voti a script anonimi | Opus |
 | `video-builder` | un video completo in uno stile, o una parte di un video lungo | Opus |
-| `stickman-builder` | un video stickman completo | Opus |
+| `stickman-builder` | un video stickman, cutout o cartoon 3D completo | Opus |
 | `giudice-video` | dà i voti ai video, senza averli fatti | Opus |
 | `thumb-maker`, `seo-writer` | testo della copertina; testi SEO | Sonnet |
 
@@ -441,6 +450,7 @@ Dopo puoi ancora correggere una scena o usare `/edit-handoff`: `/edit-join` ricr
 |---|---|
 | Scene e stili | [explainer-video](https://github.com/doorlessai/explainer-video) |
 | Omini | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts), [stickman-video-director](https://github.com/doorlessai/stickman-video-director) |
+| Cutout e cartoon 3D | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill): `growkaz-cutout-tales` di Grow With Kaz, `cartoon-3d-short` di Mr omi e Fahni |
 | Canale, script brevi, SEO | [claude-youtube](https://github.com/AgriciDaniel/claude-youtube) |
 | Ganci iniziali e musica | [video-agent-skills](https://github.com/Melvynx/video-agent-skills) |
 | Script lunghi e rifinitura | [writers-room](https://github.com/tejalogs/writers-room) |

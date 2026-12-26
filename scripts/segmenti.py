@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Divide la voce in segmenti di 10-20 secondi, solo a fine frase, su fotogrammi interi a 30 fps.
 
-  vs DATI segmenti CARTELLA [--format 9:16|16:9] [--whole] [--engine whiteboard|cartoon]
+  vs DATI segmenti CARTELLA [--format 9:16|16:9] [--whole] [--engine whiteboard|cartoon|cutout|cartoon-3d]
   vs DATI segmenti CARTELLA --parts 3     video lungo: crea parte-1/, parte-2/, parte-3/, una per agente
   vs DATI segmenti CARTELLA --merge       riporta nella cartella principale scene, effetti e segmenti delle parti
 
---whole: un solo pezzo. --engine: chi disegna le scene, se non è explainer-video (stili stickman).
+--whole: un solo pezzo. --engine: chi disegna le scene, se non è explainer-video.
 
 Legge captions.json. Scrive segments.json (descrizione, immagini ed effetti li completa l'agente)
 e, se non esiste, un style.json di partenza. Rilanciandolo, i segmenti rimasti uguali conservano i dati già scritti.
@@ -121,7 +121,7 @@ def main():
     p.add_argument("cartella", type=Path)
     p.add_argument("--format", dest="formato", choices=list(FORMATI), default="9:16")
     p.add_argument("--whole", dest="intero", action="store_true")
-    p.add_argument("--engine", dest="motore", choices=["whiteboard", "cartoon"])
+    p.add_argument("--engine", dest="motore", choices=["whiteboard", "cartoon", "cutout", "cartoon-3d"])
     p.add_argument("--parts", dest="parti", type=int)
     p.add_argument("--merge", dest="riunisci", action="store_true")
     a = p.parse_args()
@@ -144,7 +144,7 @@ def main():
     if not f_stile.exists():
         prof = profilo.leggi()
         scrivi_json(f_stile, {"formato": a.formato, "lingua": cap.get("lingua", "it"), "stile": "", "colori": prof.get("colori", "nessuno"), "font": prof.get("font", "nessuno"),
-                              "sottotitoli": {"preset": "kinetic_pop"}, "musica": "arpege", "volume_musica_db": 0, "elementi_ricorrenti": [], **({"motore": a.motore, "stile": f"stickman-{a.motore}"} if a.motore else {})})
+                              "sottotitoli": {"preset": "kinetic_pop"}, "musica": "arpege", "volume_musica_db": 0, "elementi_ricorrenti": [], **({"motore": a.motore, "stile": a.motore if a.motore in ("cutout", "cartoon-3d") else f"stickman-{a.motore}"} if a.motore else {})})
     (a.cartella / "scene").mkdir(exist_ok=True)
     for s in seg:
         d = s["fotogrammi"] / FPS

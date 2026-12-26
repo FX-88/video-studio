@@ -24,7 +24,7 @@ Due video fatti con il plugin, dallo script al montaggio finale. **Sono in itali
 
 ## Prima di iniziare
 
-**Indice:** [Strumenti necessari](#1-strumenti-necessari) · [Mac](#2-preparare-un-mac) · [Linux](#3-preparare-un-pc-linux) · [Installare il plugin](#4-installare-il-plugin) · [Prima configurazione](#5-prima-configurazione) · [Primo video](#6-primo-video) · [Aggiornare e disinstallare](#aggiornare-e-disinstallare) · [Problemi comuni](#problemi-comuni) · [Lingue](#lingue) · [Stickman](#video-stickman) · [Edits](#ritocchi-in-edits) · [Comandi](#comandi) · [Cosa aspettarsi](#cosa-aspettarsi) · [Licenza](#licenza)
+**Indice:** [Strumenti necessari](#1-strumenti-necessari) · [Mac](#2-preparare-un-mac) · [Linux](#3-preparare-un-pc-linux) · [Installare il plugin](#4-installare-il-plugin) · [Prima configurazione](#5-prima-configurazione) · [Primo video](#6-primo-video) · [Aggiornare e disinstallare](#aggiornare-e-disinstallare) · [Problemi comuni](#problemi-comuni) · [Lingue](#lingue) · [Stickman](#video-stickman) · [Ritagli e cartoon 3D](#storie-cutout-e-cartoon-3d) · [Edits](#ritocchi-in-edits) · [Comandi](#comandi) · [Cosa aspettarsi](#cosa-aspettarsi) · [Licenza](#licenza)
 
 ## 1. Strumenti necessari
 
@@ -37,7 +37,7 @@ Due video fatti con il plugin, dallo script al montaggio finale. **Sono in itali
 | ffmpeg | completo di sottotitoli (`libass`) | montaggio; con `libvmaf` anche i controlli del giudice video |
 | Browser | Chrome, Chromium, Brave o Edge | disegna i fotogrammi, senza aprire finestre |
 
-Spazio su disco: circa 1,5 GB, più i video. Facoltativi: 310 MB per lo stile cartoon, 860 MB per tutti gli stili stickman. Windows non è supportato.
+Spazio su disco: circa 1,5 GB, più i video. Facoltativi: 310 MB per lo stile cartoon, 860 MB per tutti gli stili stickman, meno di 1 MB per lo stile cutout (serve anche `cairo`, vedi [sotto](#storie-cutout-e-cartoon-3d)), circa 370 MB per lo stile cartoon 3D. Windows non è supportato.
 
 Il resto (librerie Python, motore video, giudice video) lo scarica il plugin in una sua cartella, senza toccare il sistema.
 
@@ -163,7 +163,7 @@ Inglese (`en`, predefinito), italiano (`it`), spagnolo (`es`), francese (`fr`), 
 
 | Cosa vuoi | Come |
 |---|---|
-| Un solo video in un'altra lingua | aggiungi `--lang it` a `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video`, `/audio-voice` |
+| Un solo video in un'altra lingua | aggiungi `--lang it` a `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video`, `/cutout-video`, `/cartoon-3d`, `/audio-voice` |
 | Cambiare lingua per tutti i video | `/setup --lang it` |
 | Sentire le voci di una lingua | `/setup --lang it`, oppure `/audio-voice` chiedendo le prove |
 
@@ -188,6 +188,26 @@ Per aggiungere una lingua basta una voce in `scripts/lingue.py`. Quelle che non 
 - `/stickman-short`: storie a puntate in cui il pubblico sceglie A o B, da [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts).
 
 Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendenti, a pagamento per quelle più grandi ([licenza](https://www.remotion.dev/license)).
+
+## Storie cutout e cartoon 3D
+
+```text
+/cutout-video E se fossi nato nell'antica Roma come lavandaio? --lang it
+/cartoon-3d Il ponte crollato per una marcia --lang it
+```
+
+| Comando | Aspetto | Adatto a | Da scaricare |
+|---|---|---|---|
+| `/cutout-video` | personaggi piatti ritagliati su ambienti a strati, con etichette, timbri e fumetti | vite, mestieri, epoche, "E se fossi nato..." | meno di 1 MB |
+| `/cartoon-3d` | personaggi di carta dentro un modellino 3D, con ombre vere e camera in movimento | storie vere, invenzioni, fatti storici | circa 370 MB, la prima volta |
+
+Sono comandi separati: `/full-generation` non li usa. Scrivono lo script, te lo mostrano, poi creano voce, scene, musica ed effetti con gli stessi strumenti gratuiti degli altri video. Non lanciano giudici, copertina, SEO o consegna: aggiungi `/video-judge`, `/thumb-prompt`, `/seo-package` e `/deliver` quando ti servono. `--format`, `--duration`, `--lang` e `--model` funzionano come al solito.
+
+- **`/cutout-video` richiede `cairo`**, un programma di disegno gratuito: `brew install cairo pkgconf` su Mac, `sudo apt install libcairo2-dev pkg-config python3-dev gcc` su Linux. Se manca, il comando lo dice e si ferma.
+- I personaggi si muovono poco: contano etichette, camera e ritmo. Per mostrare come funziona un fenomeno fisico vanno meglio gli stili predefiniti.
+- `/cartoon-3d` usa Remotion, con le stesse condizioni di licenza dello stile cartoon qui sopra.
+
+Entrambi vengono da [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill) (`growkaz-cutout-tales` e l'aspetto diorama di `cartoon-3d-short`). Se ne usano solo i kit di disegno; il plugin aggiunge formato verticale, sottotitoli e controlli automatici.
 
 ## Ritocchi in Edits
 
@@ -227,6 +247,7 @@ Meta non pubblica la documentazione di questo collegamento: un aggiornamento di 
 | Voce | `/audio-voice` |
 | Video | `/video-explainer`, `/video-segments`, `/video-judge` |
 | Stickman | `/stickman-video`, `/stickman-short`, `/full-generation --style stickman` |
+| Cutout e cartoon 3D | `/cutout-video`, `/cartoon-3d` |
 | Montaggio | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff`; con Edits acceso `/edit-edits` |
 | Copertina | `/thumb-prompt`; con Canva attivo `/thumb-canva` e `/canva-visuals` |
 | SEO | `/seo-package`, `/seo-keywords` |
@@ -297,6 +318,7 @@ Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di 
 | `--auto --economy --duration 45`, 9:16, argomento trovato da solo | 33 min | circa 205.000 | circa 10 milioni | 9,79 $ |
 | Tutto con Sonnet a sforzo alto, `--auto --economy --duration 30`, 9:16 | 25 min | circa 180.000 | circa 10,5 milioni | 5,16 $ |
 | `--long-video --duration 180 --auto --economy --model sonnet`, 16:9: 3 minuti e 10 | 56 min | circa 415.000 | circa 21 milioni | 10,88 $ |
+| `/cutout-video` con Sonnet a sforzo alto, `--duration 30`, 9:16, fino al video finito | 13 min | circa 66.000 | circa 3,5 milioni | 1,76 $ |
 | `--resume` dalla sola consegna | 1 min | | | 0,84 $ |
 | Versione completa `--auto --duration 90`, 16:9: 3 script, 2 video, 6 giudizi | circa 40 min | circa 325.000 | circa 13,5 milioni | 16,59 $ |
 
@@ -322,7 +344,7 @@ La voce inglese è Andrew e quella italiana è Diego (edge-tts, gratuite, richie
 |---|---|
 | Voce | [edge-tts](https://github.com/rany2/edge-tts), che usa le voci online di Microsoft senza un accordo ufficiale |
 | Scene e render | [explainer-video](https://github.com/doorlessai/explainer-video), Three.js, Playwright e il tuo browser |
-| Omini cartoon | [Remotion](https://www.remotion.dev), con una sua licenza |
+| Omini cartoon, cartoon 3D | [Remotion](https://www.remotion.dev), con una sua licenza |
 | Montaggio | ffmpeg |
 | Controlli sul video | media-judge, OpenCV, RapidOCR |
 | Ricerche su YouTube | [yt-dlp](https://github.com/yt-dlp/yt-dlp), che deve spesso inseguire i cambiamenti di YouTube |
@@ -353,6 +375,8 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
 - TikTok con una chiave Apify.
 - Un video stickman di durata piena e una serie A/B di più puntate: provata una clip cartoon di 16 secondi, completa di voce, musica, effetti e controlli tecnici, ma senza il voto del giudice.
+- `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.
+- `/cartoon-3d`: renderizzata solo una scena di 17 secondi con due personaggi, per controllare disegno, tempi della voce e sottotitoli. Nessun video completo è ancora stato fatto così: al primo aspettati qualche correzione.
 - Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.
 - Linux. `--format both`.
 - Le voci spagnola, francese, tedesca e portoghese non sono ancora state ascoltate. Quella inglese in un video, giudicato buono. Quella italiana a fondo: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
