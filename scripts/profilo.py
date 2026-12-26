@@ -35,6 +35,8 @@ PREDEFINITI = {
 }
 SCELTE = {"canva": {"si", "no"}, "edits": {"si", "no"}, "formato": {"9:16", "16:9", "entrambi"}}
 SEGRETO = re.compile(r"(sk-[\w-]{16,}|AIza[\w-]{20,}|gh[pousr]_\w{20,}|apify_api_\w+|-----BEGIN|(password|token|api[ _-]?key|segreto)\s*[:=]\s*\S+)", re.I)
+VOCE = re.compile(r"[a-z]{2,3}-[A-Z]{2}-\w+Neural")
+DURATA = re.compile(r"\d+([.,]\d+)?\s*(s|sec|secondi|secondo|seconds?|m|min|minuti|minuto|minutes?)\b", re.I)
 RIGA = re.compile(r"^- (\w+): (.*)$")
 
 
@@ -55,20 +57,27 @@ def valida(dati: dict) -> dict:
     ignoti = sorted(set(dati) - set(PREDEFINITI))
     if ignoti:
         raise ValueError(f"Campi sconosciuti: {', '.join(ignoti)}. Ammessi: {', '.join(PREDEFINITI)}")
-    puliti = {}
+    puliti, errori = {}, []  # tutti gli errori insieme: chi compila un documento li corregge in una volta sola
     for k, v in dati.items():
         v = " ".join(str(v).split())  # una riga per campo: un "a capo" non può creare altri campi
         if not v:
             continue
         if SEGRETO.search(v):
-            raise ValueError(f"'{k}' sembra contenere una password o una chiave: non va salvata nel profilo")
-        if k in SCELTE:
-            v = v.lower().replace("ì", "i")
-            if v not in SCELTE[k]:
-                raise ValueError(f"'{k}' può valere: {', '.join(sorted(SCELTE[k]))}")
-        if k == "lingua":
-            v = lingue.LINGUE[lingue.codice(v)][0]
+            errori.append(f"'{k}' sembra contenere una password o una chiave: non va salvata nel profilo")
+        elif k in SCELTE and (v := v.lower().replace("ì", "i")) not in SCELTE[k]:
+            errori.append(f"'{k}' può valere: {', '.join(sorted(SCELTE[k]))}")
+        elif k.startswith("durata_") and not DURATA.search(v):
+            errori.append(f"'{k}' è \"{v}\": serve un numero con l'unità, ad esempio \"45 secondi\" o \"5 minuti\"")
+        elif k == "voce" and not VOCE.fullmatch(v):
+            errori.append(f"'voce' è \"{v}\": serve il nome completo, ad esempio {lingue.LINGUE['en'][2]}. L'elenco: vs DATI voce --list --lang en")
+        elif k == "lingua":
+            try:
+                v = lingue.LINGUE[lingue.codice(v)][0]
+            except ValueError as e:
+                errori.append(str(e))
         puliti[k] = v
+    if errori:
+        raise ValueError("; ".join(errori))
     return puliti
 
 
@@ -82,6 +91,9 @@ def salva(nuovi: dict) -> dict:
     dati = {**vecchi, **puliti}
     if "lingua" in puliti and "voce" not in puliti and puliti["lingua"] != vecchi.get("lingua", PREDEFINITI["lingua"]):
         dati["voce"] = lingue.LINGUE[lingue.codice(puliti["lingua"])][2]  # la voce vecchia parla un'altra lingua
+    lingua, voce = dati.get("lingua", PREDEFINITI["lingua"]), dati.get("voce", "")
+    if "voce" in puliti and "Multilingual" not in voce and not voce.startswith(lingue.codice(lingua) + "-"):
+        raise ValueError(f"la voce {voce} non parla {lingua}: cambia la voce o la lingua")
     mancanti = [k for k in OBBLIGATORI if not dati.get(k)]
     if mancanti:
         raise ValueError(f"Mancano dati obbligatori: {', '.join(mancanti)}")

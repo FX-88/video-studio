@@ -1,6 +1,6 @@
 # Profilo video-studio
 
-Compila ciò che vuoi: solo **nicchia** e **pubblico** sono obbligatori. Non scrivere qui password o chiavi.
+Compila ciò che vuoi: solo **nicchia** e **pubblico** sono obbligatori. Scrivi solo nella colonna centrale. Non scrivere qui password o chiavi.
 
 | Dato | Il tuo valore | Se lasci vuoto |
 |---|---|---|
@@ -10,10 +10,10 @@ Compila ciò che vuoi: solo **nicchia** e **pubblico** sono obbligatori. Non scr
 | Obiettivo: crescita, monetizzazione, autorevolezza, coinvolgimento | | crescita |
 | Fascia di iscritti | | meno di 1.000 |
 | Lingua dei video: italiano, inglese, spagnolo, francese, tedesco, portoghese | | inglese |
-| Voce | | la scegli ascoltandola |
+| Voce (nome completo, ad esempio en-US-AndrewNeural) | | la scegli ascoltandola |
 | Formato: 9:16, 16:9, entrambi | | 9:16 |
-| Durata 9:16 | | 60 secondi |
-| Durata 16:9 | | 5 minuti |
+| Durata 9:16 (con l'unità, massimo 3 minuti) | | 60 secondi |
+| Durata 16:9 (con l'unità) | | 5 minuti |
 | Canva attivo: sì, no | | te lo chiede /setup |
 | Collegamento a Edits (solo Mac): sì, no | | no |
 | Colori | | nessuno |

@@ -35,7 +35,7 @@ Argomenti: `$ARGUMENTS`
 
 ## Fase 1: argomento
 
-Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `da fare` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in corso`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
+Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `da fare` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in corso`. Le intestazioni possono essere diverse o mancare: "TODO" o uno stato vuoto valgono `da fare`, stati come "forse" no. Salta gli argomenti in `VS stato argomenti`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
 
 `VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... model=... long-video auto economy"` crea `C` (solo le opzioni usate). Poi chiudi la fase `argomento`.
 

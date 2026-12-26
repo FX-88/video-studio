@@ -23,6 +23,32 @@ If Docs is not listed, connect Drive: `/setup --google` checks whether it can re
 
 **Videos on Drive.** The connector is only good for small files. To copy videos automatically, install [Google Drive for desktop](https://www.google.com/drive/download/) on your Mac: `/deliver` finds its folder by itself. On Linux, name a folder with `--drive`.
 
+### Filling in the setup document
+
+`/setup --template` creates it. You can also write one yourself, even as plain text: only niche and audience are required. `/setup <link>` shows how it understood every value and saves only after you say yes, so a mistake never goes unnoticed.
+
+| Write | Not | Because |
+|---|---|---|
+| values in the middle column | in the third one | the third shows what you get if you leave it empty |
+| `45 seconds`, `5 minutes` | `45` | without a unit it could be either; `/setup` asks |
+| `9:16`, `16:9` or both | | "vertical" and "horizontal" are understood too |
+| `en-US-AndrewNeural` | `Andrew`, `a deep voice` | the full name is needed; leave it empty to choose by listening |
+| a voice in the language of the videos | an Italian voice for English videos | it is refused |
+| the link of the ideas sheet | its name | |
+| nothing about passwords or keys | | anyone who can open the document can read them |
+
+To change something later, edit the document and run `/setup --refresh`.
+
+### Preparing the ideas sheet
+
+Put these headings in the first row, one idea per row:
+
+| Data | Idea | Formato | Stato | Link |
+|---|---|---|---|---|
+| 2026-12-26 | Roman concrete that repairs itself | 9:16 | da fare | |
+
+`Data` is the date, `Formato` the format, `Stato` the status: `da fare` (to do), `in corso` (in progress), `fatta` (done). Other headings, `TODO` or an empty status work too. `/full-generation` without a topic takes the first idea still to do. Without a status column it cannot know which ideas are already done, and it only skips the ones made on that computer.
+
 ## YouTube
 
 It takes about ten minutes, once per computer. You need the **same Google account that owns the channel**.
@@ -96,6 +122,32 @@ I collegamenti sono di due tipi:
 Se Docs non compare, collega Drive: `/setup --google` verifica se riesce a leggere il documento in quel modo.
 
 **Video su Drive.** Il connettore va bene solo per i file piccoli. Per copiare i video in automatico installa [Google Drive per computer](https://www.google.com/drive/download/) sul Mac: `/deliver` trova da solo la sua cartella. Su Linux indica una cartella con `--drive`.
+
+### Compilare il documento di setup
+
+Lo crea `/setup --template`. Puoi anche scriverne uno tuo, persino come testo libero: sono obbligatori solo nicchia e pubblico. `/setup <link>` mostra come ha capito ogni valore e salva solo dopo il tuo sì, quindi un errore non passa inosservato.
+
+| Scrivi | Non | Perché |
+|---|---|---|
+| i valori nella colonna centrale | nella terza | la terza mostra cosa ottieni se lasci vuoto |
+| `45 secondi`, `5 minuti` | `45` | senza unità può voler dire entrambi; `/setup` lo chiede |
+| `9:16`, `16:9` o entrambi | | capisce anche "verticale" e "orizzontale" |
+| `en-US-AndrewNeural` | `Andrew`, `una voce profonda` | serve il nome completo; lascia vuoto per scegliere ascoltando |
+| una voce nella lingua dei video | una voce italiana per video in inglese | viene rifiutata |
+| il link del foglio delle idee | il suo nome | |
+| niente password o chiavi | | chiunque apra il documento può leggerle |
+
+Per cambiare qualcosa dopo, modifica il documento e lancia `/setup --refresh`.
+
+### Preparare il foglio delle idee
+
+Metti queste intestazioni nella prima riga, un'idea per riga:
+
+| Data | Idea | Formato | Stato | Link |
+|---|---|---|---|---|
+| 2026-12-26 | Il cemento romano che si ripara da solo | 9:16 | da fare | |
+
+`Stato` può essere `da fare`, `in corso` o `fatta`. Funzionano anche intestazioni diverse, `TODO` o uno stato vuoto. `/full-generation` senza argomento prende la prima idea ancora da fare. Senza la colonna dello stato non può sapere quali idee sono già fatte, e salta solo quelle realizzate su quel computer.
 
 ## YouTube
 

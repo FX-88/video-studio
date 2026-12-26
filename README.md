@@ -244,6 +244,8 @@ scripts/vs .data installa
 claude --plugin-dir .
 ```
 
+`tests/google_finto.py` simula Google Drive e Sheets con documenti compilati bene e male, per provare `/setup` senza un account. Avvia una sessione vera, circa 0,20 $ a caso, con un profilo a parte: `python3 tests/google_finto.py sbagliato /setup LINK`.
+
 `.venv/`, `.data/` e `lavori/` sono esclusi da git.
 
 ## Repo in vendor/
@@ -294,7 +296,7 @@ La voce inglese è Andrew e quella italiana è Diego (edge-tts, gratuite, richie
 
 ## Cosa non è stato provato
 
-- `/setup` con la lettura diretta di un documento Google: provato solo con il testo incollato, perché i connettori Docs e Drive non erano collegati.
+- `/setup` e `/ideas-save` con i veri Google Docs e Sheets: provati con connettori simulati, su documenti e fogli compilati bene e male.
 - Consegna su Google Drive reale, foglio delle idee, Canva (`/thumb-canva`, `/canva-visuals`).
 - `/channel-retention` e `/setup --google` con un account vero: provati i calcoli su grafici inventati e il comando con un canale finto.
 - `--long-video` a durata piena, 8-9 minuti: provato fino a 3 minuti e 10.
