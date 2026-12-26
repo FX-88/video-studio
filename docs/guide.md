@@ -2,7 +2,7 @@
 
 **English** · [Italiano](#video-studio-come-funziona)
 
-How the plugin is organised, what each skill does and which options it takes. To install it, read the [README](../README.en.md). To connect Google services, read [google.md](google.md).
+How the plugin is organised, what each skill does and which options it takes. To install it, read the [README](../README.md). To connect Google services, read [google.md](google.md).
 
 ## What it does
 
@@ -225,7 +225,7 @@ You can still correct a scene or use `/edit-handoff` afterwards: `/edit-join` re
 - One narrator per video: characters do not have their own voices.
 - Claude cannot hear the audio: listen to every video before publishing it.
 - File names, script messages and the skills' instructions are in Italian.
-- What has not been tested is listed in the [README](../README.en.md#what-has-not-been-tested).
+- What has not been tested is listed in the [README](../README.md#what-has-not-been-tested).
 
 ---
 
@@ -233,7 +233,7 @@ You can still correct a scene or use `/edit-handoff` afterwards: `/edit-join` re
 
 [English](#video-studio-how-it-works) · **Italiano**
 
-Com'è organizzato il plugin, cosa fa ogni skill e quali opzioni accetta. Per installarlo leggi il [README](../README.md). Per collegare i servizi Google leggi [google.md](google.md#collegare-i-servizi-google).
+Com'è organizzato il plugin, cosa fa ogni skill e quali opzioni accetta. Per installarlo leggi il [README](../README.it.md). Per collegare i servizi Google leggi [google.md](google.md#collegare-i-servizi-google).
 
 ## Cosa fa
 
@@ -456,4 +456,4 @@ Dopo puoi ancora correggere una scena o usare `/edit-handoff`: `/edit-join` ricr
 - Un solo narratore per video: i personaggi non hanno una voce propria.
 - Claude non può sentire l'audio: ascolta ogni video prima di pubblicarlo.
 - Nomi dei file, messaggi degli script e istruzioni delle skill sono in italiano.
-- Ciò che non è stato provato è elencato nel [README](../README.md#cosa-non-è-stato-provato).
+- Ciò che non è stato provato è elencato nel [README](../README.it.md#cosa-non-è-stato-provato).
