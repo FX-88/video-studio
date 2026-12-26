@@ -19,7 +19,7 @@ const ffmpeg = (...a) => {
 };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vs-cartoon-"));
 try {
-  const serveUrl = await bundle({ entryPoint: path.join(progetto, "src/index.tsx"), outDir: path.join(tmp, "sito"), enableCaching: true });
+  const serveUrl = await bundle({ entryPoint: path.join(progetto, "src/index.tsx"), outDir: path.join(tmp, "sito"), enableCaching: false }); // la cache non viene mai svuotata: cresce di centinaia di MB per risparmiare 2 secondi
   const problemi = [];
   const tred = fs.existsSync(path.join(progetto, "src/diorama.tsx")); // il 3D usa la scheda grafica su Mac, il calcolo software altrove
   const comuni = {
