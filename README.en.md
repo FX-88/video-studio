@@ -1,6 +1,6 @@
 # video-studio
 
-[Italiano](README.md) · **English** · [How it works](DOC.md)
+[Italiano](README.md) · **English** · [How it works](docs/guide.md) · [Google services](docs/google.md)
 
 Personal Claude Code plugin: animated videos in six languages, 9:16 and 16:9.
 
@@ -226,7 +226,7 @@ Meta does not publish documentation for this connection: an Edits update may cha
 | Thumbnail | `/thumb-prompt`; with Canva turned on, `/thumb-canva` and `/canva-visuals` |
 | SEO | `/seo-package`, `/seo-keywords` |
 | Channel | `/channel-audit`, `/channel-strategy`, `/channel-calendar`, `/channel-competitor`, `/channel-monetize`, `/channel-repurpose` |
-| Channel, with Google access | `/channel-analytics`, `/channel-upload`, `/channel-replies` |
+| Channel, with Google access | `/channel-retention`, `/channel-analytics`, `/channel-upload`, `/channel-replies` |
 | Social | `/social-captions`, `/social-linkedin` |
 | TikTok, off by default | `/social-tiktok-trends`, `/social-tiktok-analytics` |
 | Delivery | `/deliver` |
@@ -239,7 +239,7 @@ None is needed to create videos.
 
 | What | What it is for | Where it goes |
 |---|---|---|
-| Google access ("Desktop" OAuth client) | YouTube statistics, uploads, comments | a `client.json` file in the folder shown by `/channel-analytics` |
+| YouTube access (personal Google project) | where viewers leave, statistics, uploads, comments | [guide](docs/google.md), then `/setup --google` |
 | Apify key, may have costs | TikTok | Mac: Keychain, service `video-studio-apify`. Linux: `sudo apt install libsecret-tools`, then `secret-tool store --label video-studio service video-studio-apify` |
 | Edits token, Mac only | `/edit-edits` | Keychain, service `video-studio-edits`: see [Touch-ups in Edits](#touch-ups-in-edits) |
 | Google Drive, Docs, Sheets and Canva connectors | `/setup` document, ideas sheet, delivery, thumbnails | claude.ai settings |
@@ -271,11 +271,15 @@ The plugin is MIT licensed ([LICENSE](LICENSE)). The copies in `vendor/` keep th
 ## /full-generation
 
 ```
-/full-generation [topic] [--format 9:16|16:9|both] [--duration N] [--lang it|en|es|fr|de|pt]
-                 [--style stickman|stickman-cartoon] [--auto] [--economy] [--canva on|off] [--resume]
+/full-generation [topic] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt]
+                 [--style stickman|stickman-cartoon] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]
 ```
 
 The script writers, the judges, the two video builders, and thumbnail and SEO work in parallel. Renders are queued and run at low priority, so the computer stays usable. The state is in `state.json` and the decisions in `log.md`, in the work folder: if it is interrupted, `--resume` resumes from the last completed phase.
+
+`--model sonnet`: every agent uses Sonnet, which costs less; `--model opus`: every agent uses Opus. Without it, Opus for scripts, scenes and judges, Sonnet for thumbnail and SEO. The coordinating session keeps its own model: to use only Sonnet, choose Sonnet there too.
+
+`--long-video`: horizontal video of about 9 minutes, or the `--duration` you give (at least 180). Three agents share the scenes; script, voice and music stay in one piece. It uses far more than a short video: without `--auto` you approve a sample scene before the expensive part.
 
 `--economy`: 2 scripts, one judge, and a single complete video whose style is chosen from two samples.
 
@@ -284,6 +288,8 @@ The script writers, the judges, the two video builders, and thumbnail and SEO wo
 | Run | Time | Tokens written | Tokens read from cache | Cost at API list price |
 |---|---|---|---|---|
 | `--auto --economy --duration 45`, 9:16, topic found by itself | 33 min | about 205,000 | about 10 million | $9.79 |
+| All Sonnet at high effort, `--auto --economy --duration 30`, 9:16 | 25 min | about 180,000 | about 10.5 million | $5.16 |
+| `--long-video --duration 180 --auto --economy --model sonnet`, 16:9: 3 minutes 10 | 56 min | about 415,000 | about 21 million | $10.88 |
 | `--resume` from delivery only | 1 min | | | $0.84 |
 | Full version `--auto --duration 90`, 16:9: 3 scripts, 2 videos, 6 judgements | about 40 min | about 325,000 | about 13.5 million | $16.59 |
 
@@ -303,6 +309,8 @@ The Italian voice is Diego and the English one is Andrew (edge-tts, free, needs 
 
 - `/setup` reading a Google document directly: only tested with pasted text, because the Docs and Drive connectors were not connected.
 - Delivery to a real Google Drive, the ideas sheet, Canva (`/thumb-canva`, `/canva-visuals`).
+- `/channel-retention` and `/setup --google` with a real account: the calculations were tested on made-up graphs and the command with a fake channel.
+- `--long-video` at full length, 8-9 minutes: tested up to 3 minutes 10.
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` with a real account: only the checks and the block without confirmation were tested.
 - TikTok with an Apify key.
 - A full-length stickman video and an A/B series with several episodes: a 16-second cartoon clip was completed with voice, music, effects and technical checks, but without the judge's score.

@@ -2,7 +2,7 @@
 
 **English** · [Italiano](#video-studio-come-funziona)
 
-How the plugin is organised, what each skill does and which options it takes. To install it, read the [README](README.en.md).
+How the plugin is organised, what each skill does and which options it takes. To install it, read the [README](../README.en.md). To connect Google services, read [google.md](google.md).
 
 ## What it does
 
@@ -39,6 +39,10 @@ flowchart LR
 
 If it is interrupted, `/full-generation --resume` continues from the last completed phase.
 
+### Long videos
+
+With `--long-video` the script and the voice stay in one piece. One agent draws a sample scene and the drawings shared by the whole video; without `--auto` you approve it before the expensive part. Then three agents draw one part each, and the plugin joins everything with a single soundtrack.
+
 ## Who draws the scenes
 
 | Engine | Look | How to choose it |
@@ -55,13 +59,16 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 |---|---|---|
 | `--format 9:16\|16:9\|both` | `/full-generation`, `/stickman-video` (not `both`) | vertical, horizontal or both |
 | `--duration N` | `/full-generation`, `/stickman-video` | length in seconds |
+| `--long-video` | `/full-generation` | horizontal video of about 9 minutes, or the `--duration` you give (at least 180): one style, scenes shared by three agents |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short` | video language; with `/setup` it becomes the default |
 | `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes |
+| `--model opus\|sonnet` | `/full-generation` | one model for every agent; without it, see [the agents](#the-agents) |
 | `--auto` | `/full-generation` | no questions; decisions are written in `log.md` |
 | `--economy` | `/full-generation` | 2 scripts, 1 judge, 1 video: cheaper |
 | `--resume` | `/full-generation` | continues an interrupted job |
 | `--canva on\|off` | `/full-generation` (this video only), `/setup` (always) | use of Canva |
 | `--edits on\|off` | `/setup` | turns `/edit-edits` on or off |
+| `--google` | `/setup` | tests Google services and guides you through what is missing |
 | `--template`, `--refresh`, `--check` | `/setup` | create the Google document to fill in; read it again; check without changing anything |
 | `--part N`, `--choice A\|B` | `/stickman-short` | next episode, and the option the audience chose |
 | `--days N`, `--video ID`, `--shorts` | `/channel-analytics` | period, one video, Shorts only |
@@ -69,7 +76,7 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 
 ## The skills
 
-40 in total: 39 commands and one internal skill.
+41 in total: 40 commands and one internal skill.
 
 **Everything and setup**
 
@@ -116,7 +123,7 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 | `/thumb-canva` | editable thumbnail in Canva, only if it is on |
 | `/seo-package` | title, description, chapters, tags, social captions |
 | `/seo-keywords` | keywords and the videos already using them |
-| `/deliver` | gathers the finished files in a dated folder |
+| `/deliver` | gathers the finished files in a dated folder, then deletes the intermediate ones |
 
 **Channel and social**
 
@@ -128,6 +135,7 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 | `/channel-competitor` | compares competitors and finds gaps |
 | `/channel-monetize` | income sources suited to size and niche |
 | `/channel-repurpose` | turns a finished video into other content |
+| `/channel-retention` | where viewers leave a published video, on which sentence and scene, and what to try next; needs Google access |
 | `/channel-analytics` | your private YouTube statistics; needs Google access |
 | `/channel-upload` | uploads to YouTube, only after you confirm; needs Google access |
 | `/channel-replies` | drafts replies to comments and sends them one by one after you confirm; needs Google access |
@@ -139,11 +147,11 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 
 `/full-generation` starts them; you never call them yourself.
 
-| Agent | Job | Model |
+| Agent | Job | Model without `--model` |
 |---|---|---|
 | `script-writer` | one script from one angle | Opus |
 | `giudice-script` | scores anonymous scripts | Opus |
-| `video-builder` | a complete video in one style | Opus |
+| `video-builder` | a complete video in one style, or one part of a long video | Opus |
 | `stickman-builder` | a complete stickman video | Opus |
 | `giudice-video` | scores the videos, without having made them | Opus |
 | `thumb-maker`, `seo-writer` | thumbnail text; SEO text | Sonnet |
@@ -169,6 +177,7 @@ In the plugin:
 | `scripts/` | the programs that do the measurable work; `scripts/vs` starts them |
 | `modelli/` | bases for the scenes, setup document |
 | `vendor/` | unmodified copies of other projects; sources and versions in `vendor/sources.txt` |
+| `docs/` | this guide and the Google one |
 | `tests/` | automatic tests |
 
 On your computer:
@@ -180,6 +189,20 @@ On your computer:
 | `~/.claude/plugins/data/video-studio-.../` | `profile.md` with your preferences, libraries, generated music |
 
 Inside a video folder: `segments.json` holds segments and sound effects, `style.json` format, engine, language and music, `scene/` the drawings, `provini/` the sheets of frames, `segmenti/` the rendered pieces.
+
+### Disk space
+
+Libraries are installed once and reused. Each video keeps its own work folder: about 120 MB for 30 seconds and 530 MB for 3 minutes after delivery.
+
+When `/deliver` has copied the finished files and checked them, it deletes the intermediate ones, between half and two thirds of the space:
+
+| Deleted | Kept |
+|---|---|
+| separate soundtrack pieces (`unione/`) | voice and word timing, also used by `/channel-retention` |
+| parts of a long video already joined (`parte-N/`) | scenes, rendered segments, finished video |
+| voices recorded only to measure the scripts | scripts, sources, judges' scores |
+
+You can still correct a scene or use `/edit-handoff` afterwards: `/edit-join` rebuilds the soundtrack in a couple of minutes. The plugin never deletes delivered videos. If you no longer need a work folder in `lavori/`, you can delete it yourself; you will not be able to correct that video any more.
 
 ## Where it comes from
 
@@ -202,7 +225,7 @@ Inside a video folder: `segments.json` holds segments and sound effects, `style.
 - One narrator per video: characters do not have their own voices.
 - Claude cannot hear the audio: listen to every video before publishing it.
 - File names, script messages and the skills' instructions are in Italian.
-- What has not been tested is listed in the [README](README.en.md#what-has-not-been-tested).
+- What has not been tested is listed in the [README](../README.en.md#what-has-not-been-tested).
 
 ---
 
@@ -210,7 +233,7 @@ Inside a video folder: `segments.json` holds segments and sound effects, `style.
 
 [English](#video-studio-how-it-works) · **Italiano**
 
-Com'è organizzato il plugin, cosa fa ogni skill e quali opzioni accetta. Per installarlo leggi il [README](README.md).
+Com'è organizzato il plugin, cosa fa ogni skill e quali opzioni accetta. Per installarlo leggi il [README](../README.md). Per collegare i servizi Google leggi [google.md](google.md#collegare-i-servizi-google).
 
 ## Cosa fa
 
@@ -247,6 +270,10 @@ flowchart LR
 
 Se si interrompe, `/full-generation --resume` riparte dall'ultima fase completata.
 
+### Video lunghi
+
+Con `--long-video` script e voce restano in un pezzo solo. Un agente disegna una scena campione e i disegni comuni a tutto il video; senza `--auto` la approvi prima della parte costosa. Poi tre agenti disegnano una parte ciascuno e il plugin unisce tutto con una sola colonna sonora.
+
 ## Chi disegna le scene
 
 | Motore | Aspetto | Come si sceglie |
@@ -263,13 +290,16 @@ Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono g
 |---|---|---|
 | `--format 9:16\|16:9\|both` | `/full-generation`, `/stickman-video` (senza `both`) | verticale, orizzontale o entrambi |
 | `--duration N` | `/full-generation`, `/stickman-video` | durata in secondi |
+| `--long-video` | `/full-generation` | video orizzontale di circa 9 minuti, o della `--duration` indicata (almeno 180): un solo stile, scene divise tra tre agenti |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short` | lingua del video; con `/setup` diventa quella predefinita |
 | `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene |
+| `--model opus\|sonnet` | `/full-generation` | un solo modello per tutti gli agenti; senza, vedi [gli agenti](#gli-agenti) |
 | `--auto` | `/full-generation` | nessuna domanda; le scelte finiscono in `log.md` |
 | `--economy` | `/full-generation` | 2 script, 1 giudice, 1 video: costa meno |
 | `--resume` | `/full-generation` | riprende un lavoro interrotto |
 | `--canva on\|off` | `/full-generation` (solo questo video), `/setup` (sempre) | uso di Canva |
 | `--edits on\|off` | `/setup` | accende o spegne `/edit-edits` |
+| `--google` | `/setup` | prova i servizi Google e ti guida su ciò che manca |
 | `--template`, `--refresh`, `--check` | `/setup` | crea il documento Google da compilare; lo rilegge; controlla senza modificare nulla |
 | `--part N`, `--choice A\|B` | `/stickman-short` | puntata successiva, e la scelta votata dal pubblico |
 | `--days N`, `--video ID`, `--shorts` | `/channel-analytics` | periodo, un solo video, solo gli Shorts |
@@ -277,7 +307,7 @@ Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono g
 
 ## Le skill
 
-In tutto 40: 39 comandi e una skill interna.
+In tutto 41: 40 comandi e una skill interna.
 
 **Tutto insieme e configurazione**
 
@@ -324,7 +354,7 @@ In tutto 40: 39 comandi e una skill interna.
 | `/thumb-canva` | copertina modificabile in Canva, solo se è acceso |
 | `/seo-package` | titolo, descrizione, capitoli, tag, didascalie social |
 | `/seo-keywords` | parole chiave e i video che già le usano |
-| `/deliver` | raccoglie i file finiti in una cartella con la data |
+| `/deliver` | raccoglie i file finiti in una cartella con la data, poi elimina quelli intermedi |
 
 **Canale e social**
 
@@ -336,6 +366,7 @@ In tutto 40: 39 comandi e una skill interna.
 | `/channel-competitor` | confronta i concorrenti e trova spazi liberi |
 | `/channel-monetize` | fonti di guadagno adatte a dimensione e nicchia |
 | `/channel-repurpose` | ricava altri contenuti da un video finito |
+| `/channel-retention` | dove il pubblico abbandona un video pubblicato, su quale frase e scena, e cosa provare; serve l'accesso Google |
 | `/channel-analytics` | le tue statistiche YouTube private; serve l'accesso Google |
 | `/channel-upload` | carica su YouTube, solo dopo la tua conferma; serve l'accesso Google |
 | `/channel-replies` | prepara risposte ai commenti e le invia una per una dopo la tua conferma; serve l'accesso Google |
@@ -347,11 +378,11 @@ In tutto 40: 39 comandi e una skill interna.
 
 Li avvia `/full-generation`: tu non li chiami mai.
 
-| Agente | Compito | Modello |
+| Agente | Compito | Modello senza `--model` |
 |---|---|---|
 | `script-writer` | uno script da un angolo | Opus |
 | `giudice-script` | dà i voti a script anonimi | Opus |
-| `video-builder` | un video completo in uno stile | Opus |
+| `video-builder` | un video completo in uno stile, o una parte di un video lungo | Opus |
 | `stickman-builder` | un video stickman completo | Opus |
 | `giudice-video` | dà i voti ai video, senza averli fatti | Opus |
 | `thumb-maker`, `seo-writer` | testo della copertina; testi SEO | Sonnet |
@@ -377,6 +408,7 @@ Nel plugin:
 | `scripts/` | i programmi che fanno il lavoro misurabile; li avvia `scripts/vs` |
 | `modelli/` | basi per le scene, documento di configurazione |
 | `vendor/` | copie non modificate di altri progetti; origine e versione in `vendor/sources.txt` |
+| `docs/` | questa guida e quella per Google |
 | `tests/` | test automatici |
 
 Sul tuo computer:
@@ -388,6 +420,20 @@ Sul tuo computer:
 | `~/.claude/plugins/data/video-studio-.../` | `profile.md` con le tue preferenze, librerie, musica generata |
 
 Dentro la cartella di un video: `segments.json` contiene segmenti ed effetti sonori, `style.json` formato, motore, lingua e musica, `scene/` i disegni, `provini/` i fogli di fotogrammi, `segmenti/` i pezzi renderizzati.
+
+### Spazio su disco
+
+Le librerie si installano una volta e si riusano. Ogni video ha la sua cartella di lavoro: dopo la consegna circa 120 MB per 30 secondi e 530 MB per 3 minuti.
+
+Quando `/deliver` ha copiato i file finiti e li ha controllati, elimina quelli intermedi, tra metà e due terzi dello spazio:
+
+| Eliminati | Conservati |
+|---|---|
+| pezzi separati della colonna sonora (`unione/`) | voce e tempi delle parole, usati anche da `/channel-retention` |
+| parti di un video lungo già riunite (`parte-N/`) | scene, segmenti renderizzati, video finito |
+| voci registrate solo per misurare gli script | script, fonti, voti dei giudici |
+
+Dopo puoi ancora correggere una scena o usare `/edit-handoff`: `/edit-join` ricrea la colonna sonora in un paio di minuti. Il plugin non cancella mai i video consegnati. Se una cartella in `lavori/` non ti serve più puoi eliminarla tu, ma quel video non si potrà più correggere.
 
 ## Da dove viene
 
@@ -410,4 +456,4 @@ Dentro la cartella di un video: `segments.json` contiene segmenti ed effetti son
 - Un solo narratore per video: i personaggi non hanno una voce propria.
 - Claude non può sentire l'audio: ascolta ogni video prima di pubblicarlo.
 - Nomi dei file, messaggi degli script e istruzioni delle skill sono in italiano.
-- Ciò che non è stato provato è elencato nel [README](README.md#cosa-non-è-stato-provato).
+- Ciò che non è stato provato è elencato nel [README](../README.md#cosa-non-è-stato-provato).

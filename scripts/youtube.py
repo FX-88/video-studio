@@ -5,7 +5,9 @@ Senza credenziali:
   vs DATI youtube pubblico @canale [--max 40]            video pubblici di un canale, con yt-dlp
 Con l'accesso Google (DATI/google/client.json, creato dall'utente in Google Cloud):
   vs DATI youtube accesso                                  stato delle credenziali
+  vs DATI youtube collega                                  apre l'accesso, se serve, e prova a leggere canale e statistiche
   vs DATI youtube statistiche [--days 28] [--video ID] [--shorts]
+  vs DATI youtube retention CARTELLA [--format 9:16] [--video ID]   dove il pubblico abbandona; senza ID propone i video simili
   vs DATI youtube carica LAVORO [--privacy private|unlisted|public] [--publish-at ISO] [--confirm]
   vs DATI youtube commenti                                 nuovi commenti senza risposta, sola lettura
   vs DATI youtube bozza --cid ID --reply "testo"           mette una risposta in coda, non la invia
@@ -15,6 +17,7 @@ Con Apify (chiave nel Portachiavi, servizio "video-studio-apify"):
   vs DATI youtube tiktok-profilo @nome [--limit 50]
 """
 import argparse
+import datetime
 import importlib.util
 import json
 import os
@@ -23,7 +26,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from comune import esci, leggi_json
+import retention as calcoli
+from comune import esci, leggi_json, probe, scrivi_json
 from testi import VOCI_SEO, controlla_seo, sezioni, video_di
 
 TYLER = Path(__file__).resolve().parent.parent / "vendor/tyler-skills"
@@ -49,7 +53,7 @@ def carica_modulo(percorso: str):
 def credenziali() -> Path:
     f = cartella("google") / "client.json"
     if not f.exists():
-        esci(f"manca l'accesso Google. Crea un client OAuth di tipo Desktop in Google Cloud, con YouTube Data API v3 e YouTube Analytics API attive, e salva il file come {f}")
+        esci(f"manca l'accesso Google: segui docs/google.md e salva il file come {f}")
     return f
 
 
@@ -98,10 +102,76 @@ def accesso(a):
                       "commenti": (g / "token-commenti.json").exists(), "cartella": str(g)}, ensure_ascii=False, indent=1))
 
 
-def statistiche(a):
+def modulo_statistiche():
     client = credenziali()
     m = carica_modulo("yt-analytics/yt_analytics.py")
     m.CREDS_FILE, m.TOKEN_FILE = client, client.parent / "token-analytics.json"
+    return m
+
+
+def servizi():
+    """Accesso in sola lettura: modulo, YouTube Data API, YouTube Analytics API, canale."""
+    m = modulo_statistiche()
+    cred = m.authenticate()
+    yt, an = m.build("youtube", "v3", credentials=cred), m.build("youtubeAnalytics", "v2", credentials=cred)
+    return m, yt, an, m.get_channel_info(yt)
+
+
+def interroga(an, **k) -> list:
+    return an.reports().query(ids="channel==MINE", endDate=datetime.date.today().isoformat(), **k).execute().get("rows", [])
+
+
+def collega(a):
+    _, _, an, canale = servizi()
+    interroga(an, startDate=(datetime.date.today() - datetime.timedelta(days=28)).isoformat(), metrics="views")
+    print(json.dumps({"canale": canale["title"], "iscritti": canale["subscribers"], "video": canale["videoCount"], "dati_canale": "ok", "statistiche": "ok"}, ensure_ascii=False, indent=1))
+
+
+def dati_video(cartella: Path, formato: str | None) -> tuple:
+    """Cartella consegnata (con dati/<formato>/) oppure cartella di lavoro. Restituisce dove stanno i dati e il video."""
+    pronti = [d for d in sorted(cartella.glob("dati/*x*")) if not formato or d.name == formato.replace(":", "x")]
+    if len(pronti) > 1:
+        esci("la cartella contiene due formati: indica --format 9:16 o 16:9")
+    d = pronti[0] if pronti else cartella
+    if not (d / "segments.json").exists():
+        esci("mancano i dati del video: le consegne fatte prima della versione 0.6.0 non li hanno. Indica la cartella di lavoro in lavori/")
+    return d, cartella / f"video-{leggi_json(d / 'style.json')['formato'].replace(':', 'x')}.mp4"
+
+
+def retention(a):
+    c = a.cartella.expanduser().resolve()
+    d, video = dati_video(c, a.formato)
+    if not video.exists():
+        esci(f"manca {video}")
+    durata, legame = probe(video)["durata"], d / "youtube.json"
+    ident = a.video or (leggi_json(legame)["id"] if legame.exists() else None)
+    m, yt, an, canale = servizi()
+    canale_video = [{"id": v["id"], "titolo": v["title"], "durata": m.duration_seconds(v["duration"]), "pubblicato": v["publishedAt"][:10], "visualizzazioni": v["views"]}
+                    for corti in (True, False) for v in m.get_recent_videos(yt, canale["id"], 200, corti)]
+    if not ident:
+        titolo = sezioni((c / "seo.txt").read_text(encoding="utf-8"), VOCI_SEO).get("TITOLO", "") if (c / "seo.txt").exists() else c.name
+        print(json.dumps({"da_confermare": calcoli.candidati(canale_video, titolo, durata), "nota": "mostra i candidati all'utente, poi ripeti con --video ID"}, ensure_ascii=False, indent=1))
+        return
+    v = next((x for x in canale_video if x["id"] == ident), None)
+    if v is None:
+        esci(f"il video {ident} non è tra gli ultimi del canale {canale['title']}")
+    if abs(v["durata"] - durata) > calcoli.SCARTO_DURATA:
+        esci(f"\"{v['titolo']}\" dura {v['durata']} s, il file nella cartella {durata:.0f} s: è un altro video, o è stato tagliato prima di pubblicarlo")
+    scrivi_json(legame, {"id": ident, "titolo": v["titolo"]})
+    righe = interroga(an, startDate=v["pubblicato"], metrics="audienceWatchRatio,relativeRetentionPerformance", dimensions="elapsedVideoTimeRatio", filters=f"video=={ident}")
+    if not righe:
+        esci("YouTube non ha ancora il grafico di questo video: di solito servono qualche giorno e più visualizzazioni")
+    oggi, seg = datetime.date.today().isoformat(), leggi_json(d / "segments.json")
+    r = {"video": {**v, "letto_il": oggi}, "pochi_dati": v["visualizzazioni"] < calcoli.POCHE_VISTE,
+         **calcoli.analizza(righe, durata, seg, leggi_json(d / "captions.json")["words"]),
+         "medie": m.get_analytics(an, canale["id"], v["pubblicato"], oggi, ident), "provenienza": m.get_traffic_sources(an, v["pubblicato"], oggi, ident),
+         "ricerche": m.get_top_search_terms(an, v["pubblicato"], oggi, ident), "grafico": righe}
+    scrivi_json(d / "retention.json", r)
+    print(json.dumps({**{k: x for k, x in r.items() if k != "grafico"}, "salvato": str(d / "retention.json"), "file_video": str(video)}, ensure_ascii=False, indent=1))
+
+
+def statistiche(a):
+    m = modulo_statistiche()
     avvia(m, ["--json", "--days", a.days, *(["--video", a.video] if a.video else []), *(["--shorts"] if a.shorts else [])])
 
 
@@ -109,7 +179,6 @@ def statistiche(a):
 def piano_caricamento(lavoro: Path, privacy: str, quando: str | None) -> dict:
     stile, testo = leggi_json(lavoro / "style.json"), (lavoro / "seo.txt").read_text(encoding="utf-8") if (lavoro / "seo.txt").exists() else esci(f"manca {lavoro / 'seo.txt'}")
     s, video = sezioni(testo, VOCI_SEO), video_di(lavoro)
-    from comune import probe
     if errori := controlla_seo(testo, stile["formato"], probe(video)["durata"]):
         esci("seo.txt non è pronto: " + "; ".join(errori))
     if quando and privacy != "private":
@@ -205,6 +274,8 @@ def main():
     s = p.add_subparsers(required=True)
     x = s.add_parser("pubblico"); x.add_argument("canale"); x.add_argument("--max", type=int, default=40); x.set_defaults(f=pubblico)
     x = s.add_parser("accesso"); x.set_defaults(f=accesso)
+    x = s.add_parser("collega"); x.set_defaults(f=collega)
+    x = s.add_parser("retention"); x.add_argument("cartella", type=Path); x.add_argument("--format", dest="formato", choices=["9:16", "16:9"]); x.add_argument("--video"); x.set_defaults(f=retention)
     x = s.add_parser("statistiche"); x.add_argument("--days", type=int, default=28); x.add_argument("--video"); x.add_argument("--shorts", action="store_true"); x.set_defaults(f=statistiche)
     x = s.add_parser("carica"); x.add_argument("lavoro", type=Path); x.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private"); x.add_argument("--publish-at"); x.add_argument("--confirm", dest="conferma", action="store_true"); x.set_defaults(f=carica)
     x = s.add_parser("commenti"); x.set_defaults(f=commenti)
@@ -213,7 +284,12 @@ def main():
     x = s.add_parser("tiktok-tendenze"); x.add_argument("--hashtags", nargs="+", required=True); x.add_argument("--timeframe", default="3 months"); x.add_argument("--limit", type=int, default=50); x.set_defaults(f=tiktok_tendenze)
     x = s.add_parser("tiktok-profilo"); x.add_argument("nome"); x.add_argument("--limit", type=int, default=50); x.set_defaults(f=tiktok_profilo)
     a = p.parse_args()
-    a.f(a)
+    try:
+        a.f(a)
+    except Exception as e:
+        if type(e).__name__ != "HttpError":
+            raise
+        esci(f"YouTube ha rifiutato la richiesta: {getattr(e, 'reason', e)}. Se dice che un'API non è attiva, attivala come spiegato in docs/google.md")
 
 
 if __name__ == "__main__":

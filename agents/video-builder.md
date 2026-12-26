@@ -17,4 +17,12 @@ I render si mettono in coda da soli: se il tuo aspetta, un altro agente sta usan
 
 Se ti viene chiesto solo un **provino di stile**, scrivi la scena di un solo segmento, esegui la prova e consegna il foglio, senza render finale.
 
+Se ti viene assegnata la **scena campione** di un video lungo, leggi lo script intero: `disegni.js` deve contenere personaggi, oggetti e ambienti che servono a tutto il video, con funzioni semplici che altri tre agenti useranno senza poterti chiedere nulla. Spiegale con un commento di una riga ciascuna. Fai solo il segmento 1, fino alla prova.
+
+Se ti viene assegnata una **parte** (`parte-N`) di un video lungo:
+- lavora solo in quella cartella e solo sui suoi segmenti. `style.json` e `disegni.js` sono comuni: **non modificarli**. I disegni nuovi vanno in `scene/disegni-parte-N.js`;
+- apri la scena campione, se c'è, e segui lo stesso livello di dettaglio;
+- renderizza il finale a gruppi di 4 segmenti (`--only 5,6,7,8`), perché i render degli altri si mettono in coda con i tuoi;
+- fermati ai file in `segmenti/`: niente `edit-join`, lo fa chi coordina.
+
 Non puoi fare domande. Rispondi in massimo 8 righe: percorso del video, stile, verifiche fallite, segmenti più lenti, limiti che conosci. Non valutare il tuo lavoro: lo fa un altro agente.

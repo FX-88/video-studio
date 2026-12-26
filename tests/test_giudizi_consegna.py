@@ -88,6 +88,33 @@ class Consegna(unittest.TestCase):
         self.assertEqual([consegna.cartella_nuova(b, "x").name for _ in range(3)], ["x", "x-2", "x-3"])
         self.assertEqual(consegna.slug("Perché l'Oceano è così?"), "perche-l-oceano-e-cosi")
 
+    def crea(self, base, *file):
+        for f in file:
+            (base / f).parent.mkdir(parents=True, exist_ok=True)
+            (base / f).write_text("x" * 10)
+
+    def restano(self, base):
+        return {str(f.relative_to(base)) for f in base.rglob("*") if f.is_file()}
+
+    def test_elimina_solo_gli_intermedi(self):
+        c = Path(tempfile.mkdtemp())
+        utili = ["state.json", "script/1/script.txt", "voce/voice.wav", "video/voice.wav", "video/captions.json", "video/segments.json", "video/scene/seg-01.html",
+                 "video/segmenti/seg-01.mp4", "video/video-16x9.mp4", "video-3d/segmenti/seg-01.mp4"]
+        self.crea(c, *utili, "video/unione/mix_stems/voice.wav", "video-3d/unione/muto.mp4", "video/parte-1/segmenti/seg-01.mp4", "video/parte-1/scene/seg-01.html",
+                  "script/1/voice.wav", "script/2/prova/voice.wav", "prova/voice.wav", "giudizio-script/voci-di-prova/A/voice.wav")
+        consegna.pulisci([c / "video"])
+        self.assertEqual(self.restano(c), set(utili))
+
+    def test_non_tocca_parti_non_riunite_ne_puntate_vicine(self):
+        c = Path(tempfile.mkdtemp())
+        self.crea(c, "video/segmenti/seg-01.mp4", "video/parte-2/segmenti/seg-02.mp4")
+        consegna.pulisci([c / "video"])
+        self.assertIn("video/parte-2/segmenti/seg-02.mp4", self.restano(c))
+        serie = Path(tempfile.mkdtemp())  # /stickman-short chiama parte-N le puntate
+        self.crea(serie, "parte-1/unione/mix.wav", "parte-1/voice.wav", "parte-2/voice.wav", "parte-2/unione/mix.wav")
+        consegna.pulisci([serie / "parte-1"])
+        self.assertEqual(self.restano(serie), {"parte-1/voice.wav", "parte-2/voice.wav", "parte-2/unione/mix.wav"})
+
 
 if __name__ == "__main__":
     unittest.main()

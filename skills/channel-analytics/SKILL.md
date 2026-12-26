@@ -8,11 +8,7 @@ argument-hint: "[--days 28] [--video ID] [--shorts]"
 
 `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`. Controlla prima `VS youtube accesso`.
 
-**Se `client` è `false`**, spiega in breve cosa deve fare l'utente, da solo, e fermati:
-1. In [Google Cloud](https://console.cloud.google.com/) creare un progetto e attivare YouTube Data API v3 e YouTube Analytics API.
-2. Creare la schermata di consenso, aggiungendo sé stesso tra gli utenti di prova, e un client OAuth di tipo **Desktop**.
-3. Salvare il file scaricato come `client.json` nella cartella indicata da `VS youtube accesso`.
-Non farti incollare il contenuto in chat.
+**Se `client` è `false`**, indica `/setup --google` e fermati.
 
 **Poi** `VS youtube statistiche $ARGUMENTS`. La prima volta si apre il browser: l'accesso lo fa l'utente. Il permesso è di sola lettura.
 

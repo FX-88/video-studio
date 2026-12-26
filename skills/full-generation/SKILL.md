@@ -1,7 +1,7 @@
 ---
 name: full-generation
 description: Crea un video completo da solo, dall'argomento alla consegna, con più agenti in parallelo. Parte solo quando lo chiama l'utente.
-argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--lang it|en|es|fr|de|pt] [--style stickman|stickman-cartoon] [--auto] [--economy] [--canva on|off] [--resume]"
+argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt] [--style stickman|stickman-cartoon] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]"
 disable-model-invocation: true
 ---
 
@@ -19,6 +19,7 @@ Argomenti: `$ARGUMENTS`
 - Senza `--auto`: al massimo una domanda sull'argomento, se manca, e una conferma dopo lo script finale. Tutte le domande le fai tu, prima di avviare gli agenti.
 - Ogni fase: `VS stato fase C NOME inizia`, poi `finita --note "..."` oppure `fallita --note "..."`. Dopo 2 tentativi il comando rifiuta: fermati e spiega il problema in parole semplici.
 - Avvia gli agenti dello stesso gruppo **insieme, nello stesso messaggio**, e aspetta che finiscano tutti. Verifica che i file promessi esistano davvero prima di chiudere la fase.
+- `--model opus|sonnet`: avvia **ogni** agente con quel `model`, compresi giudici, copertina, SEO e correzioni; un altro valore non esiste. Senza, non indicare `model`: ogni agente ha già il suo.
 - Se un agente fallisce, rilancia solo quello. Se resta un solo risultato utile su più, prosegui e scrivilo.
 - Mai pubblicare nulla sui social.
 - Non usare `edit-edits`.
@@ -30,12 +31,13 @@ Argomenti: `$ARGUMENTS`
 3. Formato e durata: dal comando, altrimenti dal profilo (`entrambi` nel profilo = `both`). Canva: `--canva` vale solo per questo video, altrimenti il profilo. Se è spento, non cercare nemmeno il connettore.
 4. **Lingua**: `--lang`, altrimenti `lingua` del profilo. Vale per script, voce, testi a schermo, SEO e testo di copertina: dilla a ogni agente e passa `--lang XX` a `voce` e `script-prepara`. Con l'utente parla nella sua lingua.
 5. **`--style`**: senza, tutto procede come sotto. Con `stickman` (lavagna) o `stickman-cartoon` cambia **solo la fase 4**, vedi in fondo. Un altro valore non esiste: con `--auto` fermati e dillo, altrimenti fai scegliere.
+6. **`--long-video`**: solo 16:9, 540 secondi se manca `--duration`. Cambia **solo la fase 4**, vedi in fondo. Con `--format 9:16` o `both`, con `--style`, o sotto i 180 secondi non vale: dillo e chiedi come procedere, o con `--auto` fermati. Prima di partire avvisa che consuma molto più di un video breve.
 
 ## Fase 1: argomento
 
 Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `da fare` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in corso`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
 
-`VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... auto economy"` crea `C` (solo le opzioni usate). Poi chiudi la fase `argomento`.
+`VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... model=... long-video auto economy"` crea `C` (solo le opzioni usate). Poi chiudi la fase `argomento`.
 
 ## Fase 2: script
 
@@ -53,7 +55,7 @@ Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la ri
 
 ## Fase 4: video
 
-Con `--style` salta questa sezione e usa "`--style stickman`" in fondo.
+Con `--style` o `--long-video` salta questa sezione e usa quella con lo stesso nome in fondo.
 
 1. Scegli due stili adatti all'argomento in `style-catalog.md` (`${CLAUDE_PLUGIN_ROOT}/vendor/explainer-video/skills/explainer-video/references/`): uno **2D** e uno **3D**. Non ripetere lo stile dell'ultimo lavoro. Scegli anche due musiche diverse.
 2. Prepara `C/video-2d` e `C/video-3d`: in ognuna copia `voice.wav`, `captions.json`, `captions.srt`, `script.txt`, `sources.md`, poi `VS segmenti CARTELLA --format F`.
@@ -98,5 +100,18 @@ Sostituisce la fase 4. Un solo motore, isolato dagli altri stili: niente `style-
 4. Skill `video-studio:video-judge` sul video: approva o indica i difetti. Correzioni solo sui segmenti interessati, sempre con `stickman-builder`, massimo 2 volte (1 con `--economy`).
 
 Nel resoconto finale scrivi lo stile al posto del confronto tra due video.
+
+## `--long-video`
+
+Sostituisce la fase 4. Script e voce restano unici, fatti nelle fasi 2 e 3: le parti si dividono solo le scene. Un solo stile e un solo video, anche senza `--economy`.
+
+1. **Prepara** `C/video` con i file del punto 2 della fase 4, poi `VS segmenti C/video --format 16:9`. Scegli uno stile in `style-catalog.md`, diverso dall'ultimo lavoro e adatto a restare vario a lungo.
+2. **Scena campione.** Un agente `video-studio:video-builder` riceve `C/video`, lo stile e lo script intero. Completa `style.json` (musica a capitoli compresa), scrive in `scene/disegni.js` i disegni comuni a **tutto** il video e la scena del solo segmento 1, poi si ferma alla prova. Guarda il foglio. Senza `--auto` mostralo e chiedi l'ok: è l'ultimo momento per cambiare stile spendendo poco.
+3. **Dividi**: `VS segmenti C/video --parts 3`. Crea `parte-1`, `parte-2`, `parte-3`, ognuna con i suoi segmenti.
+4. **Tre agenti** `video-studio:video-builder` in parallelo, uno per parte. Di' a ognuno: cartella, che è una **parte** di un video più lungo, stile, segmento prima e dopo i suoi, e un tipo di inquadratura o ambiente che gli altri non usano, per non ripetersi. Se uno fallisce, rilancia solo quello nella sua cartella.
+5. **Riunisci**: `VS segmenti C/video --merge`, poi skill `video-studio:edit-join` su `C/video`. Se un controllo del `--merge` non passa, rimanda la correzione all'agente di quella parte.
+6. Skill `video-studio:video-judge` su `C/video`. Dai al giudice i secondi in cui iniziano le parti 2 e 3: lì stile e ritmo devono continuare senza stacchi. Correzioni solo sui segmenti interessati, in `C/video`, massimo 2 volte (1 con `--economy`).
+
+Con `--resume`, se le cartelle `parte-*` esistono riparti dal punto 4, solo per le parti incomplete.
 
 Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

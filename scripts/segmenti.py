@@ -2,6 +2,8 @@
 """Divide la voce in segmenti di 10-20 secondi, solo a fine frase, su fotogrammi interi a 30 fps.
 
   vs DATI segmenti CARTELLA [--format 9:16|16:9] [--whole] [--engine whiteboard|cartoon]
+  vs DATI segmenti CARTELLA --parts 3     video lungo: crea parte-1/, parte-2/, parte-3/, una per agente
+  vs DATI segmenti CARTELLA --merge       riporta nella cartella principale scene, effetti e segmenti delle parti
 
 --whole: un solo pezzo. --engine: chi disegna le scene, se non è explainer-video (stili stickman).
 
@@ -9,6 +11,7 @@ Legge captions.json. Scrive segments.json (descrizione, immagini ed effetti li c
 e, se non esiste, un style.json di partenza. Rilanciandolo, i segmenti rimasti uguali conservano i dati già scritti.
 """
 import argparse
+import shutil
 from pathlib import Path
 
 import profilo
@@ -47,13 +50,83 @@ def tagli(parole: list, durata: float) -> list:
     return catena[::-1]
 
 
+def inizi_parti(seg: list, parole: list, quante: int) -> list:
+    """Indice del primo segmento di ogni parte dopo la prima: vicino alla divisione in parti uguali, dove la voce fa la pausa più lunga."""
+    totale, scelti = seg[-1]["fine"], []
+
+    def pausa(i):
+        prima = max((w["end"] for w in parole if w["start"] < seg[i]["inizio"]), default=0)
+        return min((w["start"] for w in parole if w["start"] >= seg[i]["inizio"]), default=totale) - prima
+
+    for k in range(1, quante):
+        ideale = totale * k / quante
+        liberi = [i for i in range((scelti[-1] if scelti else 0) + 1, len(seg) - (quante - k) + 1)]
+        vicini = [i for i in liberi if abs(seg[i]["inizio"] - ideale) <= totale / quante / 4]
+        scelti.append(max(vicini, key=pausa) if vicini else min(liberi, key=lambda i: abs(seg[i]["inizio"] - ideale)))
+    return scelti
+
+
+def dividi(cartella: Path, quante: int):
+    """Una cartella per agente, così nessuno scrive sui file di un altro. disegni.js è comune e non va modificato."""
+    seg, disegni = leggi_json(cartella / "segments.json"), cartella / "scene/disegni.js"
+    if quante < 2 or len(seg) < quante * 2:
+        esci(f"{len(seg)} segmenti sono pochi per {quante} parti")
+    if not disegni.exists():
+        esci("manca scene/disegni.js: prima la scena campione")
+    if any(cartella.glob("parte-*")):
+        esci("le parti esistono già: riprendi da quelle")
+    tagli_parti = [0, *inizi_parti(seg, leggi_json(cartella / "captions.json")["words"], quante), len(seg)]
+    for k, (a, b) in enumerate(zip(tagli_parti, tagli_parti[1:]), 1):
+        d = cartella / f"parte-{k}"
+        (d / "scene").mkdir(parents=True)
+        for f in ("captions.json", "style.json", "script.txt"):
+            shutil.copy2(cartella / f, d / f)
+        shutil.copy2(disegni, d / "scene/disegni.js")
+        for s in seg[a:b]:  # la scena campione, se è di questa parte
+            f = cartella / f"scene/seg-{s['numero']:02d}.html"
+            if f.exists():
+                shutil.copy2(f, d / "scene" / f.name)
+        scrivi_json(d / "segments.json", seg[a:b])
+        print(f"parte-{k}: segmenti {seg[a]['numero']}-{seg[b - 1]['numero']}, {seg[a]['inizio']:.1f}-{seg[b - 1]['fine']:.1f} s")
+
+
+def riunisci(cartella: Path):
+    seg = {s["numero"]: s for s in leggi_json(cartella / "segments.json")}
+    parti = sorted(cartella.glob("parte-*"))
+    trovati, problemi = {}, []
+    for d in parti:
+        if (d / "scene/disegni.js").read_bytes() != (cartella / "scene/disegni.js").read_bytes():
+            problemi.append(f"{d.name}: disegni.js è stato modificato, i disegni nuovi vanno in disegni-{d.name}.js")
+        for s in leggi_json(d / "segments.json"):
+            nn = f"seg-{s['numero']:02d}"
+            trovati[s["numero"]] = (d, s)
+            problemi += [f"{d.name}: manca {f}" for f in (f"scene/{nn}.html", f"segmenti/{nn}.mp4") if not (d / f).exists()]
+    problemi += [f"segmento {n}: in nessuna parte" for n in seg if n not in trovati]
+    if problemi:
+        esci("; ".join(problemi))
+    tempi = {}
+    for d in parti:
+        for f in [*d.glob("scene/seg-*.html"), *d.glob("scene/disegni-*.js"), *d.glob("segmenti/seg-*.mp4"), *d.glob("provini/seg-*.jpg")]:
+            dest = cartella / f.relative_to(d)
+            dest.parent.mkdir(exist_ok=True)
+            shutil.copy2(f, dest)
+        tempi.update(leggi_json(d / "tempi-render.json") if (d / "tempi-render.json").exists() else {})
+    scrivi_json(cartella / "segments.json", [trovati[n][1] for n in sorted(seg)])
+    scrivi_json(cartella / "tempi-render.json", tempi)
+    print(f"{len(seg)} segmenti riuniti da {len(parti)} parti: ora unisci")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cartella", type=Path)
     p.add_argument("--format", dest="formato", choices=list(FORMATI), default="9:16")
     p.add_argument("--whole", dest="intero", action="store_true")
     p.add_argument("--engine", dest="motore", choices=["whiteboard", "cartoon"])
+    p.add_argument("--parts", dest="parti", type=int)
+    p.add_argument("--merge", dest="riunisci", action="store_true")
     a = p.parse_args()
+    if a.parti or a.riunisci:
+        return riunisci(a.cartella) if a.riunisci else dividi(a.cartella, a.parti)
     cap = leggi_json(a.cartella / "captions.json")
     f_seg, f_stile = a.cartella / "segments.json", a.cartella / "style.json"
     if f_stile.exists() and leggi_json(f_stile)["formato"] != a.formato:

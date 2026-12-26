@@ -12,7 +12,8 @@ argument-hint: "[cartella del lavoro]"
 
 Servono il video finito, `copertina-prompt.txt`, `copertina-riferimento.png` e `seo.txt`: se mancano, prima `/thumb-prompt` e `/seo-package`.
 
-1. Copia i file in `AAAA-MM-GG/titolo-breve/`, senza mai sovrascrivere, e li confronta con gli originali. La copia locale sta in `~/Movies/video-studio/consegne` (Linux: `~/Videos/...`); `--in` la cambia.
+1. Copia i file in `AAAA-MM-GG/titolo-breve/`, più i tempi di parole e scene in `dati/`, che servono a `/channel-retention`, senza mai sovrascrivere, e li confronta con gli originali. La copia locale sta in `~/Movies/video-studio/consegne` (Linux: `~/Videos/...`); `--in` la cambia.
+   Se la copia è riuscita, elimina dalla cartella di lavoro i file intermedi (colonna sonora smontata, parti già riunite, voci di prova) e dice quanti MB ha liberato: riferiscilo. Restano voce, tempi, scene, segmenti e video. Non cancellare altro.
 2. **Google Drive.** Se nel profilo `cartella_drive` è `solo copia locale`, non cercare Drive. Altrimenti:
    - con l'app Google Drive per Mac, lo script copia nella cartella sincronizzata; `--drive "Nome cartella"` sceglie la sottocartella;
    - senza app, prova il connettore Google Drive per i file piccoli (testi e PNG). Un video è troppo grande per passare dal connettore: lascialo in locale e dillo.

@@ -157,8 +157,8 @@ def video_misura(a):
     for i in range(0, len(scene), 18):
         foglio(video, scene[i:i + 18], out / f"2-scene-{i // 18 + 1}.jpg", 6, 320 if verticale else 560)
     giunture = [t for s in seg[1:] for t in (s["inizio"] - .1, s["inizio"], s["inizio"] + .1)]
-    if giunture:
-        foglio(video, giunture, out / "3-giunture.jpg", 6, 260 if verticale else 480)
+    for i in range(0, len(giunture), 36):  # 12 giunture per foglio, altrimenti in un video lungo diventa illeggibile
+        foglio(video, giunture[i:i + 36], out / f"3-giunture-{i // 36 + 1}.jpg", 6, 260 if verticale else 480)
     segnalati = [{"controllo": c["check"], "nota": c.get("note", ""), "casi": [{k: v for k, v in e.items() if k in ("t", "word", "line", "suggestion", "evidence", "text", "what")} for e in c["events"][:6] if isinstance(e, dict)]}
                  for c in fatti["checks"] if c["state"] == "flagged"]
     tecnica = leggi_json(lavoro / "verifica.json") if (lavoro / "verifica.json").exists() else {}

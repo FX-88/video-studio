@@ -3,6 +3,7 @@
 
   vs DATI consegna LAVORO [LAVORO-ALTRO-FORMATO] --title "Titolo breve" [--in CARTELLA] [--drive CARTELLA]
 
+Dopo una copia locale riuscita elimina dalla cartella di lavoro i file intermedi: colonna sonora smontata, parti già riunite, voci di prova.
 Google Drive: usa la cartella dell'app Google Drive per Mac, se installata. --drive indica una sottocartella o un percorso completo.
 """
 import argparse
@@ -17,6 +18,7 @@ from pathlib import Path
 from comune import esci, leggi_json
 
 FISSI = ["copertina-prompt.txt", "copertina-riferimento.png", "seo.txt"]
+DATI = ["segments.json", "captions.json", "style.json", "script.txt"]  # servono a /channel-retention per risalire da un secondo a frase e scena
 
 
 def slug(t: str) -> str:
@@ -45,6 +47,7 @@ def radice_drive() -> Path | None:
 
 def copia(file: dict, d: Path) -> list:
     for nome, f in file.items():
+        (d / nome).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, d / nome)
     return [n for n, f in file.items() if not (d / n).exists() or (d / n).stat().st_size != f.stat().st_size]
 
@@ -52,10 +55,12 @@ def copia(file: dict, d: Path) -> list:
 def raccogli(lavori: list) -> dict:
     file = {}
     for l in lavori:
-        nome = f"video-{leggi_json(l / 'style.json')['formato'].replace(':', 'x')}.mp4"
+        formato = leggi_json(l / "style.json")["formato"].replace(":", "x")
+        nome = f"video-{formato}.mp4"
         if nome in file:
             esci("i due lavori hanno lo stesso formato")
         file[nome] = l / nome
+        file.update({f"dati/{formato}/{n}": l / n for n in DATI})
         for c in l.glob("copertina-*x*.png"):  # copertine di Canva, se ci sono
             file[c.name] = c
     file.update({n: lavori[0] / n for n in FISSI})
@@ -65,6 +70,28 @@ def raccogli(lavori: list) -> dict:
     return file
 
 
+def intermedi(lavoro: Path) -> list:
+    """File che non servono più dopo la consegna: si rigenerano con unisci, oppure sono doppioni. Restano voce, tempi, scene, segmenti e video."""
+    via = [lavoro / "unione"]
+    pronti = {f.name for f in (lavoro / "segmenti").glob("*.mp4")} | {f.name for f in (lavoro / "scene").glob("*")}
+    for p in lavoro.glob("parte-*"):  # parti di --long-video, solo se tutto ciò che contengono è già nella cartella principale
+        if {f.name for f in [*p.glob("segmenti/seg-*.mp4"), *p.glob("scene/*")]} <= pronti:
+            via.append(p)
+    c = lavoro.parent
+    if (c / "state.json").exists():  # cartella di /full-generation: anche il video scartato e le voci usate solo per misurare gli script
+        via += [*c.glob("*/unione"), c / "giudizio-script/voci-di-prova", c / "prova/voice.wav", *(c / "script").rglob("voice.wav")]
+    return sorted({p for p in via if p.exists() and not p.is_symlink()})
+
+
+def pulisci(lavori: list) -> int:
+    """Elimina gli intermedi e restituisce i MB liberati."""
+    liberati = 0
+    for p in {p for l in lavori for p in intermedi(l)}:
+        liberati += sum(f.lstat().st_size for f in p.rglob("*") if f.is_file()) if p.is_dir() else p.stat().st_size
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
+    return round(liberati / 1e6)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("lavori", nargs="+", type=Path)
@@ -72,12 +99,13 @@ def main():
     p.add_argument("--in", dest="base", type=Path)
     p.add_argument("--drive")
     a = p.parse_args()
-    file = raccogli([l.resolve() for l in a.lavori])
+    lavori = [l.resolve() for l in a.lavori]
+    file = raccogli(lavori)
     base = a.base or Path.home() / ("Movies" if platform.system() == "Darwin" else "Videos") / "video-studio/consegne"
     giorno, nome = datetime.date.today().isoformat(), slug(a.titolo)
     locale = cartella_nuova(base.resolve() / giorno, nome)
     rotti = copia(file, locale)
-    r = {"locale": str(locale), "file": sorted(file), "copia_locale_ok": not rotti, "drive": None}
+    r = {"locale": str(locale), "file": sorted(file), "copia_locale_ok": not rotti, "mb_liberati": 0 if rotti else pulisci(lavori), "drive": None}
     radice = Path(a.drive) if a.drive and Path(a.drive).is_absolute() else radice_drive()
     if radice is None or not radice.is_dir():
         r["nota_drive"] = "Google Drive per Mac non trovato: i file restano nella copia locale."

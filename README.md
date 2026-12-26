@@ -1,6 +1,6 @@
 # video-studio
 
-**Italiano** · [English](README.en.md) · [Come funziona](DOC.md#video-studio-come-funziona)
+**Italiano** · [English](README.en.md) · [Come funziona](docs/guide.md#video-studio-come-funziona) · [Servizi Google](docs/google.md#collegare-i-servizi-google)
 
 Plugin personale per Claude Code: video animati in italiano e in altre cinque lingue, 9:16 e 16:9.
 
@@ -224,7 +224,7 @@ Meta non pubblica la documentazione di questo collegamento: un aggiornamento di 
 | Copertina | `/thumb-prompt`; con Canva attivo `/thumb-canva` e `/canva-visuals` |
 | SEO | `/seo-package`, `/seo-keywords` |
 | Canale | `/channel-audit`, `/channel-strategy`, `/channel-calendar`, `/channel-competitor`, `/channel-monetize`, `/channel-repurpose` |
-| Canale, con accesso Google | `/channel-analytics`, `/channel-upload`, `/channel-replies` |
+| Canale, con accesso Google | `/channel-retention`, `/channel-analytics`, `/channel-upload`, `/channel-replies` |
 | Social | `/social-captions`, `/social-linkedin` |
 | TikTok, spente | `/social-tiktok-trends`, `/social-tiktok-analytics` |
 | Consegna | `/deliver` |
@@ -237,7 +237,7 @@ Nessuna serve per creare video.
 
 | Cosa | A cosa serve | Dove si mette |
 |---|---|---|
-| Accesso Google (client OAuth "Desktop") | statistiche, caricamento, commenti YouTube | file `client.json` nella cartella indicata da `/channel-analytics` |
+| Accesso a YouTube (progetto Google personale) | abbandono del pubblico, statistiche, caricamento, commenti | [guida](docs/google.md#collegare-i-servizi-google), poi `/setup --google` |
 | Chiave Apify, può avere costi | TikTok | Mac: Portachiavi, servizio `video-studio-apify`. Linux: `sudo apt install libsecret-tools`, poi `secret-tool store --label video-studio service video-studio-apify` |
 | Token di Edits, solo Mac | `/edit-edits` | Portachiavi, servizio `video-studio-edits`: vedi [Ritocchi in Edits](#ritocchi-in-edits) |
 | Connettori Google Drive, Docs, Sheets e Canva | documento di `/setup`, foglio idee, consegna, copertine | impostazioni di claude.ai |
@@ -269,11 +269,15 @@ Il plugin ha licenza MIT ([LICENSE](LICENSE)). Le copie in `vendor/` mantengono 
 ## /full-generation
 
 ```
-/full-generation [argomento] [--format 9:16|16:9|both] [--duration N] [--lang it|en|es|fr|de|pt]
-                 [--style stickman|stickman-cartoon] [--auto] [--economy] [--canva on|off] [--resume]
+/full-generation [argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt]
+                 [--style stickman|stickman-cartoon] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]
 ```
 
 Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di video, copertina e SEO. I render si mettono in coda e girano a bassa priorità, così il computer resta utilizzabile. Lo stato è in `state.json` e le scelte in `log.md`, nella cartella del lavoro: se si interrompe, `--resume` riparte dall'ultima fase completata.
+
+`--model sonnet`: tutti gli agenti usano Sonnet, che costa meno; `--model opus`: tutti Opus. Senza, Opus per script, scene e giudici, Sonnet per copertina e SEO. La sessione che coordina tiene il suo modello: per usare solo Sonnet scegli Sonnet anche lì.
+
+`--long-video`: video orizzontale di circa 9 minuti, o della `--duration` indicata (almeno 180). Le scene se le dividono tre agenti; script, voce e musica restano unici. Consuma molto più di un video breve: senza `--auto` approvi una scena campione prima della parte costosa.
 
 `--economy`: 2 script, un giudice, un solo video completo con lo stile scelto da due provini.
 
@@ -282,6 +286,8 @@ Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di 
 | Prova | Tempo | Token scritti | Token letti dalla cache | Costo a listino API |
 |---|---|---|---|---|
 | `--auto --economy --duration 45`, 9:16, argomento trovato da solo | 33 min | circa 205.000 | circa 10 milioni | 9,79 $ |
+| Tutto con Sonnet a sforzo alto, `--auto --economy --duration 30`, 9:16 | 25 min | circa 180.000 | circa 10,5 milioni | 5,16 $ |
+| `--long-video --duration 180 --auto --economy --model sonnet`, 16:9: 3 minuti e 10 | 56 min | circa 415.000 | circa 21 milioni | 10,88 $ |
 | `--resume` dalla sola consegna | 1 min | | | 0,84 $ |
 | Versione completa `--auto --duration 90`, 16:9: 3 script, 2 video, 6 giudizi | circa 40 min | circa 325.000 | circa 13,5 milioni | 16,59 $ |
 
@@ -301,6 +307,8 @@ La voce italiana è Diego (edge-tts, gratuita, richiede internet); le altre ling
 
 - `/setup` con la lettura diretta di un documento Google: provato solo con il testo incollato, perché i connettori Docs e Drive non erano collegati.
 - Consegna su Google Drive reale, foglio delle idee, Canva (`/thumb-canva`, `/canva-visuals`).
+- `/channel-retention` e `/setup --google` con un account vero: provati i calcoli su grafici inventati e il comando con un canale finto.
+- `--long-video` a durata piena, 8-9 minuti: provato fino a 3 minuti e 10.
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
 - TikTok con una chiave Apify.
 - Un video stickman di durata piena e una serie A/B di più puntate: provata una clip cartoon di 16 secondi, completa di voce, musica, effetti e controlli tecnici, ma senza il voto del giudice.

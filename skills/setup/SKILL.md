@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configura il plugin video-studio, cioè installa le dipendenze, raccoglie nicchia, pubblico, voce e preferenze da un documento Google o con domande, e controlla che tutto funzioni. Non serve per creare video.
-argument-hint: "[link al documento] | --template | --refresh | --check | --canva on|off | --edits on|off | --lang it|en|es|fr|de|pt"
+argument-hint: "[link al documento] | --template | --refresh | --check | --canva on|off | --edits on|off | --google | --lang it|en|es|fr|de|pt"
 disable-model-invocation: true
 ---
 
@@ -32,6 +32,10 @@ Regole sempre valide:
   - **Token**: lo salva l'utente, mai tu. Dagli questo comando da lanciare nel **suo** terminale; chiede il token senza mostrarlo, e non resta nella cronologia: `security add-generic-password -U -a "$USER" -s video-studio-edits -w`. Se lo incolla in chat, non usarlo: digli di rigenerarlo in Edits.
   - Non registrare il server con `claude mcp add`: non serve, e scriverebbe il token in chiaro in un file.
   Fine.
+- `--google`: verifica i servizi Google e guida solo su ciò che manca. Le istruzioni per l'utente sono in `${CLAUDE_PLUGIN_ROOT}/docs/google.md`: leggile e segui quelle.
+  1. **Drive, Docs, Sheets** sono connettori di claude.ai. Cerca i loro strumenti, anche tra quelli da caricare, e prova ognuno con una **lettura** innocua: ultimo file di Drive, documento e foglio del profilo se ci sono. Uno strumento presente ma mai provato non è "funzionante".
+  2. **YouTube** usa un accesso separato: `VS youtube accesso`. Se `client` è `false`, accompagna l'utente un passo alla volta. Il file lo scarica e lo sposta lui; non fartelo incollare in chat e non aprirlo. Poi `VS youtube collega`: si apre il browser e l'accesso lo fa l'utente. È di sola lettura.
+  3. Mostra una tabella: servizio, a cosa serve, stato (funziona, manca, errore), cosa fare. Controlla che il canale letto sia quello giusto. Caricamento e commenti chiedono un permesso a parte, solo quando si usano la prima volta: non attivarli qui. Fine.
 - `--lang XX`: `echo '{"lingua":"XX"}' | VS profilo salva`. Cambia la lingua di tutti i video futuri e, se serve, la voce, con quella predefinita. Poi fai ascoltare le voci (punto 6) e, se ne sceglie un'altra, salvala. Fine.
 - `--template`: crea un documento Google con il contenuto di `${CLAUDE_PLUGIN_ROOT}/modelli/documento-setup.md` e dai il link. Se il connettore Docs o Drive non c'è, dillo e mostra il modello in chat, da copiare. Fine.
 - `--refresh`: prendi il link da `VS profilo mostra` (campo `documento`), rileggi il documento, passa i valori a `VS profilo confronta`, mostra le differenze e salva solo dopo l'ok.
