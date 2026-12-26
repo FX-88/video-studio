@@ -50,13 +50,13 @@ Regole sempre valide:
    - Drive: i video restano solo in locale.
 3. **Documento.** Con un link, leggilo. Senza link, chiedi: incollare il link, creare il modello, rispondere alle domande.
 4. **Canva.** Se il documento non lo dice, chiedi se attivarlo. Solo con un sì controlla il connettore. Con un no, non controllarlo e non riproporlo. Edits resta spento: non proporlo, si accende solo con `--edits on` o se il documento lo chiede.
-5. **Dati mancanti.** Parti da `VS profilo mostra`: non richiedere ciò che c'è già. Chiedi solo i dati obbligatori mancanti (nicchia, pubblico) e quelli ambigui, a scelta multipla quando ha senso, al massimo 4 domande per volta. Per gli altri vale il predefinito.
+5. **Dati mancanti.** Parti da `VS profilo mostra`: non richiedere ciò che c'è già. Chiedi solo i dati obbligatori mancanti (nicchia, pubblico) e quelli ambigui, a scelta multipla quando ha senso, al massimo 4 domande per volta. Per gli altri vale il predefinito. La lingua dei video è **inglese** se l'utente non ne indica un'altra: non dedurla dalla lingua in cui scrive, ma dillo nel riepilogo.
 6. **Voce.** `VS voce --samples "${CLAUDE_PLUGIN_DATA}/prove-voci" --lang XX`, con la lingua scelta; per l'italiano aggiungi `--extra en-US-AndrewMultilingualNeural`. Fai ascoltare i file (invia i file se puoi, altrimenti `open` su Mac o `xdg-open` su Linux) e chiedi quale scegliere. Le voci cambiano nel tempo: se le `it-IT` sono almeno 3, togli `--extra`. Di' sempre se una voce non è del paese della lingua.
 7. **Riepilogo.** Mostra tutti i valori, segnalando i predefiniti. Dopo l'ok, salva con un solo JSON, link del documento compreso:
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}" profilo salva <<'JSON'
-{"nicchia": "...", "pubblico": "...", "voce": "...", "documento": "https://..."}
+{"nicchia": "...", "pubblico": "...", "lingua": "...", "voce": "...", "documento": "https://..."}
 JSON
 ```
 

@@ -60,7 +60,7 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 | `--format 9:16\|16:9\|both` | `/full-generation`, `/stickman-video` (not `both`) | vertical, horizontal or both |
 | `--duration N` | `/full-generation`, `/stickman-video` | length in seconds |
 | `--long-video` | `/full-generation` | horizontal video of about 9 minutes, or the `--duration` you give (at least 180): one style, scenes shared by three agents |
-| `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short` | video language; with `/setup` it becomes the default |
+| `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short` | video language, English if omitted; with `/setup` it becomes the default |
 | `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes |
 | `--model opus\|sonnet` | `/full-generation` | one model for every agent; without it, see [the agents](#the-agents) |
 | `--auto` | `/full-generation` | no questions; decisions are written in `log.md` |
@@ -291,7 +291,7 @@ Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono g
 | `--format 9:16\|16:9\|both` | `/full-generation`, `/stickman-video` (senza `both`) | verticale, orizzontale o entrambi |
 | `--duration N` | `/full-generation`, `/stickman-video` | durata in secondi |
 | `--long-video` | `/full-generation` | video orizzontale di circa 9 minuti, o della `--duration` indicata (almeno 180): un solo stile, scene divise tra tre agenti |
-| `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short` | lingua del video; con `/setup` diventa quella predefinita |
+| `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short` | lingua del video, inglese se manca; con `/setup` diventa quella predefinita |
 | `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene |
 | `--model opus\|sonnet` | `/full-generation` | un solo modello per tutti gli agenti; senza, vedi [gli agenti](#gli-agenti) |
 | `--auto` | `/full-generation` | nessuna domanda; le scelte finiscono in `log.md` |

@@ -17,6 +17,8 @@ LINGUE = {
            "o a os as um uma uns umas de do da dos das em no na nos nas por para com sem e ou que não mais se seu sua é ao à"),
 }
 
+PREDEFINITA = "en"  # senza --lang e senza una lingua nel profilo
+
 
 def codice(testo: str) -> str:
     """'inglese', 'English', 'en' e 'en-US' diventano 'en'."""
@@ -29,6 +31,6 @@ def codice(testo: str) -> str:
 
 def scegli(richiesta: str | None, profilo: dict) -> tuple:
     """Lingua e voce di un video. La voce del profilo vale solo per la lingua del profilo."""
-    base = codice(profilo.get("lingua") or "it")
+    base = codice(profilo.get("lingua") or PREDEFINITA)
     c = codice(richiesta) if richiesta else base
     return c, (profilo.get("voce") if c == base else None) or LINGUE[c][2]

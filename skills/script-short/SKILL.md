@@ -1,6 +1,6 @@
 ---
 name: script-short
-description: Scrive lo script parlato, in italiano o in un'altra lingua, per un video breve 9:16 animato (Shorts, Reels, TikTok), con ricerca e fonti. Usala quando serve uno script fino a 3 minuti. Non per video 16:9 lunghi né per la sola didascalia.
+description: Scrive lo script parlato, in inglese o in un'altra lingua, per un video breve 9:16 animato (Shorts, Reels, TikTok), con ricerca e fonti. Usala quando serve uno script fino a 3 minuti. Non per video 16:9 lunghi né per la sola didascalia.
 argument-hint: "[argomento] [--lang it|en|es|fr|de|pt]"
 ---
 

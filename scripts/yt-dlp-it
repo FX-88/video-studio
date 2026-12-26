@@ -32,7 +32,7 @@ def unisci(it, en):
 
 def main():
     a = sys.argv[1:]
-    lingua = lingue.codice(os.environ.get("VS_LINGUA") or profilo.leggi().get("lingua") or "it")
+    lingua = lingue.codice(os.environ.get("VS_LINGUA") or profilo.leggi().get("lingua") or lingue.PREDEFINITA)
     if lingua == "en" or not {"--flat-playlist", "-J"} <= set(a):
         os.execv(BIN, comando(lingua, a))
     p = [subprocess.Popen(comando(l, a), stdout=subprocess.PIPE, stderr=None if l == lingua else subprocess.DEVNULL, text=True) for l in (lingua, "en")]

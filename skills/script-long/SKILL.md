@@ -1,6 +1,6 @@
 ---
 name: script-long
-description: Scrive lo script parlato, in italiano o in un'altra lingua, per un video lungo 16:9 animato (YouTube), con ricerca e fonti. Usala per video orizzontali di più minuti. Non per Shorts, Reels o TikTok.
+description: Scrive lo script parlato, in inglese o in un'altra lingua, per un video lungo 16:9 animato (YouTube), con ricerca e fonti. Usala per video orizzontali di più minuti. Non per Shorts, Reels o TikTok.
 argument-hint: "[argomento] [--lang it|en|es|fr|de|pt]"
 ---
 

@@ -2,7 +2,7 @@
 
 **Italiano** · [English](README.en.md) · [Come funziona](docs/guide.md#video-studio-come-funziona) · [Servizi Google](docs/google.md#collegare-i-servizi-google)
 
-Plugin personale per Claude Code: video animati in italiano e in altre cinque lingue, 9:16 e 16:9.
+Plugin personale per Claude Code: video animati in inglese (predefinito) e in altre cinque lingue, 9:16 e 16:9.
 
 Crea script, voce, animazioni, montaggio, testi SEO e testo per la copertina. Il video si genera in codice sul tuo computer: servono solo un account Claude e internet, nessuna chiave a pagamento.
 
@@ -13,7 +13,7 @@ Crea script, voce, animazioni, montaggio, testi SEO e testo per la copertina. Il
 | Strumento | Versione | A cosa serve |
 |---|---|---|
 | Claude Code | recente, con accesso già fatto | esegue il plugin |
-| Git e GitHub CLI (`gh`) | qualsiasi | scaricare questo repository privato |
+| Git | qualsiasi | scaricare il plugin |
 | Python | **3.12 o successivo** | voce, montaggio, controlli |
 | Node.js | **20.11 o successivo** | motore delle animazioni, musica, effetti |
 | ffmpeg | completo di sottotitoli (`libass`) | montaggio; con `libvmaf` anche i controlli del giudice video |
@@ -28,7 +28,7 @@ Il resto (librerie Python, motore video, giudice video) lo scarica il plugin in 
 Serve [Homebrew](https://brew.sh). Poi:
 
 ```bash
-brew install git gh python node ffmpeg-full
+brew install git python node ffmpeg-full
 ```
 
 Se non hai nessuno dei browser indicati:
@@ -50,7 +50,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 > Non ancora provato su un PC Linux vero. Le istruzioni sono per Ubuntu 24.04 e Debian 13 o successivi: le versioni precedenti hanno un Python troppo vecchio.
 
 ```bash
-sudo apt update && sudo apt install git gh curl python3 python3-venv ffmpeg
+sudo apt update && sudo apt install git curl python3 python3-venv ffmpeg
 ```
 
 **Node.js:** controlla la versione con `node --version`. Quella di Ubuntu 24.04 è troppo vecchia: installa la 24 con [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) (`nvm install 24`) o dal [sito di Node](https://nodejs.org/en/download).
@@ -65,17 +65,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 ## 4. Installare il plugin
 
-Il repository è privato, quindi il computer deve accedere al tuo account GitHub. Si fa una volta sola; quando lo chiede, scegli **GitHub.com**, **HTTPS** e l'accesso dal browser:
-
-```bash
-gh auth login
-```
-
-```bash
-gh auth setup-git
-```
-
-Poi aggiungi il plugin a Claude Code:
+Aggiungi il plugin a Claude Code:
 
 ```bash
 claude plugin marketplace add FX-88/video-studio
@@ -106,14 +96,14 @@ e scrivi:
 3. chiede nicchia, pubblico, voce e preferenze. Puoi anche partire da un documento Google: `/setup --template` dà il modello, `/setup <link>` lo legge;
 4. mostra il riepilogo e salva solo dopo il tuo ok.
 
-Per ricontrollare tutto senza modificare nulla: `/setup --check`.
+I video sono in **inglese** se non scegli altro. Per farli in italiano: `/setup --lang it`. Per ricontrollare tutto senza modificare nulla: `/setup --check`.
 
 Il profilo resta sul singolo computer e non va su GitHub: su ogni PC si rifà `/setup`. Con lo stesso documento Google bastano pochi secondi.
 
 ## 6. Primo video
 
 ```text
-/full-generation Perché il cielo è blu? --auto --economy
+/full-generation Perché il cielo è blu? --lang it --auto --economy
 ```
 
 Richiede circa 30-40 minuti. I file finiti sono in `~/Movies/video-studio/consegne/<data>/<titolo>` (Linux: `~/Videos/...`): video, `seo.txt`, `copertina-prompt.txt` e fotogramma di riferimento. Il plugin non pubblica nulla da solo.
@@ -140,7 +130,6 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 
 | Problema | Soluzione |
 |---|---|
-| `marketplace add` dice che il repository non esiste o chiede una password | rifai `gh auth login` e `gh auth setup-git` con l'account che possiede il repository |
 | `/setup` o un altro comando non parte, o parte quello di un altro plugin | usa il nome completo: `/video-studio:setup` |
 | "MANCA Python 3.12+" su Mac dopo l'installazione | chiudi e riapri il terminale, poi controlla `python3 --version` |
 | "MANCA ffmpeg con sottotitoli" su Mac | hai solo `ffmpeg`: installa `ffmpeg-full` |
@@ -152,13 +141,13 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 
 ## Lingue
 
-Italiano (`it`), inglese (`en`), spagnolo (`es`), francese (`fr`), tedesco (`de`), portoghese (`pt`).
+Inglese (`en`, predefinito), italiano (`it`), spagnolo (`es`), francese (`fr`), tedesco (`de`), portoghese (`pt`).
 
 | Cosa vuoi | Come |
 |---|---|
-| Un solo video in un'altra lingua | aggiungi `--lang en` a `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video`, `/audio-voice` |
-| Cambiare lingua per tutti i video | `/setup --lang en` |
-| Sentire le voci di una lingua | `/setup --lang en`, oppure `/audio-voice` chiedendo le prove |
+| Un solo video in un'altra lingua | aggiungi `--lang it` a `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video`, `/audio-voice` |
+| Cambiare lingua per tutti i video | `/setup --lang it` |
+| Sentire le voci di una lingua | `/setup --lang it`, oppure `/audio-voice` chiedendo le prove |
 
 La lingua vale per script, voce, sottotitoli, testi a schermo, SEO e testo di copertina. I comandi e le spiegazioni restano in italiano. Lo script viene scritto da zero in quella lingua, non tradotto. La voce del profilo si usa solo per la lingua del profilo; per le altre c'è una voce predefinita, che cambi con `--voice`.
 
@@ -167,7 +156,7 @@ Per aggiungere una lingua basta una voce in `scripts/lingue.py`. Quelle che non 
 ## Video stickman
 
 ```text
-/full-generation Perché sbadigliamo? --style stickman --auto
+/full-generation Perché sbadigliamo? --lang it --style stickman --auto
 ```
 
 | Stile | Aspetto | Da scaricare |
@@ -297,7 +286,7 @@ Il costo è quello che Claude Code riporta ai prezzi di listino dell'API: con un
 
 ## Voce
 
-La voce italiana è Diego (edge-tts, gratuita, richiede internet); le altre lingue hanno la loro. Lo script la dirige con toni tra parentesi quadre, ad esempio `[curioso]` o `[rivelazione]`, e ogni segno di punteggiatura ha una pausa misurata. L'audio originale non viene elaborato: cambi di altezza ed eco la rendevano robotica.
+La voce inglese è Andrew e quella italiana è Diego (edge-tts, gratuite, richiedono internet); le altre lingue hanno la loro. Lo script la dirige con toni tra parentesi quadre, ad esempio `[curioso]` o `[rivelazione]`, e ogni segno di punteggiatura ha una pausa misurata. L'audio originale non viene elaborato: cambi di altezza ed eco la rendevano robotica.
 
 ## Giudice video
 
@@ -312,7 +301,7 @@ La voce italiana è Diego (edge-tts, gratuita, richiede internet); le altre ling
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
 - TikTok con una chiave Apify.
 - Un video stickman di durata piena e una serie A/B di più puntate: provata una clip cartoon di 16 secondi, completa di voce, musica, effetti e controlli tecnici, ma senza il voto del giudice.
-- Video completi in lingue diverse dall'italiano: provati la voce in tutte e uno script in inglese.
+- Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.
 - Linux. `--format both`.
-- Le voci non italiane non sono ancora state ascoltate. Quella italiana sì: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
+- Le voci spagnola, francese, tedesca e portoghese non sono ancora state ascoltate. Quella inglese in un video, giudicato buono. Quella italiana a fondo: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
 - `/edit-edits` con la vera app Edits: provato solo contro un server finto che la imita, costruito su ciò che altri progetti aperti hanno verificato con le versioni 454 e 455.

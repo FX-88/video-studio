@@ -9,7 +9,7 @@ Compila ciò che vuoi: solo **nicchia** e **pubblico** sono obbligatori. Non scr
 | Tono | | diretto e curioso |
 | Obiettivo: crescita, monetizzazione, autorevolezza, coinvolgimento | | crescita |
 | Fascia di iscritti | | meno di 1.000 |
-| Lingua dei video: italiano, inglese, spagnolo, francese, tedesco, portoghese | | italiano |
+| Lingua dei video: italiano, inglese, spagnolo, francese, tedesco, portoghese | | inglese |
 | Voce | | la scegli ascoltandola |
 | Formato: 9:16, 16:9, entrambi | | 9:16 |
 | Durata 9:16 | | 60 secondi |

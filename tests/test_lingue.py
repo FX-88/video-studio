@@ -17,7 +17,7 @@ class Lingue(unittest.TestCase):
         p = {"lingua": "italiano", "voce": "it-IT-IsabellaNeural"}
         self.assertEqual(lingue.scegli(None, p), ("it", "it-IT-IsabellaNeural"))
         self.assertEqual(lingue.scegli("inglese", p), ("en", lingue.LINGUE["en"][2]))
-        self.assertEqual(lingue.scegli(None, {}), ("it", "it-IT-DiegoNeural"))
+        self.assertEqual(lingue.scegli(None, {}), ("en", lingue.LINGUE["en"][2]))
 
     def test_cambiare_lingua_nel_profilo_cambia_la_voce(self):
         base = {"nicchia": "a", "pubblico": "b", "lingua": "it", "voce": "it-IT-DiegoNeural"}
@@ -26,6 +26,15 @@ class Lingue(unittest.TestCase):
         self.assertEqual(profilo.salva({"lingua": "English"})["profilo"]["voce"], lingue.LINGUE["en"][2])
         self.assertEqual(profilo.leggi()["lingua"], "inglese")
         self.assertEqual(profilo.salva({"lingua": "it", "voce": "it-IT-IsabellaNeural"})["profilo"]["voce"], "it-IT-IsabellaNeural")
+        profilo.percorso().unlink()
+
+    def test_profilo_nuovo_in_inglese_e_italiano_su_richiesta(self):
+        profilo.percorso().unlink(missing_ok=True)
+        p = profilo.salva({"nicchia": "a", "pubblico": "b"})["profilo"]
+        self.assertEqual((p["lingua"], p["voce"]), ("inglese", lingue.LINGUE["en"][2]))
+        profilo.percorso().unlink()
+        p = profilo.salva({"nicchia": "a", "pubblico": "b", "lingua": "italiano"})["profilo"]
+        self.assertEqual((p["lingua"], p["voce"]), ("italiano", "it-IT-DiegoNeural"))
         profilo.percorso().unlink()
 
     def test_segno_isolato_del_francese(self):

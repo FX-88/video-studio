@@ -1,6 +1,6 @@
 ---
 name: audio-voice
-description: Genera la voce da un testo, in italiano o in altre cinque lingue, con i tempi di ogni parola e i sottotitoli. Usala per creare o rifare la traccia vocale di un video. Non per musica, effetti o mixaggio.
+description: Genera la voce da un testo, in inglese o in altre cinque lingue, con i tempi di ogni parola e i sottotitoli. Usala per creare o rifare la traccia vocale di un video. Non per musica, effetti o mixaggio.
 argument-hint: "[file di testo] [--lang it|en|es|fr|de|pt]"
 ---
 

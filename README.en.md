@@ -2,7 +2,7 @@
 
 [Italiano](README.md) · **English** · [How it works](docs/guide.md) · [Google services](docs/google.md)
 
-Personal Claude Code plugin: animated videos in six languages, 9:16 and 16:9.
+Personal Claude Code plugin: animated videos in English (default) and five other languages, 9:16 and 16:9.
 
 It creates the script, voice, animation, edit, SEO texts and the prompt for the thumbnail. Videos are drawn in code on your own computer: all you need is a Claude account and an internet connection, no paid keys.
 
@@ -15,7 +15,7 @@ It creates the script, voice, animation, edit, SEO texts and the prompt for the 
 | Tool | Version | What it is for |
 |---|---|---|
 | Claude Code | recent, already signed in | runs the plugin |
-| Git and GitHub CLI (`gh`) | any | downloading this private repository |
+| Git | any | downloading the plugin |
 | Python | **3.12 or later** | voice, editing, checks |
 | Node.js | **20.11 or later** | animation engine, music, sound effects |
 | ffmpeg | with subtitle support (`libass`) | editing; with `libvmaf` it also enables all of the video judge's checks |
@@ -30,7 +30,7 @@ The plugin downloads everything else (Python libraries, video engine, video judg
 You need [Homebrew](https://brew.sh). Then:
 
 ```bash
-brew install git gh python node ffmpeg-full
+brew install git python node ffmpeg-full
 ```
 
 If you have none of the browsers listed above:
@@ -52,7 +52,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 > Not yet tested on a real Linux PC. These instructions are for Ubuntu 24.04 and Debian 13 or later: earlier versions ship a Python that is too old.
 
 ```bash
-sudo apt update && sudo apt install git gh curl python3 python3-venv ffmpeg
+sudo apt update && sudo apt install git curl python3 python3-venv ffmpeg
 ```
 
 **Node.js:** check the version with `node --version`. The one in Ubuntu 24.04 is too old: install version 24 with [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) (`nvm install 24`) or from the [Node website](https://nodejs.org/en/download).
@@ -67,17 +67,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 ## 4. Installing the plugin
 
-The repository is private, so the computer must be signed in to your GitHub account. You do this once; when asked, choose **GitHub.com**, **HTTPS** and signing in with the browser:
-
-```bash
-gh auth login
-```
-
-```bash
-gh auth setup-git
-```
-
-Then add the plugin to Claude Code:
+Add the plugin to Claude Code:
 
 ```bash
 claude plugin marketplace add FX-88/video-studio
@@ -108,14 +98,14 @@ and type:
 3. asks for your niche, audience, voice and preferences. You can also start from a Google document: `/setup --template` gives you the template, `/setup <link>` reads it;
 4. shows a summary and saves only after you confirm.
 
-To make videos in English by default, run `/setup --lang en` afterwards. To check everything again without changing anything: `/setup --check`.
+Videos are in **English** unless you choose otherwise, for example with `/setup --lang es`. To check everything again without changing anything: `/setup --check`.
 
 Your profile stays on that computer and never goes to GitHub: run `/setup` again on each PC. With the same Google document it takes a few seconds.
 
 ## 6. First video
 
 ```text
-/full-generation Why is the sky blue? --lang en --auto --economy
+/full-generation Why is the sky blue? --auto --economy
 ```
 
 It takes about 30-40 minutes. The finished files are in `~/Movies/video-studio/consegne/<date>/<title>` (Linux: `~/Videos/...`): video, `seo.txt`, `copertina-prompt.txt` (thumbnail prompt) and a reference frame. The plugin never publishes anything by itself.
@@ -142,7 +132,6 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 
 | Problem | Solution |
 |---|---|
-| `marketplace add` says the repository doesn't exist or asks for a password | run `gh auth login` and `gh auth setup-git` again with the account that owns the repository |
 | `/setup` or another command doesn't start, or another plugin's command starts | use the full name: `/video-studio:setup` |
 | "MANCA Python 3.12+" on a Mac after installing it | close and reopen the terminal, then check `python3 --version` |
 | "MANCA ffmpeg con sottotitoli" on a Mac | you only have `ffmpeg`: install `ffmpeg-full` |
@@ -154,13 +143,13 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 
 ## Languages
 
-Italian (`it`), English (`en`), Spanish (`es`), French (`fr`), German (`de`), Portuguese (`pt`).
+English (`en`, default), Italian (`it`), Spanish (`es`), French (`fr`), German (`de`), Portuguese (`pt`).
 
 | What you want | How |
 |---|---|
-| A single video in another language | add `--lang en` to `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video` or `/audio-voice` |
-| Change the language of every video | `/setup --lang en` |
-| Hear the voices of a language | `/setup --lang en`, or ask `/audio-voice` for samples |
+| A single video in another language | add `--lang es` to `/full-generation`, `/script-short`, `/script-long`, `/video-explainer`, `/stickman-video` or `/audio-voice` |
+| Change the language of every video | `/setup --lang es` |
+| Hear the voices of a language | `/setup --lang es`, or ask `/audio-voice` for samples |
 
 The language applies to script, voice, subtitles, on-screen text, SEO and thumbnail text. The script is written from scratch in that language, not translated. The profile's voice is used only for the profile's language; the others have a default voice, which you can change with `--voice`.
 
@@ -169,7 +158,7 @@ Adding a language takes one entry in `scripts/lingue.py`. Languages that don't s
 ## Stickman videos
 
 ```text
-/full-generation Why do we yawn? --lang en --style stickman --auto
+/full-generation Why do we yawn? --style stickman --auto
 ```
 
 | Style | Look | Download |
@@ -314,7 +303,7 @@ The Italian voice is Diego and the English one is Andrew (edge-tts, free, needs 
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` with a real account: only the checks and the block without confirmation were tested.
 - TikTok with an Apify key.
 - A full-length stickman video and an A/B series with several episodes: a 16-second cartoon clip was completed with voice, music, effects and technical checks, but without the judge's score.
-- Complete videos in languages other than Italian: the voice was tested in all of them, plus one script in English.
+- Complete videos in Spanish, French, German and Portuguese: only the voice was tested.
 - Linux. `--format both`.
-- The non-Italian voices have not been listened to yet. The Italian one has: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
+- The Spanish, French, German and Portuguese voices have not been listened to yet. The English one was, in one video judged good. The Italian one thoroughly: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
 - `/edit-edits` with the real Edits app: only tested against a fake server that imitates it, based on what other open-source projects verified with versions 454 and 455.
