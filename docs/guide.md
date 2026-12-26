@@ -55,6 +55,68 @@ With `--long-video` the script and the voice stay in one piece. One agent draws 
 
 Only the drawing changes: script, voice, music, effects, judge and delivery are the same for all of them. A folder uses one engine. `cutout` and `cartoon-3d` are not part of `/full-generation`: their commands stop at the finished video, and you add judge, thumbnail, SEO and delivery with the separate commands.
 
+## See each style before choosing
+
+Every look comes from a public project with sample images. The links open the version copied into this plugin. The plugin draws its own scenes, so expect the same style, not an identical video.
+
+| Command | Original skill | See it |
+|---|---|---|
+| `/full-generation`, `/video-segments`, `/video-explainer`, with no style | [explainer-video](https://github.com/doorlessai/explainer-video) | [gallery with moving samples](https://doorlessai.github.io/explainer-video/), see [the default styles](#the-default-styles) |
+| `/full-generation --style stickman`<br>`/stickman-video` or `--style whiteboard` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), style B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
+| `/full-generation --style stickman-cartoon`<br>`/stickman-video --style cartoon`<br>`/stickman-short` | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts) | [Last Train](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/lasttrain-p1.gif), [FreshCo](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/freshco-p1.gif) |
+| `/stickman-video --style B1`...`B10`, `A1`...`A10` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director) | [the other stickman styles](#the-other-stickman-styles) |
+| `/cutout-video` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `growkaz-cutout-tales` | [sample](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/growkaz-cutout-tales.gif) |
+| `/cartoon-3d` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `cartoon-3d-short` | [sample](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/cartoon-3d-short.gif) |
+
+### The default styles
+
+There are 132, in 8 collections. Without instructions the plugin picks: `/full-generation` makes one 2D and one 3D version. `--style` does not accept these names: to ask for one, write it in the request, for example `/video-segments FOLDER, in the kurzgesagt-cosmos style`. After the video, the style used is in `style.json`.
+
+Collection names open the gallery, style names open a picture. The gallery belongs to the original project and may also show newer styles that the plugin does not have.
+
+| Collection | Styles | Examples, and the YouTube channel they recall |
+|---|---|---|
+| [Products and launches](https://doorlessai.github.io/explainer-video/#01-product-launch) | 10 | [`macbook-3d-showcase`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/macbook-3d-showcase.webp), [`bento-keynote`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/bento-keynote.webp), [`github-3d-skyline`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/github-3d-skyline.webp) |
+| [Viral shorts](https://doorlessai.github.io/explainer-video/#02-viral-shorts) | 11 | [`infographics-flat-motion`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/infographics-flat-motion.webp) (The Infographics Show), [`casually-minimal-doodle`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/casually-minimal-doodle.webp) (Casually Explained), [`quiz-countdown-hook`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/quiz-countdown-hook.webp) |
+| [AI and technology](https://doorlessai.github.io/explainer-video/#03-ai-tech) | 18 | [`llm-transformer-3d`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/llm-transformer-3d.webp) (3Blue1Brown), [`branch-hardware-3d`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/branch-hardware-3d.webp) (Branch Education), [`intuitive-3d-physics`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/intuitive-3d-physics.webp) (Eugene Khutoryansky) |
+| [Investigations and crime](https://doorlessai.github.io/explainer-video/#04-documentary) | 14 | [`vox-halftone`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/vox-halftone.webp) (Vox), [`lemmino-noir-dossier`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/lemmino-noir-dossier.webp) (LEMMiNO), [`fern-3d-crime-room`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/fern-3d-crime-room.webp) (fern) |
+| [Money, history and maps](https://doorlessai.github.io/explainer-video/#05-finance-maps) | 31 | [`oversimplified-history-stage`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/oversimplified-history-stage.webp) (OverSimplified), [`geopolitics-chokepoint`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/geopolitics-chokepoint.webp) (Johnny Harris), [`empire-territory-timelapse`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/empire-territory-timelapse.webp) (RealLifeLore) |
+| [Science and 3D worlds](https://doorlessai.github.io/explainer-video/#06-science-3d) | 33 | [`kurzgesagt-cosmos`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/kurzgesagt-cosmos.webp) (Kurzgesagt), [`clean-vector-explainer`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/clean-vector-explainer.webp) (Simply Animated Visuals), [`amerra-medical-3d`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/amerra-medical-3d.webp) (Amerra), [`organ-physiology-anim`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/organ-physiology-anim.webp) (AniMedical), [`nasa-cosmos-sim`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/nasa-cosmos-sim.webp) (NASA Goddard), [`lesics-engineering-3d`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/lesics-engineering-3d.webp) (Lesics) |
+| [Mind and books](https://doorlessai.github.io/explainer-video/#07-courses-books) | 9 | [`cgpgrey-stick-logic`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/cgpgrey-stick-logic.webp) (CGP Grey), [`desktop-stickman-studio`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/desktop-stickman-studio.webp) (Alan Becker), [`schooloflife-vintage-collage`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/schooloflife-vintage-collage.webp) (The School of Life) |
+| [Cinema and visual craft](https://doorlessai.github.io/explainer-video/#08-creative-brand) | 6 | [`teded-editorial-cutout`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/teded-editorial-cutout.webp) (TED-Ed), [`sports-telestrator`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/sports-telestrator.webp) (Tifo), [`swiss-kinetic`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/swiss-kinetic.webp) |
+
+### The other stickman styles
+
+For `/stickman-video --style CODE`. The first time, except for `B9`, it asks before downloading about 800 MB.
+
+| Code | Look | What it needs |
+|---|---|---|
+| `B1` | [Minimal Line Art](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b1-minimal-handdrawn.gif): black lines on near-white paper, a few coloured props | images from an AI generator, usually paid |
+| `B2` | [Colorful Hand-Drawn](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b2-colorful-sleep.gif): fine ink, soft colours, warm paper | images from an AI generator, usually paid |
+| `B3` | [Retro TV](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b3-tv-night-signal.gif): glowing white figures on an old dark TV | nothing else, free |
+| `B4` | [Survival Thriller](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b4-dispatch.gif): half-shadow, white gloves, suspense | images from an AI generator, usually paid |
+| `B5` | [Avatar Explainer](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b5-character-explainer.gif): a presenter in the corner, stick figures act out the idea | images from an AI generator, usually paid |
+| `B6` | [Meme Story Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b6-dynamic-meme-dandelion-16x9.gif): exaggerated meme faces, layered scenery | images from an AI generator, usually paid |
+| `B7` | [Pixel Theater](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b7-pixel-theater.gif): pixel art, like a small video game | nothing else, free |
+| `B8` | [Greek Mythology](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b8-midas-approved-r3-v1.gif): painted temples, golden light | images from an AI generator, usually paid |
+| `B9` | [Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif): drawn stroke by stroke on white | nothing else, free: it is `whiteboard` |
+| `B10` | [Slice of Life](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b10-dark-night-16x9-v5.gif): rounded white faceless figures, night or warm rooms | your own drawings; no voice |
+
+The `A` styles do not make the video: they write the prompts for an external video generator, often paid.
+
+| Code | Look |
+|---|---|
+| `A1` | [Classic Black & White](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/light-theme-demo.gif): black on white, or white on black |
+| `A2` | [Modern Pop](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-2a-demo.gif): red beanie and yellow shirt, tech or city settings |
+| `A3` | [Prehistoric Cave](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-3-demo.gif): cavemen, rough lines, dark comedy |
+| `A4` | [Cozy Storytelling](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-4-cozy-station.gif): everyday places, gentle light |
+| `A5` | [Historical Cartoon](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-5-japan.gif): period costumes and buildings, bold outlines |
+| `A6` | [Amber Noir](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-6-amber-noir-mcp.gif): orange hood, golden light, deep shadows |
+| `A7` | [Rubber Hose Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-7-rubber-hose.gif): vintage cartoon, elastic movements |
+| `A8` | [Studio Ghibli](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-8-graphic-novel-2.gif): hand-painted landscapes, sky and sea |
+| `A9` | [Voxel Sandbox](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-9-voxel-sandbox-2.gif): a world made of cubes |
+| `A10` | [Paper Stop Motion](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/a10-paper-stop-motion-rain-cloud.gif): layers of cut paper, moved step by step |
+
 ## Options
 
 | Option | Commands | Meaning |
@@ -63,7 +125,7 @@ Only the drawing changes: script, voice, music, effects, judge and delivery are 
 | `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | length in seconds |
 | `--long-video` | `/full-generation` | horizontal video of about 9 minutes, or the `--duration` you give (at least 180): one style, scenes shared by three agents |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | video language, English if omitted; with `/setup` it becomes the default |
-| `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes |
+| `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes: [see each style](#see-each-style-before-choosing) |
 | `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | one model for every agent; without it, see [the agents](#the-agents) |
 | `--auto` | `/full-generation` | no questions; decisions are written in `log.md` |
 | `--economy` | `/full-generation` | 2 scripts, 1 judge, 1 video: cheaper |
@@ -291,6 +353,68 @@ Con `--long-video` script e voce restano in un pezzo solo. Un agente disegna una
 
 Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono gli stessi per tutti. Ogni cartella usa un solo motore. `cutout` e `cartoon-3d` non fanno parte di `/full-generation`: i loro comandi si fermano al video finito, e giudice, copertina, SEO e consegna si aggiungono con i comandi separati.
 
+## Guardare ogni stile prima di scegliere
+
+Ogni aspetto viene da un progetto pubblico con immagini di esempio. I link aprono la versione copiata in questo plugin. Le scene le disegna il plugin, quindi aspettati lo stesso stile, non un video identico.
+
+| Comando | Skill originale | Guardalo |
+|---|---|---|
+| `/full-generation`, `/video-segments`, `/video-explainer`, senza indicare uno stile | [explainer-video](https://github.com/doorlessai/explainer-video) | [galleria con esempi animati](https://doorlessai.github.io/explainer-video/), vedi [gli stili predefiniti](#gli-stili-predefiniti) |
+| `/full-generation --style stickman`<br>`/stickman-video` oppure `--style whiteboard` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), stile B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
+| `/full-generation --style stickman-cartoon`<br>`/stickman-video --style cartoon`<br>`/stickman-short` | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts) | [Last Train](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/lasttrain-p1.gif), [FreshCo](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/freshco-p1.gif) |
+| `/stickman-video --style B1`...`B10`, `A1`...`A10` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director) | [gli altri stili stickman](#gli-altri-stili-stickman) |
+| `/cutout-video` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `growkaz-cutout-tales` | [esempio](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/growkaz-cutout-tales.gif) |
+| `/cartoon-3d` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `cartoon-3d-short` | [esempio](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/cartoon-3d-short.gif) |
+
+### Gli stili predefiniti
+
+Sono 132, in 8 raccolte. Senza indicazioni sceglie il plugin: `/full-generation` fa una versione 2D e una 3D. `--style` non accetta questi nomi: per chiederne uno scrivilo nella richiesta, ad esempio `/video-segments CARTELLA, nello stile kurzgesagt-cosmos`. A video fatto, lo stile usato è in `style.json`.
+
+I nomi delle raccolte aprono la galleria, quelli degli stili un'immagine. La galleria è del progetto originale e può mostrare anche stili più recenti che il plugin non ha.
+
+| Raccolta | Stili | Esempi, e il canale YouTube che ricordano |
+|---|---|---|
+| [Prodotti e lanci](https://doorlessai.github.io/explainer-video/#01-product-launch) | 10 | [`macbook-3d-showcase`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/macbook-3d-showcase.webp), [`bento-keynote`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/bento-keynote.webp), [`github-3d-skyline`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/github-3d-skyline.webp) |
+| [Short virali](https://doorlessai.github.io/explainer-video/#02-viral-shorts) | 11 | [`infographics-flat-motion`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/infographics-flat-motion.webp) (The Infographics Show), [`casually-minimal-doodle`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/casually-minimal-doodle.webp) (Casually Explained), [`quiz-countdown-hook`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/quiz-countdown-hook.webp) |
+| [IA e tecnologia](https://doorlessai.github.io/explainer-video/#03-ai-tech) | 18 | [`llm-transformer-3d`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/llm-transformer-3d.webp) (3Blue1Brown), [`branch-hardware-3d`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/branch-hardware-3d.webp) (Branch Education), [`intuitive-3d-physics`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/intuitive-3d-physics.webp) (Eugene Khutoryansky) |
+| [Inchieste e crimini](https://doorlessai.github.io/explainer-video/#04-documentary) | 14 | [`vox-halftone`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/vox-halftone.webp) (Vox), [`lemmino-noir-dossier`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/lemmino-noir-dossier.webp) (LEMMiNO), [`fern-3d-crime-room`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/fern-3d-crime-room.webp) (fern) |
+| [Denaro, storia e mappe](https://doorlessai.github.io/explainer-video/#05-finance-maps) | 31 | [`oversimplified-history-stage`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/oversimplified-history-stage.webp) (OverSimplified), [`geopolitics-chokepoint`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/geopolitics-chokepoint.webp) (Johnny Harris), [`empire-territory-timelapse`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/empire-territory-timelapse.webp) (RealLifeLore) |
+| [Scienza e mondi 3D](https://doorlessai.github.io/explainer-video/#06-science-3d) | 33 | [`kurzgesagt-cosmos`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/kurzgesagt-cosmos.webp) (Kurzgesagt), [`clean-vector-explainer`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/clean-vector-explainer.webp) (Simply Animated Visuals), [`amerra-medical-3d`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/amerra-medical-3d.webp) (Amerra), [`organ-physiology-anim`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/organ-physiology-anim.webp) (AniMedical), [`nasa-cosmos-sim`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/nasa-cosmos-sim.webp) (NASA Goddard), [`lesics-engineering-3d`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/lesics-engineering-3d.webp) (Lesics) |
+| [Mente e libri](https://doorlessai.github.io/explainer-video/#07-courses-books) | 9 | [`cgpgrey-stick-logic`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/cgpgrey-stick-logic.webp) (CGP Grey), [`desktop-stickman-studio`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/desktop-stickman-studio.webp) (Alan Becker), [`schooloflife-vintage-collage`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/schooloflife-vintage-collage.webp) (The School of Life) |
+| [Cinema e grafica](https://doorlessai.github.io/explainer-video/#08-creative-brand) | 6 | [`teded-editorial-cutout`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/teded-editorial-cutout.webp) (TED-Ed), [`sports-telestrator`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/sports-telestrator.webp) (Tifo), [`swiss-kinetic`](https://github.com/doorlessai/explainer-video/blob/54f8e68ff3c52dd3625be3bac966ed9ecfcc5336/docs/cards/swiss-kinetic.webp) |
+
+### Gli altri stili stickman
+
+Per `/stickman-video --style CODICE`. La prima volta, tranne che per `B9`, chiede conferma prima di scaricare circa 800 MB.
+
+| Codice | Aspetto | Cosa serve |
+|---|---|---|
+| `B1` | [Minimal Line Art](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b1-minimal-handdrawn.gif): linee nere su carta quasi bianca, pochi oggetti a colori | immagini di un generatore IA, di solito a pagamento |
+| `B2` | [Colorful Hand-Drawn](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b2-colorful-sleep.gif): inchiostro sottile, colori tenui, carta calda | immagini di un generatore IA, di solito a pagamento |
+| `B3` | [Retro TV](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b3-tv-night-signal.gif): figure bianche luminose su un vecchio televisore scuro | nient'altro, gratis |
+| `B4` | [Survival Thriller](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b4-dispatch.gif): penombra, guanti bianchi, tensione | immagini di un generatore IA, di solito a pagamento |
+| `B5` | [Avatar Explainer](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b5-character-explainer.gif): un presentatore nell'angolo, gli omini recitano l'idea | immagini di un generatore IA, di solito a pagamento |
+| `B6` | [Meme Story Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b6-dynamic-meme-dandelion-16x9.gif): facce da meme esagerate, sfondi a più livelli | immagini di un generatore IA, di solito a pagamento |
+| `B7` | [Pixel Theater](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b7-pixel-theater.gif): pixel art, come un piccolo videogioco | nient'altro, gratis |
+| `B8` | [Greek Mythology](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b8-midas-approved-r3-v1.gif): templi dipinti, luce dorata | immagini di un generatore IA, di solito a pagamento |
+| `B9` | [Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif): disegno un tratto alla volta su bianco | nient'altro, gratis: è `whiteboard` |
+| `B10` | [Slice of Life](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b10-dark-night-16x9-v5.gif): figure bianche tonde senza volto, notte o stanze calde | disegni tuoi; senza voce |
+
+Gli stili `A` non creano il video: scrivono i prompt per un generatore video esterno, spesso a pagamento.
+
+| Codice | Aspetto |
+|---|---|
+| `A1` | [Classic Black & White](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/light-theme-demo.gif): nero su bianco, o bianco su nero |
+| `A2` | [Modern Pop](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-2a-demo.gif): berretto rosso e maglia gialla, tecnologia o città |
+| `A3` | [Prehistoric Cave](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-3-demo.gif): uomini delle caverne, tratto grezzo, umorismo nero |
+| `A4` | [Cozy Storytelling](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-4-cozy-station.gif): luoghi di ogni giorno, luce delicata |
+| `A5` | [Historical Cartoon](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-5-japan.gif): costumi ed edifici d'epoca, contorni marcati |
+| `A6` | [Amber Noir](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-6-amber-noir-mcp.gif): cappuccio arancione, luce dorata, ombre profonde |
+| `A7` | [Rubber Hose Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-7-rubber-hose.gif): cartone d'epoca, movimenti elastici |
+| `A8` | [Studio Ghibli](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-8-graphic-novel-2.gif): paesaggi dipinti a mano, cielo e mare |
+| `A9` | [Voxel Sandbox](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-9-voxel-sandbox-2.gif): un mondo fatto di cubi |
+| `A10` | [Paper Stop Motion](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/a10-paper-stop-motion-rain-cloud.gif): strati di carta ritagliata, mossi a scatti |
+
 ## Opzioni
 
 | Opzione | Comandi | Significato |
@@ -299,7 +423,7 @@ Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono g
 | `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | durata in secondi |
 | `--long-video` | `/full-generation` | video orizzontale di circa 9 minuti, o della `--duration` indicata (almeno 180): un solo stile, scene divise tra tre agenti |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | lingua del video, inglese se manca; con `/setup` diventa quella predefinita |
-| `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene |
+| `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene: [guarda ogni stile](#guardare-ogni-stile-prima-di-scegliere) |
 | `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | un solo modello per tutti gli agenti; senza, vedi [gli agenti](#gli-agenti) |
 | `--auto` | `/full-generation` | nessuna domanda; le scelte finiscono in `log.md` |
 | `--economy` | `/full-generation` | 2 script, 1 giudice, 1 video: costa meno |
