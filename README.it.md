@@ -49,6 +49,12 @@ Serve [Homebrew](https://brew.sh). Poi:
 brew install git python node ffmpeg-full
 ```
 
+Facoltativo, solo per lo stile cutout (`/cutout-video`): `cairo`, un programma di disegno gratuito.
+
+```bash
+brew install cairo pkgconf
+```
+
 Se non hai nessuno dei browser indicati:
 
 ```bash
@@ -69,6 +75,12 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 ```bash
 sudo apt update && sudo apt install git curl python3 python3-venv ffmpeg
+```
+
+Facoltativo, solo per lo stile cutout (`/cutout-video`): `cairo`, un programma di disegno gratuito.
+
+```bash
+sudo apt install libcairo2-dev pkg-config python3-dev gcc
 ```
 
 **Node.js:** controlla la versione con `node --version`. Quella di Ubuntu 24.04 è troppo vecchia: installa la 24 con [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) (`nvm install 24`) o dal [sito di Node](https://nodejs.org/en/download).
