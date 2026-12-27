@@ -79,7 +79,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 ## 3. Preparing a Linux PC
 
-> **Experimental**: not yet tested on a real Linux PC. These instructions are for Ubuntu 24.04 and Debian 13 or later: earlier versions ship a Python that is too old.
+> **Experimental**: tested on Ubuntu 24.04 (ARM) in a Docker container, from these steps to a short finished video, but not yet on a real PC ([what is missing](#what-has-not-been-tested)). For Ubuntu 24.04 and Debian 13 or later: earlier versions ship a Python that is too old.
 
 ```bash
 sudo apt update && sudo apt install git curl python3 python3-venv ffmpeg
@@ -172,7 +172,7 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 | "MANCA Python 3.12+" on a Mac after installing it | close and reopen the terminal, then check `python3 --version` |
 | "MANCA ffmpeg con sottotitoli" on a Mac | you only have `ffmpeg`: install `ffmpeg-full` |
 | "MANCA Librerie Python" or "Motore video" | run `/setup` again: it picks up what is missing |
-| "AVVISO libvmaf" | videos are still created; the video judge has fewer measurements |
+| "AVVISO libvmaf" | videos are still created; the video judge has fewer measurements. On Ubuntu 24.04 it is normal: its `ffmpeg` does not include it |
 | The voice is not generated | edge-tts needs the internet: check your connection and try again. If Microsoft has removed a voice, ask `/audio-voice` for the current list and use `--voice` |
 | Generation was interrupted | `/full-generation --resume` resumes from the last completed phase |
 | The computer is slow while rendering | this is normal: renders are queued, one at a time and at low priority |
@@ -401,6 +401,7 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 - `/cutout-video`: one complete 31-second vertical video, with all technical checks passed but no judge's score. In 16:9 only a sample scene.
 - `/cartoon-3d`: one complete 60-second vertical video, with all technical checks passed but no judge's score. Never tried in 16:9.
 - Complete videos in Spanish, French, German and Portuguese: only the voice was tested.
-- Linux. `--format both`.
+- Linux on a real PC, on Intel or AMD processors and on Debian. In an Ubuntu 24.04 ARM container the plugin and all three optional styles installed, the automatic tests passed and a 6-second video was made with voice and music. Not tried there: `/setup` and the other commands inside Claude, videos in the stickman, cutout and cartoon 3D styles, the video judge.
+- `--format both`.
 - The Spanish, French, German and Portuguese voices have not been listened to yet. The English one was, in several videos: natural, and more expressive than the Italian one. The Italian one thoroughly: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
 - `/edit-edits` with the real Edits app: only tested against a fake server that imitates it, based on what other open-source projects verified with versions 454 and 455.

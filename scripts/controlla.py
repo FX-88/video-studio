@@ -37,7 +37,7 @@ def main():
         ("Node 20.11+", bool(node) and tuple(map(int, node[1:].split(".")[:2])) >= (20, 11), "brew install node" if MAC else "installa nodejs 20.11 o successivo", True),
         ("ffmpeg e ffprobe", bool(shutil.which("ffmpeg") and shutil.which("ffprobe")), ff, True),
         ("ffmpeg con sottotitoli", " subtitles " in filtri, ff, True),
-        ("ffmpeg con libvmaf (giudice video)", " libvmaf " in filtri, ff, False),
+        ("ffmpeg con libvmaf (giudice video)", " libvmaf " in filtri, "brew install ffmpeg-full" if MAC else "facoltativo: i video si creano lo stesso. Il pacchetto di Ubuntu 24.04 non lo contiene", False),
         ("Librerie Python", (dati / "venv/bin/edge-tts").exists(), "/setup le installa", True),
         ("Motore video", motore, "/setup lo installa", True),
         ("Browser per il render", not motore or bool(browser()), "installa Chrome, Chromium, Brave o Edge", True),

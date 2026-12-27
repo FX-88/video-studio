@@ -77,7 +77,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 ## 3. Preparare un PC Linux
 
-> **Sperimentale**: non ancora provato su un PC Linux vero. Le istruzioni sono per Ubuntu 24.04 e Debian 13 o successivi: le versioni precedenti hanno un Python troppo vecchio.
+> **Sperimentale**: provato su Ubuntu 24.04 (ARM) in un container Docker, da questi passi fino a un breve video finito, ma non ancora su un PC vero ([cosa manca](#cosa-non-è-stato-provato)). Per Ubuntu 24.04 e Debian 13 o successivi: le versioni precedenti hanno un Python troppo vecchio.
 
 ```bash
 sudo apt update && sudo apt install git curl python3 python3-venv ffmpeg
@@ -170,7 +170,7 @@ claude plugin uninstall video-studio@fedes-plugins --keep-data
 | "MANCA Python 3.12+" su Mac dopo l'installazione | chiudi e riapri il terminale, poi controlla `python3 --version` |
 | "MANCA ffmpeg con sottotitoli" su Mac | hai solo `ffmpeg`: installa `ffmpeg-full` |
 | "MANCA Librerie Python" o "Motore video" | rilancia `/setup`: riprende da ciò che manca |
-| "AVVISO libvmaf" | i video si creano lo stesso; il giudice video ha meno misure |
+| "AVVISO libvmaf" | i video si creano lo stesso; il giudice video ha meno misure. Su Ubuntu 24.04 è normale: il suo `ffmpeg` non lo contiene |
 | La voce non si genera | edge-tts richiede internet: controlla la connessione e riprova. Se Microsoft ha tolto una voce, chiedi a `/audio-voice` l'elenco attuale e usa `--voice` |
 | Generazione interrotta | `/full-generation --resume` riparte dall'ultima fase completata |
 | Il computer è lento durante il render | è normale: i render vanno in coda, uno per volta e a bassa priorità |
@@ -399,6 +399,7 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.
 - `/cartoon-3d`: un video verticale completo di 60 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. Mai provato in 16:9.
 - Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.
-- Linux. `--format both`.
+- Linux su un PC vero, su processori Intel o AMD e su Debian. In un container Ubuntu 24.04 ARM si sono installati il plugin e i tre stili facoltativi, i test automatici sono passati ed è stato creato un video di 6 secondi con voce e musica. Lì non sono stati provati `/setup` e gli altri comandi dentro Claude, i video negli stili stickman, cutout e cartoon 3D e il giudice video.
+- `--format both`.
 - Le voci spagnola, francese, tedesca e portoghese non sono ancora state ascoltate. Quella inglese in più video: naturale, e più espressiva di quella italiana. Quella italiana a fondo: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
 - `/edit-edits` con la vera app Edits: provato solo contro un server finto che la imita, costruito su ciò che altri progetti aperti hanno verificato con le versioni 454 e 455.
