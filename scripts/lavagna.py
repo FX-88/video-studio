@@ -304,7 +304,7 @@ class Pittore:
 
 
 def carica(cartella: Path, n: int) -> tuple:
-    from render import locali
+    from render import locali, righe_corte
     seg = next(s for s in leggi_json(cartella / "segments.json") if s["numero"] == n)
     cap, formato = leggi_json(cartella / "captions.json"), leggi_json(cartella / "style.json")["formato"]
     f = cartella / f"scene/seg-{n:02d}.py"
@@ -315,7 +315,7 @@ def carica(cartella: Path, n: int) -> tuple:
     spec.loader.exec_module(m)
     L = Lavagna(seg, cap["words"], formato)
     m.scena(L)
-    return L, locali(cap["cues"], seg["inizio"], seg["fine"]), seg["fotogrammi"], formato
+    return L, locali(righe_corte(cap, formato), seg["inizio"], seg["fine"]), seg["fotogrammi"], formato
 
 
 def prova(L, cue, fotogrammi, formato, out: Path) -> list:

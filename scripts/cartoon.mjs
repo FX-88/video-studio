@@ -44,6 +44,9 @@ try {
       "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-video_track_timescale", "15360", uscita);
   }
   console.log(JSON.stringify({ problemi: [...new Set(problemi)], tempi }));
+} catch (e) {
+  console.error(String(e.stack ?? e).slice(0, 800)); // Node stamperebbe anche migliaia di righe di dettagli, e render.py ne tiene solo la fine
+  process.exitCode = 1;
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

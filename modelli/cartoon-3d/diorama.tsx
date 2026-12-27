@@ -13,8 +13,9 @@ import { Card } from "./kit3d/chars";
 import { LensBlur } from "./kit3d/lensblur";
 import { type Beat, rigPose, type Word } from "./kit3d/rig";
 import { CHAR } from "./kit3d/shade";
-import { bodyFront, type Expr, type FrontOpts, type Outfit, Pen } from "./kit3d/toon";
+import { bodyFront, type Expr, frontRig, type FrontOpts, type Outfit, Pen } from "./kit3d/toon";
 
+type P2 = [number, number];
 type P3 = [number, number, number];
 /** Un personaggio. I fotogrammi sono quelli dell'inquadratura, che riparte da 0. */
 export type Attore = {
@@ -51,19 +52,40 @@ export const blocco = (dove: THREE.Object3D, w: number, h: number, d: number, m:
   metti(dove, new RoundedBoxGeometry(w, h, d, 3, Math.min(raggio, w / 2.1, h / 2.1, d / 2.1)), m, x, y + h / 2, z);
 
 // ---------------- personaggi
-/** Come Card, ma con la giacca liscia quando non è indicata una stoffa. */
+/** Le due mani che reggono il giornale aperto, ai lati del busto. */
+const maniGiornale = (o: Outfit, hipX = 0, lean = 0): Pick<FrontOpts, "handR" | "handL"> => {
+  const r = frontRig(o), x = 300 + hipX + Math.sin((lean * Math.PI) / 180) * r.torsoH * 0.6, y = r.chin + 0.62 * r.HH, l = r.Ta + 24 * r.u;
+  return { handR: [x + l, y], handL: [x - l, y] };
+};
+/** Giornale aperto, davanti al busto e sotto il mento. Quello del kit resta incollato al petto, con le braccia giù. */
+const giornale = (p: Pen, o: Outfit, [xr, y]: P2, [xl]: P2) => {
+  const { u, HH, chin } = frontRig(o), cx = (xl + xr) / 2, su = chin + 0.12 * HH, giu = su + 1.02 * HH, piega = 7 * u;
+  for (const s of [-1, 1]) {
+    const bordo = s < 0 ? xl : xr, q = (a: number, b: number): P2 => [cx + (bordo - cx) * a, su + (giu - su) * b + piega * (1 - a)]; // a: 0 piega, 1 bordo
+    p.poly([q(0, 0), q(1, 0), q(1, 1), q(0, 1)], s < 0 ? "#f4eedd" : "#e9e1cc", 2.6 * u);
+    p.band([q(0.12, 0.1), q(0.88, 0.1)], "#2a2228", 7 * u, 0);
+    if (s > 0) p.poly([q(0.14, 0.22), q(0.86, 0.22), q(0.86, 0.52), q(0.14, 0.52)], "#6d6468", 1.4 * u);
+    for (let i = s > 0 ? 5 : 0; i < 9; i++) for (const [a, b] of [[0.12, 0.46], [0.54, 0.88]]) p.stroke([q(a, 0.24 + i * 0.08), q(b, 0.24 + i * 0.08)], 1.8 * u, "#857b7b");
+  }
+  for (const x of [xl, xr]) p.dot(x, y, 6.5 * u);
+};
+
+/** Come Card, ma con la giacca liscia quando non è indicata una stoffa, e con un giornale che si regge a due mani. */
 class Carta extends Card {
   liscia: boolean;
   constructor(m: THREE.Object3D, o: Outfit, stoffa?: "quilt" | "studs") { super(m, o, stoffa ?? "quilt"); this.liscia = !stoffa; }
   draw(opzioni: FrontOpts) {
-    if (!this.liscia) return super.draw(opzioni);
+    const legge = opzioni.prop === "newspaper";
+    if (!this.liscia && !legge) return super.draw(opzioni); // con il giornale la giacca è comunque liscia: la stoffa finirebbe sulla carta
     const chiave = JSON.stringify(opzioni);
     if (chiave === this.key) return;
     this.key = chiave;
     const k = this.cv.width / 600, g = this.cv.getContext("2d")!;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height);
     g.setTransform(k, 0, 0, k, 0, this.cv.height - 1000 * k);
-    bodyFront(new Pen(g), this.o, opzioni);
+    const mani = maniGiornale(this.o, opzioni.hipX, opzioni.lean);
+    bodyFront(new Pen(g), this.o, legge ? { ...opzioni, prop: null, ...mani } : opzioni);
+    if (legge) giornale(new Pen(g), this.o, mani.handR!, mani.handL!);
     g.setTransform(1, 0, 0, 1, 0, 0);
     // Margine di carta bianca e bordo tagliato, come nell'originale.
     const tinta = (colore: string) => {

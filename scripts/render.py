@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
 
+import lingue
 from comune import FORMATI, FPS, coda, esci, esegui, leggi_json, motore, probe, scrivi_json
 
 SCENE = {None: "html", "whiteboard": "py", "cartoon": "tsx", "cutout": "py", "cartoon-3d": "tsx"}
@@ -37,17 +38,33 @@ def locali(voci: list, da: float, al: float) -> list:
     return out
 
 
-def dati_segmenti(cartella: Path, seg: list) -> list:
+def righe_corte(cap: dict, formato: str, massimo: int = 24) -> list:
+    """I sottotitoli del formato. In 9:16 una riga lunga si divide: rimpicciolita per starci tutta, su un telefono non si legge."""
+    if formato != "9:16":
+        return cap["cues"]
+    legate = set(lingue.LINGUE[cap.get("lingua", "it")][4].split())
+
+    def dividi(c: dict) -> list:
+        p, testo = c["words"], lambda w: " ".join(x["text"] for x in w)
+        if len(testo(p)) <= massimo or len(p) < 2:
+            return [c]
+        k = min(range(1, len(p)), key=lambda i: abs(len(testo(p[:i])) - len(testo(p[i:]))) + 8 * (p[i - 1]["text"].lower() in legate))
+        return [*dividi({**c, "end": p[k]["start"], "text": testo(p[:k]), "words": p[:k]}), *dividi({**c, "start": p[k]["start"], "text": testo(p[k:]), "words": p[k:]})]
+    return [d for c in cap["cues"] for d in dividi(c)]
+
+
+def dati_segmenti(cartella: Path, seg: list, formato: str) -> list:
     cap = leggi_json(cartella / "captions.json")
+    cue = righe_corte(cap, formato)
     return [{"numero": s["numero"], "durata": s["fotogrammi"] / FPS, "effetti": s["effetti"],
              "parole": locali(cap["words"], s["inizio"], s["fine"]),
-             "sottotitoli": locali(cap["cues"], s["inizio"], s["fine"])} for s in seg]
+             "sottotitoli": locali(cue, s["inizio"], s["fine"])} for s in seg]
 
 
 def scrivi_dati(cartella: Path, seg: list, stile: dict):
     for f in ("base.js", "dettagli.js", "tred.js"):
         shutil.copy(Path(os.environ["VS_ROOT"]) / "modelli" / f, cartella / "scene" / f)
-    dati = dati_segmenti(cartella, seg)
+    dati = dati_segmenti(cartella, seg, stile["formato"])
     (cartella / "scene/dati.js").write_text(
         "// Generato da render.py: non modificare.\n"
         f"export const STILE = {json.dumps(stile, ensure_ascii=False)};\n"
@@ -74,7 +91,7 @@ def prepara_cartoon(cartella: Path, seg: list, stile: dict, tre_d: bool = False)
         shutil.copy(radice / "modelli/cartoon-3d/diorama.tsx", p / "src/diorama.tsx")
     if not (p / "node_modules").exists():
         (p / "node_modules").symlink_to(libs)
-    scrivi_json(p / "src/dati.json", {"stile": stile, "segmenti": dati_segmenti(cartella, seg)})
+    scrivi_json(p / "src/dati.json", {"stile": stile, "segmenti": dati_segmenti(cartella, seg, stile["formato"])})
     pronte = [s["numero"] for s in seg if (cartella / f"scene/seg-{s['numero']:02d}.tsx").exists()]
     (p / "src/index.tsx").write_text('import { registerRoot } from "remotion";\nimport { radice } from "./base";\n'
                                      + "".join(f'import S{n} from "./scene/seg-{n:02d}";\n' for n in pronte)

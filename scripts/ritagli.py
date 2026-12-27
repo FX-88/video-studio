@@ -24,7 +24,7 @@ from PIL import Image
 
 KIT = Path(__file__).resolve().parent.parent / "vendor/cutout-tales/skills/growkaz-cutout-tales"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from render import locali  # noqa: E402  # prima del kit, che ha un suo render.py
+from render import locali, righe_corte  # noqa: E402  # prima del kit, che ha un suo render.py
 sys.path[1:1] = [str(KIT / "scripts"), str(KIT / "examples")]
 sys.dont_write_bytecode = True
 os.environ["TIMING"] = str(KIT / "examples/sample_timing.json")  # gli esempi lo leggono appena importati
@@ -184,7 +184,7 @@ def carica(cartella: Path, n: int) -> tuple:
     m.scena(R)
     if not R.lista:
         raise ValueError("la scena è vuota")
-    return R, locali(cap["cues"], seg["inizio"], seg["fine"]), seg["fotogrammi"]
+    return R, locali(righe_corte(cap, stile["formato"]), seg["inizio"], seg["fine"]), seg["fotogrammi"]
 
 
 def immagine(foglio: cairo.ImageSurface) -> Image.Image:

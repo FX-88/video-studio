@@ -10,17 +10,23 @@ It creates the script, voice, animation, edit, SEO texts and the prompt for the 
 
 ## Examples
 
-Two videos made with the plugin, from the script to the final edit. **They are in Italian**, voice and text included. Click to watch; these are lighter copies, the originals are 1080p.
+Four videos made with the plugin, from the script to the final edit: the first two are in English, the others in Italian. Click to watch; these are lighter copies, the originals are 1080p.
 
 <p align="center">
+  <a href="docs/examples/lost-en.mp4"><img src="docs/examples/lost-en.jpg" height="300" alt="Vertical cartoon video about people who walk in circles, in English"></a>
+  <a href="docs/examples/solar-storm-en.mp4"><img src="docs/examples/solar-storm-en.jpg" height="300" alt="Vertical cartoon 3D video about the solar storm of 1859, in English"></a>
   <a href="docs/examples/lightning-it.mp4"><img src="docs/examples/lightning-it.jpg" height="300" alt="Vertical video about lightning, in Italian"></a>
   <a href="docs/examples/ocean-it.mp4"><img src="docs/examples/ocean-it.jpg" height="300" alt="Horizontal video about the depth of the ocean, in Italian"></a>
 </p>
 
-| Video | Format | Length |
-|---|---|---|
-| [How hot is lightning?](docs/examples/lightning-it.mp4) | 9:16 | 42 seconds |
-| [How deep is the ocean?](docs/examples/ocean-it.mp4) | 16:9 | 2 minutes 47 |
+| Video | Style | Format | Length |
+|---|---|---|---|
+| [Why do lost people walk in circles?](docs/examples/lost-en.mp4) | stickman cartoon: `/stickman-video --style cartoon` | 9:16 | 63 seconds |
+| [The solar storm of 1859](docs/examples/solar-storm-en.mp4) | cartoon 3D: `/cartoon-3d` | 9:16 | 60 seconds |
+| [How hot is lightning?](docs/examples/lightning-it.mp4) (Italian) | default, `teded-editorial-cutout` | 9:16 | 42 seconds |
+| [How deep is the ocean?](docs/examples/ocean-it.mp4) (Italian) | default, `kurzgesagt-cosmos` | 16:9 | 2 minutes 47 |
+
+All the other styles, with a picture of each: [see each style](docs/guide.md#see-each-style-before-choosing).
 
 ## Before you start
 
@@ -333,6 +339,8 @@ The script writers, the judges, the two video builders, and thumbnail and SEO wo
 | All Sonnet at high effort, `--auto --economy --duration 30`, 9:16 | 25 min | about 180,000 | about 10.5 million | $5.16 |
 | `--long-video --duration 180 --auto --economy --model sonnet`, 16:9: 3 minutes 10 | 56 min | about 415,000 | about 21 million | $10.88 |
 | `/cutout-video` with Sonnet at high effort, `--duration 30`, 9:16, up to the finished video | 13 min | about 66,000 | about 3.5 million | $1.76 |
+| `/stickman-video --style cartoon` with Sonnet at high effort, `--duration 60`, 9:16, up to the finished video | 12 min | about 53,000 | about 3 million | $1.54 |
+| `/cartoon-3d` with Sonnet at high effort, `--duration 60`, 9:16, up to the finished video | 20 min | about 105,000 | about 6.5 million | $2.57 |
 | `--resume` from delivery only | 1 min | | | $0.84 |
 | Full version `--auto --duration 90`, 16:9: 3 scripts, 2 videos, 6 judgements | about 40 min | about 325,000 | about 13.5 million | $16.59 |
 
@@ -388,10 +396,10 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 - `--long-video` at full length, 8-9 minutes: tested up to 3 minutes 10.
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` with a real account: only the checks and the block without confirmation were tested.
 - TikTok with an Apify key.
-- A full-length stickman video and an A/B series with several episodes: a 16-second cartoon clip was completed with voice, music, effects and technical checks, but without the judge's score.
+- An A/B series with several episodes, and a stickman video longer than a minute: one 63-second cartoon video was completed, with all technical checks passed but no judge's score.
 - `/cutout-video`: one complete 31-second vertical video, with all technical checks passed but no judge's score. In 16:9 only a sample scene.
-- `/cartoon-3d`: only a 17-second scene with two characters was rendered, to check drawing, voice timing and subtitles. No complete video has been made with it yet, so expect some corrections on the first one.
+- `/cartoon-3d`: one complete 60-second vertical video, with all technical checks passed but no judge's score. Never tried in 16:9.
 - Complete videos in Spanish, French, German and Portuguese: only the voice was tested.
 - Linux. `--format both`.
-- The Spanish, French, German and Portuguese voices have not been listened to yet. The English one was, in one video judged good. The Italian one thoroughly: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
+- The Spanish, French, German and Portuguese voices have not been listened to yet. The English one was, in several videos: natural, and more expressive than the Italian one. The Italian one thoroughly: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
 - `/edit-edits` with the real Edits app: only tested against a fake server that imitates it, based on what other open-source projects verified with versions 454 and 455.

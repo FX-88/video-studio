@@ -47,7 +47,7 @@ export const cortile = (m: THREE.Group) => {
 - **`anima={(f, mondo) => ...}`** muove gli oggetti: cercali con `mondo.getObjectByName("ponte")`, dopo aver dato loro `name`. La posizione dipende solo da `f`.
 - **Vestito**: `hat` (bowler, straw, cap, tophat, crown, police, rail, dome, caping, bonnet, mop, hair, null), `cap` per il colore, `build` (adult, stout, kid, tall), `glasses`, `moustache`, `beard`, `bowtie`, `tie`, `scarf`, `skirt`, `jarik` con `jarikPlain` (gonna lunga). I personaggi nascono calvi: a distinguerli sono cappello, corporatura e **colore della giacca**, diverso per ognuno.
 - **`volti`**: neutral, smile, grin, laugh, joy, delighted, awe, idea, thinking, confused, smug, skeptic, suspicious, worried, nervous, fear, terror, shock, sad, cry, angry, furious, determined, tired, bored. **`gesti`** `{ f, R, L, lean, look, head }`, con R e L tra rest, palm, up, point, shrug, chin, hip.
-- **`posa`** aggiunge un oggetto in mano, `{ prop: "lantern" }`: letter, scroll, box, magnifier, lantern, newspaper, phone, camera, cup, stethoscope, pocketwatch, brick, `["hammer", 0]`; oppure `arm`: fold, chest, hug, reach, fist. Con `posa` i gesti delle mani si fermano.
+- **`posa`** aggiunge un oggetto in mano, `{ prop: "lantern" }`: letter, scroll, box, magnifier, lantern, newspaper (aperto, a due mani: copre il busto), phone, camera, cup, stethoscope, pocketwatch, brick, `["hammer", 0]`; oppure `arm`: fold, chest, hug, reach, fist. Con `posa` i gesti delle mani si fermano.
 - `parla: [[da, al]]` con `inizio={da dell'inquadratura}` muove la bocca a tempo con la voce: solo per una battuta riportata.
 
 ## Qualità
