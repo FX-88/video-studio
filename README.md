@@ -352,7 +352,7 @@ Single text skills cost between $0.10 and $0.50, `/ideas-council` about $1.30 (m
 
 The cost is what Claude Code reports at API list prices: with a subscription it is not a charge, but it counts towards your usage limit.
 
-**On the Claude Pro plan**, the 45-second cartoon 3D video in the table used **40% of the 5-hour limit and 6% of the weekly one, with Sonnet 5.6 at high effort**. It is one measurement: longer videos, other styles or Opus use a different amount.
+**On the Claude Pro plan**, the 45-second cartoon 3D video in the table used **about 40% of the 5-hour limit and about 6% of the weekly one, with Sonnet 5.6 at high effort**. It is a rough estimate, read from the usage bar for a single video: longer videos, other styles or Opus use a different amount.
 
 ## Voice
 

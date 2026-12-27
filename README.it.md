@@ -350,7 +350,7 @@ Le skill singole di testo costano tra 0,10 e 0,50 $, `/ideas-council` circa 1,30
 
 Il costo è quello che Claude Code riporta ai prezzi di listino dell'API: con un abbonamento non è un addebito, ma consuma il limite d'uso.
 
-**Con il piano Claude Pro**, il video cartoon 3D da 45 secondi della tabella ha usato il **40% del limite delle 5 ore e il 6% di quello settimanale, con Sonnet 5.6 a sforzo alto**. È una sola misura: video più lunghi, altri stili o Opus consumano in modo diverso.
+**Con il piano Claude Pro**, il video cartoon 3D da 45 secondi della tabella ha usato **circa il 40% del limite delle 5 ore e circa il 6% di quello settimanale, con Sonnet 5.6 a sforzo alto**. È una stima approssimativa, letta dalla barra dei consumi per un solo video: video più lunghi, altri stili o Opus consumano in modo diverso.
 
 ## Voce
 
