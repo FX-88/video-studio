@@ -178,12 +178,31 @@ def finale(cartella: Path, s: dict, formato: str, puliti: bool = False, nome: st
     return n, problemi, round(time.time() - inizio, 1)
 
 
+def fotogrammi_strani(video: Path) -> list:
+    """Fotogrammi, da soli o fino a 3 di fila, diversi sia da quello prima sia da quello dopo, che invece si somigliano. Uno stacco non torna indietro, quindi non conta."""
+    import numpy as np
+    grezzi = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", "scale=64:64,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    q = np.frombuffer(grezzi, np.uint8).reshape(-1, 64, 64).astype(float)
+    q -= q.mean((1, 2), keepdims=True)  # un lampo voluto schiarisce tutto ma non cambia il disegno
+    diverso = lambda a, b: np.abs(q[a] - q[b]).mean()
+    strani, i = [], 1
+    while i < len(q) - 1:
+        for n in range(1, min(3, len(q) - 1 - i) + 1):
+            salto = min(diverso(i - 1, i), diverso(i + n - 1, i + n))
+            if salto > 6 and diverso(i - 1, i + n) < salto / 2:
+                strani += range(i, i + n)
+                i += n
+                break
+        i += 1
+    return strani
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cartella", type=Path)
     p.add_argument("azione", choices=["prova", "finale"])
     p.add_argument("--only", dest="solo", help="numeri dei segmenti, separati da virgola")
-    p.add_argument("--jobs", dest="insieme", type=int, default=3, help="render contemporanei (predefinito 3)")
+    p.add_argument("--jobs", dest="insieme", type=int, help="render contemporanei (predefinito 3, 1 per cartoon-3d)")
     p.add_argument("--no-captions", dest="senza_sottotitoli", action="store_true", help="con finale: scrive in segments-clean/")
     a = p.parse_args()
     cartella = a.cartella.resolve()
@@ -200,8 +219,9 @@ def main():
         prepara_cartoon(cartella, seg, stile, nome == "cartoon-3d")
     elif not nome:
         scrivi_dati(cartella, seg, stile)
+    insieme = a.insieme or (1 if nome == "cartoon-3d" else 3)  # più render 3D insieme si contendono la scheda grafica: qualche fotogramma esce rotto, a mosaico
     os.nice(10)  # il computer resta utilizzabile durante il render
-    with coda("render"), ThreadPoolExecutor(a.insieme) as ex:
+    with coda("render"), ThreadPoolExecutor(insieme) as ex:
         esiti = list(ex.map(lambda s: prova(cartella, s, stile["formato"], nome) if a.azione == "prova" else finale(cartella, s, stile["formato"], a.senza_sottotitoli, nome), lavori))
     if a.azione == "finale" and not a.senza_sottotitoli:
         f = sotto(cartella, "render-times.json")
@@ -210,6 +230,10 @@ def main():
         print(f"seg {n:02d}: {'PROBLEMI' if problemi else 'ok'} | {info}{' s di render' if a.azione == 'finale' else ''}")
         for x in problemi:
             print(f"   - {x}")
+        if nome == "cartoon-3d" and a.azione == "finale" and not problemi:
+            strani = fotogrammi_strani(sotto(cartella, "segments-clean" if a.senza_sottotitoli else "segments") / f"seg-{n:02d}.mp4")
+            if strani:
+                print(f"   AVVISO: fotogrammi forse rotti, da guardare: {', '.join(map(str, strani))}")
     if a.azione == "finale" and len(esiti) > 1:
         print(f"Più lento: seg {max(esiti, key=lambda e: e[2])[0]:02d}")
     raise SystemExit(any(pr for _, pr, _ in esiti))

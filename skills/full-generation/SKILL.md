@@ -1,8 +1,7 @@
 ---
 name: full-generation
-description: Crea un video completo da solo, dall'argomento alla consegna, con più agenti in parallelo. Parte solo quando lo chiama l'utente.
+description: Crea un video completo da solo, dall'argomento alla consegna, con più agenti in parallelo. Usala solo se l'utente scrive /full-generation, o se lo scrive un'attività programmata da lui: dura molto e consuma molto. Per una richiesta generica di un video non avviarla, proponila.
 argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt] [--style stickman-cartoon|cartoon-3d] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]"
-disable-model-invocation: true
 ---
 
 # /full-generation

@@ -407,6 +407,7 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 - Cartoon 3D: two complete vertical videos, 60 and 44 seconds, with all technical checks passed; the second one, made with the whole process, scored 77/100. That process was requested in words: the `--style cartoon-3d` option was added afterwards and has not been run yet. Never tried in 16:9.
 - Complete videos in Spanish, French, German and Portuguese: only the voice was tested.
 - Linux on a real PC, on Intel or AMD processors and on Debian. In an Ubuntu 24.04 ARM container the plugin and all three optional styles installed, the automatic tests passed and a 6-second video was made with voice and music. Not tried there: `/setup` and the other commands inside Claude, videos in the stickman, cutout and cartoon 3D styles, the video judge.
+- `/full-generation` from a [scheduled task](docs/guide.md#scheduling-a-video).
 - `--format both`.
 - The Spanish, French, German and Portuguese voices have not been listened to yet. The English one was, in several videos: natural, and more expressive than the Italian one. The Italian one thoroughly: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
 - `/edit-edits` with the real Edits app: only tested against a fake server that imitates it, based on what other open-source projects verified with versions 454 and 455.

@@ -405,6 +405,7 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - Cartoon 3D: due video verticali completi, di 60 e 44 secondi, con tutti i controlli tecnici superati; il secondo, fatto con tutto il processo, ha preso 77/100. Quel processo era stato chiesto a parole: l'opzione `--style cartoon-3d` è stata aggiunta dopo e non è ancora stata eseguita. Mai provato in 16:9.
 - Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.
 - Linux su un PC vero, su processori Intel o AMD e su Debian. In un container Ubuntu 24.04 ARM si sono installati il plugin e i tre stili facoltativi, i test automatici sono passati ed è stato creato un video di 6 secondi con voce e musica. Lì non sono stati provati `/setup` e gli altri comandi dentro Claude, i video negli stili stickman, cutout e cartoon 3D e il giudice video.
+- `/full-generation` da un'[attività programmata](docs/guide.md#programmare-un-video).
 - `--format both`.
 - Le voci spagnola, francese, tedesca e portoghese non sono ancora state ascoltate. Quella inglese in più video: naturale, e più espressiva di quella italiana. Quella italiana a fondo: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
 - `/edit-edits` con la vera app Edits: provato solo contro un server finto che la imita, costruito su ciò che altri progetti aperti hanno verificato con le versioni 454 e 455.

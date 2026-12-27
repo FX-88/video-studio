@@ -1,4 +1,4 @@
-import os, re, sys, unittest
+import os, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
@@ -29,6 +29,23 @@ class Motori(unittest.TestCase):
             self.assertNotIn(x["words"][-1]["text"], ("the", "of", "at"))
         una = {"lingua": "de", "cues": [{"start": 0, "end": 1, "text": "Geschwindigkeitsbegrenzung", "words": [p[0]]}]}
         self.assertEqual(render.righe_corte(una, "9:16"), una["cues"])
+
+    def test_trova_i_fotogrammi_rotti_ma_non_gli_stacchi(self):
+        import numpy as np
+        y, x = np.mgrid[0:64, 0:64]
+        scena = lambda t, base: np.where((x - 10 - t) ** 2 + (y - 32) ** 2 < 80, 230, base + x / 2).astype(np.uint8)  # un personaggio che si muove
+        rotto = np.where((x // 8 + y // 8) % 2, 200, 30).astype(np.uint8)
+        q = [scena(t, 60) for t in range(20)] + [scena(t, 140) for t in range(20)]  # stacco al 20
+        with tempfile.TemporaryDirectory() as d:
+            def video(fotogrammi):
+                f = Path(d) / "v.mkv"
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray", "-s", "64x64", "-r", "30", "-i", "-", "-c:v", "ffv1", str(f)], input=b"".join(i.tobytes() for i in fotogrammi), check=True)
+                return f
+            q[12] = q[12] + 25  # un lampo: stesso disegno, più chiaro
+            self.assertEqual(render.fotogrammi_strani(video(q)), [])
+            for i in (5, 18, 30, 31, 32):  # uno solo, uno vicino allo stacco, tre di fila
+                q[i] = rotto
+            self.assertEqual(render.fotogrammi_strani(video(q)), [5, 18, 30, 31, 32])
 
 
 if __name__ == "__main__":

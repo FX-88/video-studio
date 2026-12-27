@@ -149,6 +149,35 @@ The `A` styles do not make the video: they write the prompts for an external vid
 | `--days N`, `--video ID`, `--shorts` | `/channel-analytics` | period, one video, Shorts only |
 | `--privacy`, `--publish-at` | `/channel-upload` | `private` (default), `unlisted` or `public`; scheduled date |
 
+## Scheduling a video
+
+`/full-generation` can start by itself at a time you choose, for example at night, with the **scheduled tasks of the Claude desktop app**. The other commands that make a video, such as `/cartoon-3d`, can be scheduled too, but some of them stop to ask for your approval of the script.
+
+**What you need**
+- The plugin [installed permanently](../README.md#4-installing-the-plugin) and `/setup` already done. A plugin loaded only for one session is not found by a scheduled task.
+- The computer on and awake, with the app open. If the app is closed at that time, the task starts the next time you open it.
+- A task that runs **on your computer**. Tasks in the cloud do not work: the video is made with the programs installed on your machine.
+
+**How to do it**
+1. Create a scheduled task in the app, or ask Claude for one in words: once, or repeated, such as every Monday at 3 a.m.
+2. Choose the folder where you keep your videos, the model and the effort. The model of the session is the one that coordinates; `--model` sets the one of the agents.
+3. As the prompt, write only the command:
+
+   ```text
+   /full-generation --style cartoon-3d --duration 45 --model sonnet --auto --economy
+   ```
+
+4. Start it once by hand with **Run now** and choose "always allow" for the permissions it asks for, including Google Sheets if you use the ideas sheet. Otherwise the scheduled run stops and waits for you.
+
+**Good to know**
+- `--auto` is essential: without it the command asks questions, and nobody is there to answer.
+- Without a topic, it takes the first `to do` idea in your sheet, or finds one, skipping [the topics already used](#topics-already-used). For a weekly video you can fill the sheet in advance.
+- Watch your usage limit: the [README](../README.md#measured-usage) has the measured figures. Several videos close together can use it up halfway through; `/full-generation --resume` continues from there.
+- Nothing is published: the video waits for you in the deliveries folder. Watch it and listen to it before using it.
+- `/setup`, `/channel-upload`, `/channel-replies`, `/edit-edits` and the two TikTok commands cannot be scheduled on purpose: they need you there.
+
+How the app works is explained in [Claude's documentation](https://code.claude.com/docs/en/desktop-scheduled-tasks).
+
 ## The skills
 
 43 in total: 42 commands and one internal skill.
@@ -459,6 +488,35 @@ Gli stili `A` non creano il video: scrivono i prompt per un generatore video est
 | `--part N`, `--choice A\|B` | `/stickman-short` | puntata successiva, e la scelta votata dal pubblico |
 | `--days N`, `--video ID`, `--shorts` | `/channel-analytics` | periodo, un solo video, solo gli Shorts |
 | `--privacy`, `--publish-at` | `/channel-upload` | `private` (predefinito), `unlisted` o `public`; data programmata |
+
+## Programmare un video
+
+`/full-generation` può partire da solo all'ora che scegli, ad esempio di notte, con le **attività programmate dell'app desktop di Claude**. Si possono programmare anche gli altri comandi che creano un video, come `/cartoon-3d`, ma alcuni si fermano per farti approvare lo script.
+
+**Cosa serve**
+- Il plugin [installato in modo fisso](../README.it.md#4-installare-il-plugin) e `/setup` già fatto. Un plugin caricato solo per una sessione non viene trovato da un'attività programmata.
+- Il computer acceso e sveglio, con l'app aperta. Se a quell'ora l'app è chiusa, l'attività parte la prossima volta che la apri.
+- Un'attività che gira **sul tuo computer**. Quelle nel cloud non vanno bene: il video si crea con i programmi installati sulla tua macchina.
+
+**Come si fa**
+1. Crea un'attività programmata nell'app, oppure chiedila a Claude a parole: una volta sola o a ripetizione, ad esempio ogni lunedì alle 3 di notte.
+2. Scegli la cartella in cui tieni i video, il modello e lo sforzo. Il modello della sessione è quello che coordina; `--model` decide quello degli agenti.
+3. Come prompt scrivi solo il comando:
+
+   ```text
+   /full-generation --style cartoon-3d --duration 45 --model sonnet --auto --economy
+   ```
+
+4. Avviala una volta a mano con **Run now** e scegli "consenti sempre" per i permessi che chiede, Google Sheets compreso se usi il foglio delle idee. Altrimenti l'attività programmata si ferma ad aspettarti.
+
+**Buono a sapersi**
+- `--auto` è indispensabile: senza, il comando fa domande e nessuno può rispondere.
+- Senza argomento prende la prima idea `to do` del foglio, oppure ne trova una, saltando [gli argomenti già usati](#argomenti-già-usati). Per un video a settimana puoi riempire il foglio in anticipo.
+- Tieni d'occhio il limite di utilizzo: i consumi misurati sono nel [README](../README.it.md#consumi-misurati). Più video ravvicinati possono esaurirlo a metà lavoro; `/full-generation --resume` riprende da lì.
+- Non pubblica nulla: il video ti aspetta nella cartella delle consegne. Guardalo e ascoltalo prima di usarlo.
+- `/setup`, `/channel-upload`, `/channel-replies`, `/edit-edits` e i due comandi per TikTok non si possono programmare, di proposito: serve la tua presenza.
+
+Il funzionamento dell'app è spiegato nella [documentazione di Claude](https://code.claude.com/docs/en/desktop-scheduled-tasks).
 
 ## Le skill
 

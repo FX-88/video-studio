@@ -4,6 +4,8 @@ Personaggi di carta ritagliata dentro un modellino 3D: ombre vere, camera che si
 
 `VS segmenti CARTELLA --format F --engine cartoon-3d` prepara la cartella; poi `VS render CARTELLA prova`, **guarda ogni foglio**, correggi (massimo 3 giri), `VS render CARTELLA finale`, `/edit-join`. Un errore di TypeScript ferma la prova e indica la riga.
 
+I segmenti si creano uno alla volta: insieme qualche fotogramma esce rotto, con lo sfondo a riquadri e senza personaggi. Non alzare `--jobs`. Se il render finale scrive `AVVISO: fotogrammi forse rotti`, estraine uno e guardalo: `VS ffmpeg -i segments/seg-NN.mp4 -vf "select=eq(n\,NUMERO)" -frames:v 1 CARTELLA-TEMPORANEA/f.png`. Se è rotto rifai solo quel segmento con `--only NN`, massimo 2 volte; se è un lampo voluto, prosegui.
+
 Leggi una volta, in `${CLAUDE_PLUGIN_ROOT}/vendor/cartoon-3d/skills/cartoon-3d-short/`: `references/STORYTELLING.md` (struttura della storia), `bible/camera.md` (inquadrature) e la parte "Acting" di `bible/characters.md`. **Ignora il resto**: director, script di render, ElevenLabs, sottotitoli su sfondo verde, esportazione 2K, modalità Minecraft e gli altri aspetti (rail, bridge, palace, court) non esistono qui.
 
 ## `scene/seg-NN.tsx`
