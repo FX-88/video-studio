@@ -23,4 +23,4 @@ Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
 
 **Backup**, solo se fallisce o se richiesto: `${CLAUDE_PLUGIN_ROOT}/vendor/writers-room/skills/writers-room/SKILL.md`, formato video, in autopilot, con `"lang"` uguale al codice della lingua in `brand.json`.
 
-**Consegna** nella cartella del lavoro (se non indicata, `lavori/AAAA-MM-GG-titolo-breve/` nella cartella corrente): `script.txt` (le parole da leggere, con la regia della voce tra parentesi quadre come spiegato in `/audio-voice`), `script.md` (struttura a blocchi con immagini e durata misurata), `sources.md`.
+**Consegna** nella cartella del lavoro (se non indicata, `video-projects/AAAA-MM-GG-titolo-breve/` nella cartella corrente, o in `lavori/` se c'è già): `script.txt` (le parole da leggere, con la regia della voce tra parentesi quadre come spiegato in `/audio-voice`), `script.md` (struttura a blocchi con immagini e durata misurata), `sources.md`.

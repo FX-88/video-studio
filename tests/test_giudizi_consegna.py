@@ -1,4 +1,4 @@
-import os, sys, tempfile, unittest
+import os, re, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -25,48 +25,48 @@ class Giudizi(unittest.TestCase):
 
 
 PROMPT = " ".join(["parola"] * 45)
-COPERTINA = "".join(f"""CONCETTO {n}{' (CONSIGLIATO)' if n == 1 else ''} - FORMATO 16:9, 1920x1080
-PROMPT ITALIANO
+COPERTINA = "".join(f"""CONCEPT {n}{' (RECOMMENDED)' if n == 1 else ''} - FORMAT 16:9, 1920x1080
+ITALIAN PROMPT
 {PROMPT} senza scritte
-PROMPT INGLESE
+ENGLISH PROMPT
 {PROMPT} no text
-TESTO SULLA COPERTINA
+THUMBNAIL TEXT
 Mai visto
-POSIZIONE, FONT E COLORE DEL TESTO
+TEXT POSITION, FONT AND COLOR
 In alto
-COLORI
+COLORS
 #FFD24A #071028
-COSA EVITARE
+WHAT TO AVOID
 Folla
 """ for n in (1, 2))
-SEO = """TITOLO
+SEO = """TITLE
 Quanto è profondo l'oceano
-TITOLI ALTERNATIVI (2)
+ALTERNATIVE TITLES (2)
 Uno
 Due
-DESCRIZIONE YOUTUBE
+YOUTUBE DESCRIPTION
 Quanto è profondo l'oceano? Scendiamo.
-CAPITOLI
+CHAPTERS
 0:00 Inizio
 0:30 Luce
 1:15 Buio
-HASHTAG
+HASHTAGS
 #oceano #scienza #mare
-KEYWORD PRINCIPALE
+MAIN KEYWORD
 quanto è profondo l'oceano
-KEYWORD SECONDARIE
+SECONDARY KEYWORDS
 abisso
-TAG YOUTUBE
+YOUTUBE TAGS
 oceano, abisso
-DIDASCALIA TIKTOK
+TIKTOK CAPTION
 x
-DIDASCALIA INSTAGRAM
+INSTAGRAM CAPTION
 x
-POST LINKEDIN
+LINKEDIN POST
 x
-FONTI
+SOURCES
 https://noaa.gov
-PROMEMORIA: controllare se la piattaforma richiede l'etichetta per contenuti creati con IA
+REMINDER: check whether the platform requires a label for AI-generated content
 """
 
 
@@ -79,7 +79,7 @@ class Testi(unittest.TestCase):
     def test_seo(self):
         self.assertEqual(testi.controlla_seo(SEO, "16:9", 100), [])
         self.assertTrue(any("capitoli" in e for e in testi.controlla_seo(SEO.replace("0:30", "0:05"), "16:9", 100)))
-        self.assertTrue(any("titolo" in e for e in testi.controlla_seo(SEO.replace("TITOLO\nQuanto è profondo l'oceano", "TITOLO\nAltro"), "16:9", 100)))
+        self.assertTrue(any("titolo" in e for e in testi.controlla_seo(SEO.replace("TITLE\nQuanto è profondo l'oceano", "TITLE\nAltro"), "16:9", 100)))
 
 
 class Consegna(unittest.TestCase):
@@ -96,24 +96,50 @@ class Consegna(unittest.TestCase):
     def restano(self, base):
         return {str(f.relative_to(base)) for f in base.rglob("*") if f.is_file()}
 
+    def test_legge_i_file_con_le_vecchie_voci(self):
+        nuove = {n: v for v, n in testi.VECCHIE.items()}
+        vecchio = lambda t: "\n".join(re.sub(r"^CONCEPT (\d)( \(RECOMMENDED\))? - FORMAT ", lambda m: f"CONCETTO {m[1]}{' (CONSIGLIATO)' if m[2] else ''} - FORMATO ", nuove.get(r, r)) for r in t.splitlines())
+        self.assertIn("CONCETTO 1 (CONSIGLIATO)", vecchio(COPERTINA))
+        self.assertIn("KEYWORD PRINCIPALE", vecchio(SEO))
+        self.assertEqual(testi.controlla_copertina(vecchio(COPERTINA), ["16:9"]), [])
+        self.assertEqual(testi.controlla_seo(vecchio(SEO), "16:9", 100), testi.controlla_seo(SEO, "16:9", 100))
+
+    def test_consegna_un_lavoro_con_i_vecchi_nomi(self):
+        c = Path(tempfile.mkdtemp())
+        self.crea(c, "video-9x16.mp4", "copertina-prompt.txt", "copertina-riferimento.png", "copertina-9x16.png", "seo.txt", *consegna.DATI)
+        (c / "style.json").write_text('{"formato": "9:16"}')
+        f = consegna.raccogli([c])
+        self.assertEqual({n for n in f if "/" not in n}, {"video-9x16.mp4", "thumbnail-prompt.txt", "thumbnail-reference.png", "thumbnail-9x16.png", "seo.txt"})
+        self.crea(c, "thumbnail-prompt.txt")  # rifatta dopo l'aggiornamento: vale quella nuova
+        self.assertEqual(consegna.raccogli([c])["thumbnail-prompt.txt"].name, "thumbnail-prompt.txt")
+
     def test_elimina_solo_gli_intermedi(self):
         c = Path(tempfile.mkdtemp())
-        utili = ["state.json", "script/1/script.txt", "voce/voice.wav", "video/voice.wav", "video/captions.json", "video/segments.json", "video/scene/seg-01.html",
-                 "video/segmenti/seg-01.mp4", "video/video-16x9.mp4", "video-3d/segmenti/seg-01.mp4"]
-        self.crea(c, *utili, "video/unione/mix_stems/voice.wav", "video-3d/unione/muto.mp4", "video/parte-1/segmenti/seg-01.mp4", "video/parte-1/scene/seg-01.html",
-                  "script/1/voice.wav", "script/2/prova/voice.wav", "prova/voice.wav", "giudizio-script/voci-di-prova/A/voice.wav")
+        utili = ["state.json", "script/1/script.txt", "voice/voice.wav", "video/voice.wav", "video/captions.json", "video/segments.json", "video/scene/seg-01.html",
+                 "video/segments/seg-01.mp4", "video/video-16x9.mp4", "video-3d/segments/seg-01.mp4"]
+        self.crea(c, *utili, "video/mix/mix_stems/voice.wav", "video-3d/mix/silent.mp4", "video/part-1/segments/seg-01.mp4", "video/part-1/scene/seg-01.html",
+                  "script/1/voice.wav", "script/2/prova/voice.wav", "prova/voice.wav", "script-review/voice-tests/A/voice.wav")
         consegna.pulisci([c / "video"])
         self.assertEqual(self.restano(c), set(utili))
 
     def test_non_tocca_parti_non_riunite_ne_puntate_vicine(self):
         c = Path(tempfile.mkdtemp())
-        self.crea(c, "video/segmenti/seg-01.mp4", "video/parte-2/segmenti/seg-02.mp4")
+        self.crea(c, "video/segments/seg-01.mp4", "video/part-2/segments/seg-02.mp4")
         consegna.pulisci([c / "video"])
-        self.assertIn("video/parte-2/segmenti/seg-02.mp4", self.restano(c))
-        serie = Path(tempfile.mkdtemp())  # /stickman-short chiama parte-N le puntate
-        self.crea(serie, "parte-1/unione/mix.wav", "parte-1/voice.wav", "parte-2/voice.wav", "parte-2/unione/mix.wav")
-        consegna.pulisci([serie / "parte-1"])
-        self.assertEqual(self.restano(serie), {"parte-1/voice.wav", "parte-2/voice.wav", "parte-2/unione/mix.wav"})
+        self.assertIn("video/part-2/segments/seg-02.mp4", self.restano(c))
+        serie = Path(tempfile.mkdtemp())  # /stickman-short chiama part-N le puntate
+        self.crea(serie, "part-1/mix/mix.wav", "part-1/voice.wav", "part-2/voice.wav", "part-2/mix/mix.wav")
+        consegna.pulisci([serie / "part-1"])
+        self.assertEqual(self.restano(serie), {"part-1/voice.wav", "part-2/voice.wav", "part-2/mix/mix.wav"})
+
+    def test_elimina_gli_intermedi_dei_lavori_con_i_vecchi_nomi(self):
+        c = Path(tempfile.mkdtemp())
+        utili = ["state.json", "script/1/script.txt", "voce/voice.wav", "video/voice.wav", "video/captions.json", "video/segments.json", "video/scene/seg-01.html",
+                 "video/segmenti/seg-01.mp4", "video/video-16x9.mp4", "video-3d/segmenti/seg-01.mp4"]
+        self.crea(c, *utili, "video/unione/mix_stems/voice.wav", "video-3d/unione/silent.mp4", "video/parte-1/segmenti/seg-01.mp4", "video/parte-1/scene/seg-01.html",
+                  "script/1/voice.wav", "script/2/prova/voice.wav", "prova/voice.wav", "giudizio-script/voci-di-prova/A/voice.wav")
+        consegna.pulisci([c / "video"])
+        self.assertEqual(self.restano(c), set(utili))
 
 
 if __name__ == "__main__":

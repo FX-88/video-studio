@@ -250,11 +250,13 @@ On your computer:
 
 | Place | Content |
 |---|---|
-| `lavori/DATE-TOPIC/`, in the folder where you started Claude Code | work in progress: `script.txt`, `voce/`, `video-2d/`, `video-3d/`, `state.json` (phases), `log.md` (decisions) |
-| `~/Movies/video-studio/consegne/DATE/` on a Mac, `~/Videos/...` on Linux | finished videos |
+| `video-projects/DATE-TOPIC/`, in the folder where you started Claude Code | work in progress: `script.txt`, `voice/`, `video-2d/`, `video-3d/`, `state.json` (phases), `log.md` (decisions) |
+| `~/Movies/video-studio/deliveries/DATE/` on a Mac, `~/Videos/...` on Linux | finished videos |
 | `~/.claude/plugins/data/video-studio-.../` | `profile.md` with your preferences, libraries, generated music |
 
-Inside a video folder: `segments.json` holds segments and sound effects, `style.json` format, engine, language and music, `scene/` the drawings, `provini/` the sheets of frames, `segmenti/` the rendered pieces.
+Inside a video folder: `segments.json` holds segments and sound effects, `style.json` format, engine, language and music, `scene/` the drawings, `previews/` the sheets of frames, `segments/` the rendered pieces.
+
+Up to version 0.8 folders and files had Italian names (`lavori/`, `consegne/`, `copertina-prompt.txt`...). If they already exist, the plugin keeps using them, so older videos can still be corrected.
 
 ### Disk space
 
@@ -264,11 +266,11 @@ When `/deliver` has copied the finished files and checked them, it deletes the i
 
 | Deleted | Kept |
 |---|---|
-| separate soundtrack pieces (`unione/`) | voice and word timing, also used by `/channel-retention` |
-| parts of a long video already joined (`parte-N/`) | scenes, rendered segments, finished video |
+| separate soundtrack pieces (`mix/`) | voice and word timing, also used by `/channel-retention` |
+| parts of a long video already joined (`part-N/`) | scenes, rendered segments, finished video |
 | voices recorded only to measure the scripts | scripts, sources, judges' scores |
 
-You can still correct a scene or use `/edit-handoff` afterwards: `/edit-join` rebuilds the soundtrack in a couple of minutes. The plugin never deletes delivered videos. If you no longer need a work folder in `lavori/`, you can delete it yourself; you will not be able to correct that video any more.
+You can still correct a scene or use `/edit-handoff` afterwards: `/edit-join` rebuilds the soundtrack in a couple of minutes. The plugin never deletes delivered videos. If you no longer need a work folder in `video-projects/`, you can delete it yourself; you will not be able to correct that video any more.
 
 ## Where it comes from
 
@@ -291,7 +293,7 @@ You can still correct a scene or use `/edit-handoff` afterwards: `/edit-join` re
 - Nothing is published or sent without your explicit yes.
 - One narrator per video: characters do not have their own voices.
 - Claude cannot hear the audio: listen to every video before publishing it.
-- File names, script messages and the skills' instructions are in Italian.
+- What the plugin creates is in English (folders, files, field names); the scripts' messages and the skills' instructions are in Italian.
 - What has not been tested is listed in the [README](../README.md#what-has-not-been-tested).
 
 ---
@@ -548,11 +550,13 @@ Sul tuo computer:
 
 | Posto | Contenuto |
 |---|---|
-| `lavori/DATA-ARGOMENTO/`, nella cartella da cui hai avviato Claude Code | lavori in corso: `script.txt`, `voce/`, `video-2d/`, `video-3d/`, `state.json` (fasi), `log.md` (scelte) |
-| `~/Movies/video-studio/consegne/DATA/` su Mac, `~/Videos/...` su Linux | video finiti |
+| `video-projects/DATA-ARGOMENTO/`, nella cartella da cui hai avviato Claude Code | lavori in corso: `script.txt`, `voice/`, `video-2d/`, `video-3d/`, `state.json` (fasi), `log.md` (scelte) |
+| `~/Movies/video-studio/deliveries/DATA/` su Mac, `~/Videos/...` su Linux | video finiti |
 | `~/.claude/plugins/data/video-studio-.../` | `profile.md` con le tue preferenze, librerie, musica generata |
 
-Dentro la cartella di un video: `segments.json` contiene segmenti ed effetti sonori, `style.json` formato, motore, lingua e musica, `scene/` i disegni, `provini/` i fogli di fotogrammi, `segmenti/` i pezzi renderizzati.
+Dentro la cartella di un video: `segments.json` contiene segmenti ed effetti sonori, `style.json` formato, motore, lingua e musica, `scene/` i disegni, `previews/` i fogli di fotogrammi, `segments/` i pezzi renderizzati.
+
+Fino alla versione 0.8 cartelle e file avevano nomi italiani (`lavori/`, `consegne/`, `copertina-prompt.txt`...). Se esistono già, il plugin continua a usarli: i video vecchi si possono ancora correggere.
 
 ### Spazio su disco
 
@@ -562,11 +566,11 @@ Quando `/deliver` ha copiato i file finiti e li ha controllati, elimina quelli i
 
 | Eliminati | Conservati |
 |---|---|
-| pezzi separati della colonna sonora (`unione/`) | voce e tempi delle parole, usati anche da `/channel-retention` |
-| parti di un video lungo già riunite (`parte-N/`) | scene, segmenti renderizzati, video finito |
+| pezzi separati della colonna sonora (`mix/`) | voce e tempi delle parole, usati anche da `/channel-retention` |
+| parti di un video lungo già riunite (`part-N/`) | scene, segmenti renderizzati, video finito |
 | voci registrate solo per misurare gli script | script, fonti, voti dei giudici |
 
-Dopo puoi ancora correggere una scena o usare `/edit-handoff`: `/edit-join` ricrea la colonna sonora in un paio di minuti. Il plugin non cancella mai i video consegnati. Se una cartella in `lavori/` non ti serve più puoi eliminarla tu, ma quel video non si potrà più correggere.
+Dopo puoi ancora correggere una scena o usare `/edit-handoff`: `/edit-join` ricrea la colonna sonora in un paio di minuti. Il plugin non cancella mai i video consegnati. Se una cartella in `video-projects/` non ti serve più puoi eliminarla tu, ma quel video non si potrà più correggere.
 
 ## Da dove viene
 
@@ -589,5 +593,5 @@ Dopo puoi ancora correggere una scena o usare `/edit-handoff`: `/edit-join` ricr
 - Nulla viene pubblicato o inviato senza un tuo sì esplicito.
 - Un solo narratore per video: i personaggi non hanno una voce propria.
 - Claude non può sentire l'audio: ascolta ogni video prima di pubblicarlo.
-- Nomi dei file, messaggi degli script e istruzioni delle skill sono in italiano.
+- Ciò che il plugin crea è in inglese (cartelle, file, voci dentro i file); i messaggi degli script e le istruzioni delle skill sono in italiano.
 - Ciò che non è stato provato è elencato nel [README](../README.it.md#cosa-non-è-stato-provato).

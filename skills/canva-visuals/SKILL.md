@@ -10,7 +10,7 @@ Se `canva` in `${CLAUDE_PLUGIN_DATA}/profile.md` è `no`: a mano, chiedi se atti
 
 Per ogni scena scegli il primo metodo che funziona: **codice** (testi, grafici, icone, schemi, forme, 2D e 3D), poi **immagine Canva** (soggetti realistici, ambienti, texture complesse), infine **clip Canva** (solo movimento realistico).
 
-**Immagini:** massimo 4 nei video brevi e 10 nei lunghi, coerenti con `style.json`, proporzioni del video, nessun testo dentro. Riusa quelle già create per l'argomento. Salvale in `scene/immagini/` e inseriscile con un movimento leggero. Annotale in `segments.json` (`immagini`).
+**Immagini:** massimo 4 nei video brevi e 10 nei lunghi, coerenti con `style.json`, proporzioni del video, nessun testo dentro. Riusa quelle già create per l'argomento. Salvale in `scene/images/` e inseriscile con un movimento leggero. Annotale in `segments.json` (`immagini`).
 
 **Clip:** chiedi conferma prima di ognuna, dicendo a cosa serve: può consumare gran parte del limite IA mensile. Con `--auto` non generarne, usa un'immagine animata. Massimo 2 per video, usane 2-4 secondi, senza audio, nella stessa risoluzione, fps, codec e formato colore degli altri segmenti.
 

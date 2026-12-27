@@ -3,7 +3,7 @@
 
   vs DATI voce --list [--lang en]                    voci disponibili adesso
   vs DATI voce --samples CARTELLA [--lang en] [--extra VOCE ...]   stessa frase letta da ogni voce
-  vs DATI voce --text script.txt --out CARTELLA [--lang en] [--voice it-IT-...] [--pronunciation mappa.json]
+  vs DATI voce --text script.txt --out CARTELLA [--lang en] [--voice it-IT-...] [--pronunciation pronunciation.json]
 
 Senza --lang vale quella del profilo. La voce del profilo si usa solo per la lingua del profilo.
 
@@ -230,7 +230,7 @@ def genera(testo: str, cartella: Path, voce: str, mappa: dict, lingua: str = "it
         esci("il testo è vuoto")
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            with coda("voce"), ThreadPoolExecutor(2) as ex:
+            with coda("voice"), ThreadPoolExecutor(2) as ex:
                 pezzi = list(ex.map(lambda x: leggi_blocco(x[0], x[1], voce, mappa, Path(tmp)), enumerate(frasi)))
         except (RuntimeError, ValueError) as e:
             esci(f"la voce {voce} non ha risposto correttamente ({e}). Nessuna voce di riserva usata: controlla la connessione e riprova.")

@@ -113,7 +113,7 @@ claude plugin install video-studio@fedes-plugins
 
 ## 5. Prima configurazione
 
-Apri Claude Code nella cartella in cui vuoi tenere i lavori (il plugin ci crea dentro `lavori/`):
+Apri Claude Code nella cartella in cui vuoi tenere i lavori (il plugin ci crea dentro `video-projects/`):
 
 ```bash
 claude
@@ -142,7 +142,7 @@ Il profilo resta sul singolo computer e non va su GitHub: su ogni PC si rifà `/
 /full-generation Perché il cielo è blu? --lang it --auto --economy
 ```
 
-Richiede circa 30-40 minuti. I file finiti sono in `~/Movies/video-studio/consegne/<data>/<titolo>` (Linux: `~/Videos/...`): video, `seo.txt`, `copertina-prompt.txt` e fotogramma di riferimento. Il plugin non pubblica nulla da solo.
+Richiede circa 30-40 minuti. I file finiti sono in `~/Movies/video-studio/deliveries/<data>/<titolo>` (Linux: `~/Videos/...`): video, `seo.txt`, `thumbnail-prompt.txt` e fotogramma di riferimento. Il plugin non pubblica nulla da solo.
 
 **Guarda e ascolta sempre il video prima di pubblicarlo:** il plugin controlla fotogrammi e livelli audio, non la pronuncia.
 
@@ -303,7 +303,7 @@ claude --plugin-dir .
 
 `tests/google_finto.py` simula Google Drive e Sheets con documenti compilati bene e male, per provare `/setup` senza un account. Avvia una sessione vera, circa 0,20 $ a caso, con un profilo a parte: `python3 tests/google_finto.py sbagliato /setup LINK`.
 
-`.venv/`, `.data/` e `lavori/` sono esclusi da git.
+`.venv/`, `.data/` e `video-projects/` sono esclusi da git.
 
 ## Repo in vendor/
 
@@ -339,6 +339,7 @@ Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di 
 | `/cutout-video` con Sonnet a sforzo alto, `--duration 30`, 9:16, fino al video finito | 13 min | circa 66.000 | circa 3,5 milioni | 1,76 $ |
 | `/stickman-video --style cartoon` con Sonnet a sforzo alto, `--duration 60`, 9:16, fino al video finito | 12 min | circa 53.000 | circa 3 milioni | 1,54 $ |
 | `/cartoon-3d` con Sonnet a sforzo alto, `--duration 60`, 9:16, fino al video finito | 20 min | circa 105.000 | circa 6,5 milioni | 2,57 $ |
+| Tutto con Sonnet a sforzo alto, `--style stickman --auto --economy --duration 20`, 9:16 | 19 min | circa 128.000 | circa 9,5 milioni | 3,96 $ |
 | `--resume` dalla sola consegna | 1 min | | | 0,84 $ |
 | Versione completa `--auto --duration 90`, 16:9: 3 script, 2 video, 6 giudizi | circa 40 min | circa 325.000 | circa 13,5 milioni | 16,59 $ |
 
@@ -394,7 +395,7 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - `--long-video` a durata piena, 8-9 minuti: provato fino a 3 minuti e 10.
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
 - TikTok con una chiave Apify.
-- Una serie A/B di più puntate e un video stickman più lungo di un minuto: completato un video cartoon di 63 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice.
+- Una serie A/B di più puntate e un video stickman più lungo di un minuto: completati un video cartoon di 63 secondi (senza voto del giudice) e uno a lavagna di 22 secondi (81/100), con tutti i controlli tecnici superati.
 - `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.
 - `/cartoon-3d`: un video verticale completo di 60 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. Mai provato in 16:9.
 - Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.

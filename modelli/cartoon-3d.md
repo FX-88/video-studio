@@ -12,7 +12,7 @@ Leggi una volta, in `${CLAUDE_PLUGIN_ROOT}/vendor/cartoon-3d/skills/cartoon-3d-s
 import React from "react";
 import { quando, Scene } from "../base";
 import { Diorama } from "../diorama";
-import { ADA, cortile, UGO } from "./disegni";   // scene/disegni.tsx: cast e ambienti condivisi
+import { ADA, cortile, UGO } from "./drawings";   // scene/drawings.tsx: cast e ambienti condivisi
 
 const crollo = quando(1, "collapsed");            // fotogramma in cui la voce dice quella parola
 export default () => (
@@ -26,7 +26,7 @@ export default () => (
 );
 ```
 
-`disegni.tsx`:
+`drawings.tsx`:
 
 ```tsx
 import * as THREE from "three";

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Motore "cutout": personaggi piatti ritagliati, ambienti a strati, etichette e fumetti. Usa il kit growkaz-cutout-tales.
 
-  ritagli.py CARTELLA N prova  foglio.jpg
+  ritagli.py CARTELLA N prova  sheet.jpg
   ritagli.py CARTELLA N finale video.mp4 [--clean]
 
 Lo chiama render.py quando style.json ha "motore": "cutout". La scena è scene/seg-NN.py con una funzione scena(R); vedi Ritagli e modelli/cutout.md.
@@ -79,7 +79,7 @@ class Ritagli:
             raise ValueError(f"ambiente sconosciuto: {sfondo}. Ammessi: {', '.join(SFONDI)}, oppure una funzione (c, t)")
         for p in personaggi:
             if p["n"] not in CAST:
-                raise ValueError(f"personaggio sconosciuto: {p['n']}. Aggiungilo a CAST in disegni.py")
+                raise ValueError(f"personaggio sconosciuto: {p['n']}. Aggiungilo a CAST in drawings.py")
         self.lista.append(dict(da=da, sfondo=SFONDI.get(sfondo, sfondo) if isinstance(sfondo, str) else sfondo, personaggi=list(personaggi), sopra=sopra,
                                davanti=davanti, centro=centro, zoom=zoom, stacco=stacco, opzioni=opzioni))
 
@@ -176,7 +176,7 @@ def carica(cartella: Path, n: int) -> tuple:
     scelto = stile.get("font")
     kit.FONT = scelto if scelto not in (None, "", "nessuno") else os.environ.get("GROWKAZ_FONT") or ("Arial Rounded MT Bold" if platform.system() == "Darwin" else "Poppins")
     f = cartella / f"scene/seg-{n:02d}.py"
-    sys.path.insert(0, str(f.parent))  # scene/disegni.py: personaggi e ambienti condivisi
+    sys.path.insert(0, str(f.parent))  # scene/drawings.py: personaggi e ambienti condivisi
     spec = importlib.util.spec_from_file_location(f"seg{n}", f)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

@@ -4,7 +4,7 @@
   vs DATI render CARTELLA prova  [--only 1,3]   readcheck + foglio di fotogrammi per ogni segmento
   vs DATI render CARTELLA finale [--only 1,3]   render 1080p a 30 fps, senza audio
 
-Ogni scena è scene/seg-NN.html. Prima di ogni passaggio aggiorna base.js, dettagli.js, tred.js e dati.js in scene/ (stile, tempi e sottotitoli locali).
+Ogni scena è scene/seg-NN.html. Prima di ogni passaggio aggiorna base.js, details.js, threed.js e data.js in scene/ (stile, tempi e sottotitoli locali).
 Con "motore" in style.json cambia chi disegna: "whiteboard" (scene/seg-NN.py, vedi lavagna.py), "cartoon" (scene/seg-NN.tsx, vedi modelli/cartoon.tsx),
 "cutout" (scene/seg-NN.py, vedi ritagli.py) o "cartoon-3d" (scene/seg-NN.tsx, vedi modelli/cartoon-3d/).
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 import subprocess
 
 import lingue
-from comune import FORMATI, FPS, coda, esci, esegui, leggi_json, motore, probe, scrivi_json
+from comune import FORMATI, FPS, coda, esci, esegui, leggi_json, motore, probe, scrivi_json, sotto
 
 SCENE = {None: "html", "whiteboard": "py", "cartoon": "tsx", "cutout": "py", "cartoon-3d": "tsx"}
 PYTHON = {"whiteboard": "lavagna.py", "cutout": "ritagli.py"}
@@ -62,10 +62,13 @@ def dati_segmenti(cartella: Path, seg: list, formato: str) -> list:
 
 
 def scrivi_dati(cartella: Path, seg: list, stile: dict):
-    for f in ("base.js", "dettagli.js", "tred.js"):
+    for f in ("base.js", "details.js", "threed.js"):
         shutil.copy(Path(os.environ["VS_ROOT"]) / "modelli" / f, cartella / "scene" / f)
+    for f, vecchio in (("details.js", "dettagli.js"), ("threed.js", "tred.js")):  # le scene scritte fino alla 0.8 importano questi nomi
+        if (cartella / "scene" / vecchio).exists():
+            shutil.copy(cartella / "scene" / f, cartella / "scene" / vecchio)
     dati = dati_segmenti(cartella, seg, stile["formato"])
-    (cartella / "scene/dati.js").write_text(
+    (cartella / "scene/data.js").write_text(
         "// Generato da render.py: non modificare.\n"
         f"export const STILE = {json.dumps(stile, ensure_ascii=False)};\n"
         f"export const SEGMENTI = {json.dumps(dati, ensure_ascii=False)};\n", encoding="utf-8")
@@ -91,7 +94,7 @@ def prepara_cartoon(cartella: Path, seg: list, stile: dict, tre_d: bool = False)
         shutil.copy(radice / "modelli/cartoon-3d/diorama.tsx", p / "src/diorama.tsx")
     if not (p / "node_modules").exists():
         (p / "node_modules").symlink_to(libs)
-    scrivi_json(p / "src/dati.json", {"stile": stile, "segmenti": dati_segmenti(cartella, seg, stile["formato"])})
+    scrivi_json(p / "src/data.json", {"stile": stile, "segmenti": dati_segmenti(cartella, seg, stile["formato"])})
     pronte = [s["numero"] for s in seg if (cartella / f"scene/seg-{s['numero']:02d}.tsx").exists()]
     (p / "src/index.tsx").write_text('import { registerRoot } from "remotion";\nimport { radice } from "./base";\n'
                                      + "".join(f'import S{n} from "./scene/seg-{n:02d}";\n' for n in pronte)
@@ -116,7 +119,7 @@ def altro_motore(cartella: Path, s: dict, formato: str, nome: str, azione: str, 
 
 def prova(cartella: Path, s: dict, formato: str, nome: str | None = None) -> tuple:
     if nome:
-        foglio = cartella / f"provini/seg-{s['numero']:02d}.jpg"
+        foglio = sotto(cartella, "previews") / f"seg-{s['numero']:02d}.jpg"
         foglio.parent.mkdir(exist_ok=True)
         problemi, tempi = altro_motore(cartella, s, formato, nome, "prova", foglio)
         return s["numero"], problemi, f"{foglio} (tempi: {', '.join(f'{t:.2f}' for t in tempi)})"
@@ -130,7 +133,7 @@ def prova(cartella: Path, s: dict, formato: str, nome: str | None = None) -> tup
     # Primo e ultimo fotogramma compresi: servono a controllare le giunture.
     q = max(6, round(durata / 1.5))
     tempi = [round(i * (durata - 1 / FPS) / (q - 1), 3) for i in range(q)]
-    foglio = cartella / f"provini/seg-{n:02d}.jpg"
+    foglio = sotto(cartella, "previews") / f"seg-{n:02d}.jpg"
     foglio.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(["node", str(Path(os.environ["VS_ROOT"]) / "scripts/provini.mjs"), str(motore()), str(scena), formato, tmp,
@@ -147,9 +150,9 @@ def prova(cartella: Path, s: dict, formato: str, nome: str | None = None) -> tup
 
 def finale(cartella: Path, s: dict, formato: str, puliti: bool = False, nome: str | None = None) -> tuple:
     n = s["numero"]
-    out = cartella / f"{'segmenti-puliti' if puliti else 'segmenti'}/seg-{n:02d}.mp4"
+    out = sotto(cartella, "segments-clean" if puliti else "segments") / f"seg-{n:02d}.mp4"
     out.parent.mkdir(exist_ok=True)
-    tmp = out.with_suffix(".parziale.mp4")
+    tmp = out.with_suffix(".partial.mp4")
     inizio = time.time()
     if nome:
         note = altro_motore(cartella, s, formato, nome, "finale", tmp, puliti)[0]
@@ -181,7 +184,7 @@ def main():
     p.add_argument("azione", choices=["prova", "finale"])
     p.add_argument("--only", dest="solo", help="numeri dei segmenti, separati da virgola")
     p.add_argument("--jobs", dest="insieme", type=int, default=3, help="render contemporanei (predefinito 3)")
-    p.add_argument("--no-captions", dest="senza_sottotitoli", action="store_true", help="con finale: scrive in segmenti-puliti/")
+    p.add_argument("--no-captions", dest="senza_sottotitoli", action="store_true", help="con finale: scrive in segments-clean/")
     a = p.parse_args()
     cartella = a.cartella.resolve()
     seg, stile = leggi_json(cartella / "segments.json"), leggi_json(cartella / "style.json")
@@ -201,7 +204,7 @@ def main():
     with coda("render"), ThreadPoolExecutor(a.insieme) as ex:
         esiti = list(ex.map(lambda s: prova(cartella, s, stile["formato"], nome) if a.azione == "prova" else finale(cartella, s, stile["formato"], a.senza_sottotitoli, nome), lavori))
     if a.azione == "finale" and not a.senza_sottotitoli:
-        f = cartella / "tempi-render.json"
+        f = sotto(cartella, "render-times.json")
         scrivi_json(f, {**(leggi_json(f) if f.exists() else {}), **{str(n): t for n, pr, t in esiti if not pr}})
     for n, problemi, info in esiti:
         print(f"seg {n:02d}: {'PROBLEMI' if problemi else 'ok'} | {info}{' s di render' if a.azione == 'finale' else ''}")

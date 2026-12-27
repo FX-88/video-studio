@@ -17,11 +17,11 @@ case "${1:-}" in
     echo "Motore cutout: pronto" ;;
   cartoon-3d)
     d="$VS_DATA/cartoon-3d"; v="$VS_ROOT/modelli/cartoon-3d"
-    if ! cmp -s "$v/package-lock.json" "$d/installate.json"; then
+    if ! cmp -s "$v/package-lock.json" "$d/installed.json"; then
       mkdir -p "$d"
       cp "$v/package.json" "$v/package-lock.json" "$d/"
       npm ci --prefix "$d" --ignore-scripts --no-audit --no-fund --silent
-      cp "$v/package-lock.json" "$d/installate.json"
+      cp "$v/package-lock.json" "$d/installed.json"
     fi
     echo "Motore cartoon-3d: pronto in $d" ;;
   *) sed -n '3,4p' "$0" >&2; exit 2 ;;

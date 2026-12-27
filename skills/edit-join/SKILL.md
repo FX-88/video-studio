@@ -13,8 +13,8 @@ argument-hint: "[cartella del lavoro]"
 Cartella: `$ARGUMENTS`. Crea `video-9x16.mp4` o `video-16x9.mp4`: H.264 e AAC, voce intera, musica circa 13 dB sotto la voce, -14 LUFS.
 
 1. Se manca o non è aggiornato un segmento, lo script lo dice: rifai solo quello con `/video-segments`.
-2. Tutte le verifiche devono essere `OK`; i valori restano in `verifica.json`. Con un `ERRORE`, correggi la causa e rilancia, massimo 2 volte, poi spiega il problema in parole semplici.
-3. Guarda `provini/controllo-finale.jpg`: il testo dei sottotitoli deve corrispondere a quello stampato a inizio, metà e fine; ai due lati di ogni giuntura non devono esserci fotogrammi vuoti.
+2. Tutte le verifiche devono essere `OK`; i valori restano in `checks.json`. Con un `ERRORE`, correggi la causa e rilancia, massimo 2 volte, poi spiega il problema in parole semplici.
+3. Guarda `previews/final-check.jpg`: il testo dei sottotitoli deve corrispondere a quello stampato a inizio, metà e fine; ai due lati di ogni giuntura non devono esserci fotogrammi vuoti.
 4. I sottotitoli sono già dentro le scene: non aggiungerli di nuovo.
 
 Musica, volume ed effetti si cambiano in `style.json` e `segments.json` (sezione "Suono" di `/video-segments`): poi basta rilanciare, senza rifare il render. L'agente misura l'audio ma non lo sente: chiedi all'utente di ascoltarlo.

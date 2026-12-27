@@ -12,7 +12,7 @@ Decisione: `$ARGUMENTS`. Segui `${CLAUDE_PLUGIN_ROOT}/vendor/llm-council/SKILL.m
 
 **Adattamenti:**
 - Il contesto viene da `${CLAUDE_PLUGIN_DATA}/profile.md` e dai file che l'utente cita. Non cercare altrove nella cartella.
-- Non creare pagine HTML: verdetto in chat, e in `consiglio-AAAA-MM-GG.md` solo se l'utente vuole conservarlo.
+- Non creare pagine HTML: verdetto in chat, e in `council-AAAA-MM-GG.md` solo se l'utente vuole conservarlo.
 - Chiudi con: su cosa concordano, su cosa si dividono, raccomandazione, primo passo concreto.
 
 Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

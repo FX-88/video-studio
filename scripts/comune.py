@@ -11,6 +11,21 @@ FPS = 30
 FORMATI = {"9:16": (1080, 1920), "16:9": (1920, 1080)}
 
 
+# Nomi di cartelle e file fino alla versione 0.8: i lavori già fatti continuano a usarli.
+VECCHI = {"video-projects": "lavori", "deliveries": "consegne", "segments": "segmenti", "segments-clean": "segmenti-puliti", "previews": "provini",
+          "mix": "unione", "review": "giudizio", "music": "musica", "sfx": "effetti",
+          "thumbnail-prompt.txt": "copertina-prompt.txt", "thumbnail-reference.png": "copertina-riferimento.png", "thumbnail-candidates.jpg": "copertina-candidati.jpg",
+          "thumbnail-9x16.png": "copertina-9x16.png", "thumbnail-16x9.png": "copertina-16x9.png", "drawings.js": "disegni.js", "final-check.jpg": "controllo-finale.jpg",
+          "checks.json": "verifica.json", "render-times.json": "tempi-render.json", "measurements.json": "misure.json", "script-checks.json": "controlli.json",
+          "key.json": "chiave.json", "result.json": "risultato.json"}
+
+
+def sotto(base: Path, nome: str) -> Path:
+    """La cartella o il file "nome" dentro base, oppure quello con il vecchio nome italiano se c'è già."""
+    nuova, vecchia = base / nome, base / VECCHI.get(nome, nome)
+    return vecchia if vecchia.is_dir() or (vecchia.exists() and not nuova.exists()) else nuova
+
+
 def esci(messaggio: str):
     print(f"ERRORE: {messaggio}", file=sys.stderr)
     raise SystemExit(1)

@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 
 import profilo
-from comune import esci, leggi_json, probe, scrivi_json
+from comune import esci, leggi_json, probe, scrivi_json, sotto
 
 PORTA, LIMITE = 19501, 40
 APP, SQUADRA = "com.burbn.basel.mac", "777W53UFB2"  # identificativo di Edits e Team ID di Instagram, Inc.
@@ -209,7 +209,7 @@ def importa(a):
     p = a.pezzi
     if (p / "edits.json").exists():
         esci(f"questa cartella ha già un progetto in Edits: \"{leggi_json(p / 'edits.json')['progetto']}\"")
-    segmenti = sorted((p / "segmenti").glob("*.mp4"))
+    segmenti = sorted(sotto(p, "segments").glob("*.mp4"))
     if not segmenti:
         esci(f"in {p} non ci sono pezzi: prima /edit-handoff")
     verticale = (v := probe(segmenti[0])["video"])["height"] > v["width"]
@@ -226,18 +226,18 @@ def importa(a):
     e.deve("setCanvas", aspect="nineBySixteen" if verticale else "sixteenByNine", frameRate=30)
     e.deve("setProjectDynamicRange", range="SDR")
     ids = [e.deve("addMedia", path=str(f), audioKind="").get("id") for f in segmenti]
-    for f, tipo in (("voce", "voiceover"), ("musica", "music"), ("effetti", "soundEffect")):
-        if (p / f"audio/{f}.wav").exists():
-            r = e.deve("addMedia", path=str(p / f"audio/{f}.wav"), audioKind=tipo)
+    for nomi, tipo in ((("voice", "voce"), "voiceover"), (("music", "musica"), "music"), (("effects", "effetti"), "soundEffect")):  # il secondo nome è quello fino alla 0.8
+        for f in [x for n in nomi if (x := p / f"audio/{n}.wav").exists()][:1]:
+            r = e.deve("addMedia", path=str(f), audioKind=tipo)
             e.deve("move", id=r["id"], toSeconds=0)
     clip = lambda: [c["id"] for c in sorted((c for c in e.deve("clips", limit=5000)["clips"] if c["id"] in ids), key=lambda c: c["startTime"])]
     if clip() != ids:
         for i, x in enumerate(ids):
             e.deve("reorderClip", id=x, position=i)
         if clip() != ids:
-            esci(f"i segmenti non sono in ordine nel progetto \"{nome}\": sistemali a mano in Edits, seguendo ordine.txt")
+            esci(f"i segmenti non sono in ordine nel progetto \"{nome}\": sistemali a mano in Edits, seguendo order.txt")
     e.deve("saveProject")
-    print(json.dumps({"progetto": nome, "segmenti": len(ids), "formato": s["formato"], "sottotitoli": "non importati: sottotitoli.srt va aggiunto a mano, oppure generateCaptions"}, ensure_ascii=False, indent=1))
+    print(json.dumps({"progetto": nome, "segmenti": len(ids), "formato": s["formato"], "sottotitoli": "non importati: subtitles.srt va aggiunto a mano, oppure generateCaptions"}, ensure_ascii=False, indent=1))
 
 
 def strumenti(a):
@@ -287,7 +287,7 @@ def fotogrammi(a):
     r = e.deve("frameSheet", times=",".join(map(str, tempi)), columns=min(4, len(tempi)), cellWidth=320)
     if not r.get("_immagini"):
         esci("Edits non ha restituito immagini")
-    out = a.pezzi / "edits" / f"foglio-{s['chiamate']:03d}.png"
+    out = a.pezzi / "edits" / f"sheet-{s['chiamate']:03d}.png"
     out.parent.mkdir(exist_ok=True)
     out.write_bytes(r["_immagini"][0])
     print(out)

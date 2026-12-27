@@ -21,7 +21,7 @@ Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
 - La durata si misura sull'audio, non sulle parole: genera una voce di prova con `/audio-voice` in una cartella temporanea e correggi se supera del 10% quella richiesta. Come partenza, circa 130 parole al minuto (inglese e spagnolo 150).
 - Salta le parti su ricavi, RPM e musica con licenza.
 
-**Consegna** nella cartella del lavoro (se non indicata, `lavori/AAAA-MM-GG-titolo-breve/` nella cartella corrente):
+**Consegna** nella cartella del lavoro (se non indicata, `video-projects/AAAA-MM-GG-titolo-breve/` nella cartella corrente, o in `lavori/` se c'è già):
 - `script.txt`: le parole da leggere, con la regia della voce tra parentesi quadre come spiegato in `/audio-voice`;
 - `script.md`: gancio, tabella tempo / immagine / testo, durata misurata;
 - `sources.md`: tabella affermazione / fonte.

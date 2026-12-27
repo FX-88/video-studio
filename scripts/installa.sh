@@ -4,10 +4,10 @@
 set -euo pipefail
 
 req="$VS_ROOT/requirements.txt"
-if ! cmp -s "$req" "$VS_DATA/requirements.installate"; then
+if ! cmp -s "$req" "$VS_DATA/requirements.installed"; then
   [[ -x "$VS_DATA/venv/bin/python" ]] || python3 -m venv "$VS_DATA/venv"
   "$VS_DATA/venv/bin/python" -m pip install -q --disable-pip-version-check -r "$req"
-  cp "$req" "$VS_DATA/requirements.installate"
+  cp "$req" "$VS_DATA/requirements.installed"
 fi
 echo "Python: pronto"
 

@@ -147,7 +147,7 @@ def simula(caso: str, comando: str) -> dict:
         profilo = dati / "profile.md"
         esito = {"caso": caso, "costo": round(d["total_cost_usd"], 2), "negati": [x["tool_input"].get("command", x["tool_name"])[:150] for x in d.get("permission_denials", [])],
                  "risposta": d.get("result"), "profilo": profilo.read_text(encoding="utf-8") if profilo.exists() and caso not in FOGLI else None, "scritture": log.read_text(encoding="utf-8")}
-        for f in [profilo, *dati.glob("argomenti.json")]:
+        for f in [profilo, *dati.glob("topics.json")]:
             f.unlink(missing_ok=True)
         if not any(dati.iterdir()):
             dati.rmdir()

@@ -14,7 +14,7 @@ class Parti(unittest.TestCase):
     def setUp(self):
         self.c = Path(tempfile.mkdtemp())
         (self.c / "scene").mkdir()
-        (self.c / "scene/disegni.js").write_text("comuni")
+        (self.c / "scene/drawings.js").write_text("comuni")
         (self.c / "scene/seg-01.html").write_text("campione")
         for n, x in {"segments.json": SEG, "captions.json": {"words": PAROLE}, "style.json": {}, "script.txt": ""}.items():
             (self.c / n).write_text(json.dumps(x))
@@ -25,21 +25,21 @@ class Parti(unittest.TestCase):
             return f(*a)
 
     def lavora(self):
-        for d in self.c.glob("parte-*"):
-            (d / "segmenti").mkdir()
+        for d in self.c.glob("part-*"):
+            (d / "segments").mkdir()
             seg = json.loads((d / "segments.json").read_text())
             for s in seg:
                 (d / f"scene/seg-{s['numero']:02d}.html").write_text(d.name)
-                (d / f"segmenti/seg-{s['numero']:02d}.mp4").write_text(d.name)
+                (d / f"segments/seg-{s['numero']:02d}.mp4").write_text(d.name)
                 s["effetti"] = [d.name]
             (d / "segments.json").write_text(json.dumps(seg))
-            (d / f"scene/disegni-{d.name}.js").write_text("")
+            (d / f"scene/drawings-{d.name}.js").write_text("")
 
     def test_divide_alle_pause_lunghe_e_senza_buchi(self):
-        n = [[s["numero"] for s in json.loads((self.c / f"parte-{k}/segments.json").read_text())] for k in (1, 2, 3)]
+        n = [[s["numero"] for s in json.loads((self.c / f"part-{k}/segments.json").read_text())] for k in (1, 2, 3)]
         self.assertEqual(sum(n, []), list(range(1, 13)))
         self.assertEqual([x[0] for x in n], [1, 6, 9])
-        self.assertTrue((self.c / "parte-1/scene/seg-01.html").exists())
+        self.assertTrue((self.c / "part-1/scene/seg-01.html").exists())
         with self.assertRaises(SystemExit):  # non cancella il lavoro già fatto
             self.silenzio(segmenti.dividi, self.c, 3)
 
@@ -47,16 +47,30 @@ class Parti(unittest.TestCase):
         self.lavora()
         self.silenzio(segmenti.riunisci, self.c)
         s = json.loads((self.c / "segments.json").read_text())
-        self.assertEqual([x["effetti"][0] for x in (s[0], s[5], s[11])], ["parte-1", "parte-2", "parte-3"])
+        self.assertEqual([x["effetti"][0] for x in (s[0], s[5], s[11])], ["part-1", "part-2", "part-3"])
+        self.assertEqual(len(list((self.c / "segments").glob("*.mp4"))), 12)
+
+    def test_riunisce_un_lavoro_con_i_vecchi_nomi(self):
+        self.lavora()
+        for d in list(self.c.glob("part-*")):
+            (d / "segments").rename(d / "segmenti")
+            (d / "scene/drawings.js").rename(d / "scene/disegni.js")
+            d.rename(self.c / d.name.replace("part-", "parte-"))
+        (self.c / "segmenti").mkdir()
+        (self.c / "scene/drawings.js").rename(self.c / "scene/disegni.js")
+        for d in self.c.glob("parte-*"):  # i disegni di ogni parte portano il suo nome
+            self.assertEqual(len(list(d.glob("segmenti/*.mp4"))), len(json.loads((d / "segments.json").read_text())))
+        self.silenzio(segmenti.riunisci, self.c)
         self.assertEqual(len(list((self.c / "segmenti").glob("*.mp4"))), 12)
+        self.assertFalse((self.c / "segments").exists())
 
     def test_si_ferma_se_manca_un_segmento_o_cambiano_i_disegni_comuni(self):
         self.lavora()
-        (self.c / "parte-2/segmenti/seg-07.mp4").unlink()
+        (self.c / "part-2/segments/seg-07.mp4").unlink()
         with self.assertRaises(SystemExit):
             self.silenzio(segmenti.riunisci, self.c)
-        (self.c / "parte-2/segmenti/seg-07.mp4").write_text("")
-        (self.c / "parte-3/scene/disegni.js").write_text("altro")
+        (self.c / "part-2/segments/seg-07.mp4").write_text("")
+        (self.c / "part-3/scene/drawings.js").write_text("altro")
         with self.assertRaises(SystemExit):
             self.silenzio(segmenti.riunisci, self.c)
 

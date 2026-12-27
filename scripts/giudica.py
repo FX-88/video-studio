@@ -2,9 +2,9 @@
 """Prepara e calcola i giudizi su script e video. I voti li danno gli agenti giudici, qui si misura e si conta.
 
   vs DATI giudica script-prepara --out CARTELLA [--duration 60] [--lang en] A/ B/ [C/ ...]   ogni cartella contiene script.txt e sources.md
-  vs DATI giudica script-decidi  CARTELLA            legge voti-*.json, scrive il risultato
+  vs DATI giudica script-decidi  CARTELLA            legge scores-*.json, scrive il risultato
   vs DATI giudica video-misura   LAVORO [--out CARTELLA] [--video file.mp4]    misure oggettive e fogli di fotogrammi
-  vs DATI giudica video-decidi   CARTELLA            legge voti-*.json (uno o due video)
+  vs DATI giudica video-decidi   CARTELLA            legge scores-*.json (uno o due video)
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ from pathlib import Path
 import lingue
 import profilo
 import voce
-from comune import esci, esegui, leggi_json, probe, scrivi_json
+from comune import esci, esegui, leggi_json, probe, scrivi_json, sotto
 
 RUBRICHE = {
     "script": {"gancio": 25, "attenzione": 25, "chiarezza": 15, "accuratezza": 15, "resa_visiva": 10, "originalita": 10},
@@ -55,7 +55,7 @@ def script_prepara(a):
     for lettera, c in zip("ABCDE", ordine):
         testo = (c / "script.txt").read_text(encoding="utf-8").strip()
         fonti = (c / "sources.md").read_text(encoding="utf-8") if (c / "sources.md").exists() else ""
-        prova = a.out / "voci-di-prova" / lettera  # la durata si misura sull'audio, non sulle parole
+        prova = a.out / "voice-tests" / lettera  # la durata si misura sull'audio, non sulle parole
         durata = voce.genera(testo, prova, voce_scelta, {}, lingua)["durata"]
         parole = leggi_json(prova / "captions.json")["words"]
         primi = " ".join(p["text"] for p in parole if p["start"] < 3)
@@ -64,15 +64,19 @@ def script_prepara(a):
         esiti[lettera] = {"durata": durata, "primi_3_secondi": primi, "bloccanti": bl}
         (a.out / f"{lettera}.md").write_text(f"# Script {lettera}\n\nDurata misurata: {durata:.1f} s\n\n{voce.REGIA.sub('', testo).strip()}\n\n## Fonti\n\n{fonti}\n", encoding="utf-8")
     lettere = [x for x in chiave if not esiti[x]["bloccanti"]]
-    scrivi_json(a.out / "chiave.json", chiave)
-    scrivi_json(a.out / "controlli.json", esiti)
+    scrivi_json(sotto(a.out, "key.json"), chiave)
+    scrivi_json(sotto(a.out, "script-checks.json"), esiti)
     print(json.dumps({"controlli": esiti, "ammessi": lettere, "ordine_giudice_1": lettere, "ordine_giudice_2": lettere[::-1]}, ensure_ascii=False, indent=2))
 
 
 # ---------------------------------------------------------------- voti
+def file_voti(cartella: Path) -> list:
+    return sorted(cartella.glob("scores-*.json")) or sorted(cartella.glob("voti-*.json"))  # voti-: fino alla 0.8
+
+
 def leggi_voti(cartella: Path, tipo: str) -> list:
     rubrica, voti = RUBRICHE[tipo], []
-    for f in sorted(cartella.glob("voti-*.json")):
+    for f in file_voti(cartella):
         v = leggi_json(f)
         for nome, r in v.items():
             if set(r.get("voti", {})) != set(rubrica):
@@ -85,7 +89,7 @@ def leggi_voti(cartella: Path, tipo: str) -> list:
                     esci(f"{f.name}, {nome}, {k}: manca la prova")
         voti.append({n: sum(r["voti"][k]["punti"] for k in rubrica) for n, r in v.items()})
     if not voti:
-        esci(f"nessun file voti-*.json in {cartella}")
+        esci(f"nessun file scores-*.json in {cartella}")
     return voti
 
 
@@ -110,11 +114,11 @@ def decidi(voti: list, blocchi: dict) -> dict:
 
 
 def script_decidi(a):
-    controlli = leggi_json(a.cartella / "controlli.json")
+    controlli = leggi_json(sotto(a.cartella, "script-checks.json"))
     r = decidi(leggi_voti(a.cartella, "script"), {k: v["bloccanti"] for k, v in controlli.items() if v["bloccanti"]})
     if r["vincitore"]:
-        r["cartella_vincitore"] = leggi_json(a.cartella / "chiave.json")[r["vincitore"]]
-    scrivi_json(a.cartella / "risultato.json", r)
+        r["cartella_vincitore"] = leggi_json(sotto(a.cartella, "key.json"))[r["vincitore"]]
+    scrivi_json(sotto(a.cartella, "result.json"), r)
     print(json.dumps(r, ensure_ascii=False, indent=2))
 
 
@@ -135,7 +139,7 @@ def video_misura(a):
     stile = leggi_json(lavoro / "style.json")
     verticale = stile["formato"] == "9:16"
     video = (a.video or lavoro / f"video-{stile['formato'].replace(':', 'x')}.mp4").resolve()
-    out = (a.out or lavoro / "giudizio").resolve()
+    out = (a.out or sotto(lavoro, "review")).resolve()
     out.mkdir(parents=True, exist_ok=True)
     seg, cap = leggi_json(lavoro / "segments.json"), leggi_json(lavoro / "captions.json")
     w, h = (1080, 1920) if verticale else (1920, 1080)
@@ -143,41 +147,42 @@ def video_misura(a):
     env = {**os.environ, "UV_CACHE_DIR": str(Path(os.environ["VS_DATA"]) / "uv"), "UV_PYTHON_INSTALL_DIR": str(Path(os.environ["VS_DATA"]) / "uv-python"),
            "UV_PYTHON_PREFERENCE": "managed", "VS_LINGUA": stile.get("lingua", "it"), "MEDIA_JUDGE_THREADS": "6"}
     env.pop("VIRTUAL_ENV", None)
-    comando = ["uv", "run", "--quiet", "--script", str(Path(__file__).parent / "misura_video.py"), "video", str(video), "--out", str(out / "misure"),
+    comando = ["uv", "run", "--quiet", "--script", str(Path(__file__).parent / "misura_video.py"), "video", str(video), "--out", str(out / "measures"),
                "--allow", ",".join(sorted(nomi)), "--platform", "shorts" if verticale else "youtube", "--size", f"{w}x{h}"]
     if not a.con_banding:
         comando.append("--no-upload")
     r = subprocess.run(comando, capture_output=True, text=True, env=env)
     if r.returncode not in (0, 1):  # 1 vuol dire "ci sono segnalazioni da guardare"
         esci(f"media-judge non riuscito:\n{(r.stderr or r.stdout)[-1500:]}")
-    fatti = leggi_json(out / "misure/facts.json")
+    fatti = leggi_json(out / "measures/facts.json")
     durata = probe(video)["durata"]
-    foglio(video, [0, 1, 2, 3, 4], out / "1-primi-secondi.jpg", 5, 420 if verticale else 720)
-    scene = [round(s["start"] + s["duration"] * .6, 2) for s in fatti["shots"]]
+    foglio(video, [0, 1, 2, 3, 4], out / "1-first-seconds.jpg", 5, 420 if verticale else 720)
+    # Un'inquadratura lunga dà più fotogrammi: un video a lavagna, senza stacchi, ne ha una sola e il giudice non vedrebbe il resto.
+    scene = [round(s["start"] + s["duration"] * (i + .6) / n, 2) for s in fatti["shots"] for n in [max(1, round(s["duration"] / 2.5))] for i in range(n)]
     for i in range(0, len(scene), 18):
         foglio(video, scene[i:i + 18], out / f"2-scene-{i // 18 + 1}.jpg", 6, 320 if verticale else 560)
     giunture = [t for s in seg[1:] for t in (s["inizio"] - .1, s["inizio"], s["inizio"] + .1)]
     for i in range(0, len(giunture), 36):  # 12 giunture per foglio, altrimenti in un video lungo diventa illeggibile
-        foglio(video, giunture[i:i + 36], out / f"3-giunture-{i // 36 + 1}.jpg", 6, 260 if verticale else 480)
+        foglio(video, giunture[i:i + 36], out / f"3-joins-{i // 36 + 1}.jpg", 6, 260 if verticale else 480)
     segnalati = [{"controllo": c["check"], "nota": c.get("note", ""), "casi": [{k: v for k, v in e.items() if k in ("t", "word", "line", "suggestion", "evidence", "text", "what")} for e in c["events"][:6] if isinstance(e, dict)]}
                  for c in fatti["checks"] if c["state"] == "flagged"]
-    tecnica = leggi_json(lavoro / "verifica.json") if (lavoro / "verifica.json").exists() else {}
-    r = {"video": str(video), "durata": durata, "inquadrature": len(scene), "durata_media_inquadratura": round(durata / max(1, len(scene)), 1),
+    tecnica = leggi_json(f) if (f := sotto(lavoro, "checks.json")).exists() else {}
+    r = {"video": str(video), "durata": durata, "inquadrature": len(fatti["shots"]), "durata_media_inquadratura": round(durata / max(1, len(fatti["shots"])), 1),
          "verifica_tecnica_fallita": [k for k, v in tecnica.items() if not v["ok"]], "da_controllare_a_occhio": segnalati,
          "non_misurato": [c["check"] for c in fatti["checks"] if c["state"] == "not_run"], "fogli": sorted(str(p) for p in out.glob("*.jpg")), "script": str(lavoro / "script.txt"), "sottotitoli": str(lavoro / "captions.srt")}
-    scrivi_json(out / "misure.json", r)
+    scrivi_json(sotto(out, "measurements.json"), r)
     print(json.dumps(r, ensure_ascii=False, indent=2))
 
 
 def video_decidi(a):
     voti = leggi_voti(a.cartella, "video")
     blocchi = {}
-    for f in a.cartella.glob("voti-*.json"):
+    for f in file_voti(a.cartella):
         for n, r in leggi_json(f).items():
             if r.get("bloccanti"):
                 blocchi.setdefault(n, []).extend(r["bloccanti"])
     r = decidi(voti, blocchi) if len(voti[0]) > 1 else {"medie": {n: round(sum(v[n] for v in voti) / len(voti), 1) for n in voti[0]}, "bloccanti": blocchi, "approvato": not blocchi}
-    scrivi_json(a.cartella / "risultato.json", r)
+    scrivi_json(sotto(a.cartella, "result.json"), r)
     print(json.dumps(r, ensure_ascii=False, indent=2))
 
 

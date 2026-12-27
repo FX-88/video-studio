@@ -13,6 +13,6 @@ Ricevi: argomento, angolo, formato, durata, lingua, cartella di consegna. Script
 3. Passa il gancio da `video-studio:script-hooks` e tieni anche 3 alternative.
 4. Misura la durata con una voce di prova. Deve stare entro il 10% di quella richiesta: se la supera, taglia un'idea, non le pause.
 
-Consegna nella tua cartella `script.txt`, `script.md`, `sources.md`, `ganci.md`.
+Consegna nella tua cartella `script.txt`, `script.md`, `sources.md`, `hooks.md`.
 
 Non puoi fare domande: decidi tu e annota la scelta. Rispondi in massimo 6 righe: percorso, gancio, durata misurata, numero di fonti, dubbi. Mai lo script intero.

@@ -5,7 +5,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from comune import esci, esegui, leggi_json, probe, scrivi_json
+from comune import esci, esegui, leggi_json, probe, scrivi_json, sotto
 
 RADICE = Path(__file__).resolve().parent.parent
 MUSICA = RADICE / "vendor/music-engine/skills/short-editing/engine/music.mjs"
@@ -37,7 +37,7 @@ def dati() -> Path:
 def brano(nome: str, cartella: Path) -> Path:
     """Un brano del generatore, creato la prima volta, oppure un file dell'utente."""
     if nome in BRANI:
-        f = dati() / f"musica/{nome}.mp3"
+        f = sotto(dati(), "music") / f"{nome}.mp3"
         if not f.exists():
             esegui(["node", MUSICA, nome, "--out", f.parent])
         return f
@@ -49,10 +49,10 @@ def brano(nome: str, cartella: Path) -> Path:
 
 
 def effetti() -> tuple:
-    d, ricette = dati() / "effetti", RADICE / "scripts/effetti.mjs"
-    if not (d / "picchi.json").exists() or (d / "picchi.json").stat().st_mtime < ricette.stat().st_mtime:
+    d, ricette = sotto(dati(), "sfx"), RADICE / "scripts/effetti.mjs"
+    if not (d / "peaks.json").exists() or (d / "peaks.json").stat().st_mtime < ricette.stat().st_mtime:
         esegui(["node", ricette, d])
-    return d, leggi_json(d / "picchi.json")
+    return d, leggi_json(d / "peaks.json")
 
 
 def capitoli(musica, durata: float) -> list:

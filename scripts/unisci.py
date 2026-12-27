@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 import audio
-from comune import FPS, coda, esci, esegui, leggi_json, probe, scrivi_json
+from comune import FPS, coda, esci, esegui, leggi_json, probe, scrivi_json, sotto
 
 LUFS = -14.0
 SR = 16000
@@ -60,7 +60,7 @@ def lavora(a):
     c = a.cartella.resolve()
     seg, stile = leggi_json(c / "segments.json"), leggi_json(c / "style.json")
     out = (a.out or c / f"video-{stile['formato'].replace(':', 'x')}.mp4").resolve()
-    file = [c / f"segmenti/seg-{s['numero']:02d}.mp4" for s in seg]
+    file = [sotto(c, "segments") / f"seg-{s['numero']:02d}.mp4" for s in seg]
     assenti = [f.name for f in file if not f.exists()]
     if assenti:
         esci(f"segmenti non ancora pronti: {', '.join(assenti)}")
@@ -74,11 +74,11 @@ def lavora(a):
             esci(f"{f.name} non è aggiornato: {i['fotogrammi']} fotogrammi invece di {s['fotogrammi']}")
 
     # 2. Video senza audio
-    lavoro = c / "unione"
+    lavoro = sotto(c, "mix")
     lavoro.mkdir(exist_ok=True)
-    (lavoro / "lista.txt").write_text("".join(f"file '../segmenti/{f.name}'\n" for f in file))
-    muto = lavoro / "muto.mp4"
-    esegui(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lavoro / "lista.txt", "-map", "0:v", "-c", "copy", muto])
+    (lavoro / "list.txt").write_text("".join(f"file '../{f.parent.name}/{f.name}'\n" for f in file))
+    muto = lavoro / "silent.mp4"
+    esegui(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lavoro / "list.txt", "-map", "0:v", "-c", "copy", muto])
     durata = sum(s["fotogrammi"] for s in seg) / FPS
 
     # 3. Colonna sonora unica, lunga esattamente quanto il video
@@ -111,13 +111,14 @@ def lavora(a):
         punti += [(f"giuntura prima di seg {s['numero']}", s["inizio"] - 1 / FPS), (f"giuntura dopo, seg {s['numero']}", s["inizio"])]
     sel = "+".join(f"eq(n\\,{min(int(t * FPS + 0.5), v['fotogrammi'] - 1)})" for _, t in punti)
     lato = "300:-1" if stile["formato"] == "9:16" else "480:-1"
-    (c / "provini").mkdir(exist_ok=True)  # manca se si è saltata la prova
-    esegui(["ffmpeg", "-y", "-i", out, "-vf", f"select='{sel}',scale={lato}:in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc,tile={min(6, len(punti))}x{-(-len(punti) // 6)}:padding=6", "-fps_mode", "vfr", "-frames:v", "1", c / "provini/controllo-finale.jpg"])
-    scrivi_json(c / "verifica.json", {k: {"ok": bool(ok), "misura": m} for k, (ok, m) in esiti.items()})
+    controllo = sotto(sotto(c, "previews"), "final-check.jpg")
+    controllo.parent.mkdir(exist_ok=True)  # manca se si è saltata la prova
+    esegui(["ffmpeg", "-y", "-i", out, "-vf", f"select='{sel}',scale={lato}:in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc,tile={min(6, len(punti))}x{-(-len(punti) // 6)}:padding=6", "-fps_mode", "vfr", "-frames:v", "1", controllo])
+    scrivi_json(sotto(c, "checks.json"), {k: {"ok": bool(ok), "misura": m} for k, (ok, m) in esiti.items()})
     print(out)
     for k, (ok, m) in esiti.items():
         print(f"{'OK    ' if ok else 'ERRORE'} {k}: {m}")
-    print("Da guardare: provini/controllo-finale.jpg, in ordine di tempo:")
+    print(f"Da guardare: {controllo.relative_to(c)}, in ordine di tempo:")
     for nome, t in sorted(punti, key=lambda x: x[1]):
         print(f"   {t:6.2f} s  {nome}")
     raise SystemExit(not all(ok for ok, _ in esiti.values()))

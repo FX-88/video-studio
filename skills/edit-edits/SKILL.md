@@ -10,7 +10,7 @@ disable-model-invocation: true
 Per `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`. Serve a **ritocchi precisi** chiesti dall'utente, non a rifare il montaggio.
 
 1. `VS edits stato`. Se qualcosa manca, di' solo quello e come si risolve (`/setup --edits on`), poi fermati. Non aggirare il blocco, non cercare il token, non usare altri collegamenti a Edits.
-2. **Cartella dei pezzi** (contiene `segmenti/` e `ordine.txt`). Con una cartella di lavoro, prima `VS pezzi CARTELLA --title "Nome"`. Se l'utente vuole cambiare i sottotitoli serve `--no-captions`, che ripete il render: avvisa.
+2. **Cartella dei pezzi** (contiene `segments/` e `order.txt`). Con una cartella di lavoro, prima `VS pezzi CARTELLA --title "Nome"`. Se l'utente vuole cambiare i sottotitoli serve `--no-captions`, che ripete il render: avvisa.
 3. Se non sa ancora cosa cambiare, chiedilo in una domanda sola.
 4. `VS edits importa PEZZI`, solo la prima volta: crea un progetto **nuovo**. Gli altri progetti dell'utente non si toccano: lo script lo impedisce, non cercare modi per farlo.
 5. **Prepara tutte le modifiche insieme**, poi inviale in una volta sola:

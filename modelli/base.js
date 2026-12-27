@@ -3,8 +3,8 @@
 //   quando("parola", n)   secondo in cui la voce dice la n-esima "parola" nel segmento corrente
 import { ExplainerStage } from "/core/runtime/stage.js";
 import { clamp, Easing } from "/core/runtime/motion.js";
-import { STILE, SEGMENTI } from "./dati.js";
-import { finitura } from "./dettagli.js";
+import { STILE, SEGMENTI } from "./data.js";
+import { finitura } from "./details.js";
 
 export { STILE };
 export const FONT = (STILE.font && STILE.font !== "nessuno" ? `"${STILE.font}", ` : "") + '"Avenir Next", Inter, "Noto Sans", "DejaVu Sans", sans-serif';

@@ -1,4 +1,4 @@
-// Strumenti per dare ricchezza visiva alle scene 2D: materia, luce, profondità, finitura. render.py lo copia in scene/dettagli.js.
+// Strumenti per dare ricchezza visiva alle scene 2D: materia, luce, profondità, finitura. render.py lo copia in scene/details.js.
 // Tutto dipende dal tempo e da semi fissi: ogni render è identico.
 import { clamp, lerp, createRng, noise2D, TAU } from "/core/runtime/motion.js";
 

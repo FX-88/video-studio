@@ -15,9 +15,9 @@ import shutil
 import unicodedata
 from pathlib import Path
 
-from comune import esci, leggi_json
+from comune import esci, leggi_json, sotto
 
-FISSI = ["copertina-prompt.txt", "copertina-riferimento.png", "seo.txt"]
+FISSI = ["thumbnail-prompt.txt", "thumbnail-reference.png", "seo.txt"]
 DATI = ["segments.json", "captions.json", "style.json", "script.txt"]  # servono a /channel-retention per risalire da un secondo a frase e scena
 
 
@@ -60,10 +60,10 @@ def raccogli(lavori: list) -> dict:
         if nome in file:
             esci("i due lavori hanno lo stesso formato")
         file[nome] = l / nome
-        file.update({f"dati/{formato}/{n}": l / n for n in DATI})
-        for c in l.glob("copertina-*x*.png"):  # copertine di Canva, se ci sono
-            file[c.name] = c
-    file.update({n: lavori[0] / n for n in FISSI})
+        file.update({f"data/{formato}/{n}": l / n for n in DATI})
+        for c in [*l.glob("copertina-*x*.png"), *l.glob("thumbnail-*x*.png")]:  # copertine di Canva, se ci sono; tra un nome vecchio e uno nuovo vale il nuovo
+            file[c.name.replace("copertina-", "thumbnail-")] = c
+    file.update({n: sotto(lavori[0], n) for n in FISSI})
     mancano = [str(f) for f in file.values() if not f.exists()]
     if mancano:
         esci("mancano file da consegnare: " + ", ".join(mancano))
@@ -72,14 +72,14 @@ def raccogli(lavori: list) -> dict:
 
 def intermedi(lavoro: Path) -> list:
     """File che non servono più dopo la consegna: si rigenerano con unisci, oppure sono doppioni. Restano voce, tempi, scene, segmenti e video."""
-    via = [lavoro / "unione"]
-    pronti = {f.name for f in (lavoro / "segmenti").glob("*.mp4")} | {f.name for f in (lavoro / "scene").glob("*")}
-    for p in lavoro.glob("parte-*"):  # parti di --long-video, solo se tutto ciò che contengono è già nella cartella principale
-        if {f.name for f in [*p.glob("segmenti/seg-*.mp4"), *p.glob("scene/*")]} <= pronti:
+    via = [sotto(lavoro, "mix")]
+    pronti = {f.name for f in sotto(lavoro, "segments").glob("*.mp4")} | {f.name for f in (lavoro / "scene").glob("*")}
+    for p in [*lavoro.glob("part-*"), *lavoro.glob("parte-*")]:  # parti di --long-video, solo se tutto ciò che contengono è già nella cartella principale
+        if {f.name for f in [*sotto(p, "segments").glob("seg-*.mp4"), *p.glob("scene/*")]} <= pronti:
             via.append(p)
     c = lavoro.parent
     if (c / "state.json").exists():  # cartella di /full-generation: anche il video scartato e le voci usate solo per misurare gli script
-        via += [*c.glob("*/unione"), c / "giudizio-script/voci-di-prova", c / "prova/voice.wav", *(c / "script").rglob("voice.wav")]
+        via += [*c.glob("*/mix"), *c.glob("*/unione"), c / "script-review/voice-tests", c / "giudizio-script/voci-di-prova", c / "test/voice.wav", c / "prova/voice.wav", *(c / "script").rglob("voice.wav")]
     return sorted({p for p in via if p.exists() and not p.is_symlink()})
 
 
@@ -101,7 +101,7 @@ def main():
     a = p.parse_args()
     lavori = [l.resolve() for l in a.lavori]
     file = raccogli(lavori)
-    base = a.base or Path.home() / ("Movies" if platform.system() == "Darwin" else "Videos") / "video-studio/consegne"
+    base = a.base or sotto(Path.home() / ("Movies" if platform.system() == "Darwin" else "Videos") / "video-studio", "deliveries")
     giorno, nome = datetime.date.today().isoformat(), slug(a.titolo)
     locale = cartella_nuova(base.resolve() / giorno, nome)
     rotti = copia(file, locale)

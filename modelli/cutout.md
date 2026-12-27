@@ -10,7 +10,7 @@ I personaggi si muovono poco: ritmo, sorpresa e ironia vengono da **inquadrature
 
 ```python
 from ritagli import C, kit
-from disegni import cucina               # scene/disegni.py: personaggi e ambienti condivisi
+from drawings import cucina               # scene/drawings.py: personaggi e ambienti condivisi
 
 def scena(R):
     sale = R.quando("salt")               # secondo del segmento in cui la voce dice quella parola; 2° argomento: quale volta
@@ -34,7 +34,7 @@ def scena(R):
 
 ## Qualità
 
-- **Inventa il cast.** In `disegni.py`: `CAST["lia"] = dict(skin="c", hair="bun", hair_col=kit.hexc("2b1f1a"), shirt=..., pants=..., shoes=..., female=True)`, più `jacket`, `tie`, `dress`, `mustache`, `stubble`, `glasses`, `cap`, `stetson`, `tophat`, `bandana`, `chubby`, `chibi` (bambino). Capelli: short, curly, slick, bun, bald. `long` nel disegno sembra una barba: evitalo. Mai personaggi di film, giochi o serie.
+- **Inventa il cast.** In `drawings.py`: `CAST["lia"] = dict(skin="c", hair="bun", hair_col=kit.hexc("2b1f1a"), shirt=..., pants=..., shoes=..., female=True)`, più `jacket`, `tie`, `dress`, `mustache`, `stubble`, `glasses`, `cap`, `stetson`, `tophat`, `bandana`, `chubby`, `chibi` (bambino). Capelli: short, curly, slick, bun, bald. `long` nel disegno sembra una barba: evitalo. Mai personaggi di film, giochi o serie.
 - **Disegna gli ambienti che servono.** Quelli pronti sono moderni o western: per Roma, il Medioevo o lo spazio scrivi funzioni tue con `kit.poly`, `kit.rrect`, `kit.shade`, `kit.fs`, `kit.stroke`, `kit.sky`, `kit.glow`, `kit.wall`. Almeno tre strati, una luce e 3-5 oggetti riconoscibili, contorno scuro da 3-4. Riempi l'intera tavola, con 100 unità di margine oltre i bordi.
 - Oggetti di scena davanti ai personaggi con `davanti`: tavoli, banchi, ruote. Danno profondità e nascondono le gambe ferme.
 - Inquadratura nuova ogni 3-5 s, e dentro ognuna almeno un cambio di posa e una scritta che arriva sulla parola giusta. Alterna scala: figura intera, mezzo busto (scala 1,8-2,2 con `y` oltre 1300), dettaglio di un oggetto senza personaggi.

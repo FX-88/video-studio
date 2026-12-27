@@ -2,7 +2,7 @@
 //   export default () => <Scene n={1} lista={[{ da: 0, disegna: (durata) => <...> }, { da: quando(1, "Sembra"), disegna: ... }]} />
 import React from "react";
 import { AbsoluteFill, Composition, getInputProps, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
-import dati from "./dati.json";
+import dati from "./data.json";
 import { StickDefs } from "./kit/Stick";
 import { C, FONT } from "./kit/style";
 

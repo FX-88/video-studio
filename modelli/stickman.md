@@ -7,7 +7,7 @@ Due motori che sostituiscono **solo il disegno delle scene**. Script, voce, segm
 | `whiteboard` | omini e schemi disegnati un tratto alla volta su bianco, scritte a mano | spiegare un'idea, un confronto, una causa |
 | `cartoon` | personaggi piatti a colori su fondi scuri, camminano e afferrano oggetti | raccontare una storia, un caso, una situazione |
 
-`VS segmenti CARTELLA --format F --engine whiteboard` (o `cartoon`) prepara la cartella; il motore resta scritto in `style.json`. Poi `VS render CARTELLA prova`, **guarda ogni foglio**, correggi (massimo 3 giri), `VS render CARTELLA finale`, `/edit-join`. Non usare `base.js`, `dettagli.js`, `tred.js` o gli stili di explainer-video.
+`VS segmenti CARTELLA --format F --engine whiteboard` (o `cartoon`) prepara la cartella; il motore resta scritto in `style.json`. Poi `VS render CARTELLA prova`, **guarda ogni foglio**, correggi (massimo 3 giri), `VS render CARTELLA finale`, `/edit-join`. Non usare `base.js`, `details.js`, `threed.js` o gli stili di explainer-video.
 
 Il testo a schermo e le scritte sono nella `lingua` di `style.json`. Mai `random` o l'orologio: tutto dipende dal tempo. Non copiare personaggi, storie o disegni degli esempi originali.
 
@@ -17,7 +17,7 @@ Principi, da `vendor/stickman-director/skills/directing-stickman-videos/referenc
 
 ```python
 from lavagna import ROSSO, GRIGIO
-from disegni import pianeta            # scene/disegni.py: funzioni condivise che ricevono L
+from drawings import pianeta            # scene/drawings.py: funzioni condivise che ricevono L
 
 def scena(L):                          # tavola 1280x720 (16:9) o 720x1280 (9:16), origine in alto a sinistra
     L.pagina(-1.5)                     # tempo negativo: ciò che segue è già disegnato al primo fotogramma
@@ -49,7 +49,7 @@ import { BASSO, H, quando, Scene, Tela, W } from "../base";
 import { Cam, Vignette } from "../kit/Overlays";
 import { STAND, Stick, walk, walkCycle } from "../kit/Stick";
 import { FONT } from "../kit/style";
-import { Cucina } from "./disegni";      // scene/disegni.tsx: ambienti e oggetti condivisi
+import { Cucina } from "./drawings";      // scene/drawings.tsx: ambienti e oggetti condivisi
 
 export default () => (
   <Scene n={1} lista={[                   // n è il numero del segmento
@@ -61,6 +61,6 @@ export default () => (
 
 - `da` e `quando()` sono in **fotogrammi** (30 al secondo). `Scene` disegna già i sottotitoli: non usare `Captions`, audio o `staticFile`. Resta sopra `BASSO`.
 - `<Stick x floor scale look pose reach holdF facing />`: la camminata avanza con la distanza (`walk(spazio / walkCycle(amp, scala), amp)`), ogni contatto passa da `reach`, gli oggetti in mano da `holdF`/`holdB`.
-- Inventa `look` nuovi (colore del corpo più un accessorio). Gli ambienti in `../sets/` sono solo verticali e legati alle storie d'esempio: disegna i tuoi in `disegni.tsx`, con 3 piani di profondità, una luce e `Vignette`.
+- Inventa `look` nuovi (colore del corpo più un accessorio). Gli ambienti in `../sets/` sono solo verticali e legati alle storie d'esempio: disegna i tuoi in `drawings.tsx`, con 3 piani di profondità, una luce e `Vignette`.
 - Inquadratura nuova ogni 3-5 s, stacchi netti. In 16:9 componi in orizzontale, non ritagliare il verticale.
 - Un errore di TypeScript ferma la prova e indica la riga.

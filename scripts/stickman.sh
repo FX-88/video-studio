@@ -7,11 +7,11 @@ set -euo pipefail
 case "${1:-}" in
   cartoon)
     d="$VS_DATA/stickman-shorts"; v="$VS_ROOT/vendor/stickman-shorts"
-    if ! cmp -s "$v/package-lock.json" "$d/installate.json"; then
+    if ! cmp -s "$v/package-lock.json" "$d/installed.json"; then
       mkdir -p "$d"
       cp "$v/package.json" "$v/package-lock.json" "$d/"
       npm ci --prefix "$d" --ignore-scripts --no-audit --no-fund --silent
-      cp "$v/package-lock.json" "$d/installate.json"
+      cp "$v/package-lock.json" "$d/installed.json"
     fi
     echo "Motore cartoon: pronto in $d" ;;
   completa)

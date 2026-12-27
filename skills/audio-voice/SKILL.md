@@ -40,7 +40,7 @@ La voce legge ciò che è scritto: l'emozione nasce prima dal testo, poi dal ton
 ```
 
 ## 2. Pronuncia
-Cerca nel testo sigle, nomi e parole di un'altra lingua. Se serve, crea `CARTELLA/pronuncia.json`, ad esempio `{"NASA": "Nasa"}`, e aggiungi `--pronunciation CARTELLA/pronuncia.json`. Cambia solo la lettura, mai i sottotitoli. La chiave è la parola senza punteggiatura.
+Cerca nel testo sigle, nomi e parole di un'altra lingua. Se serve, crea `CARTELLA/pronunciation.json`, ad esempio `{"NASA": "Nasa"}`, e aggiungi `--pronunciation CARTELLA/pronunciation.json`. Cambia solo la lettura, mai i sottotitoli. La chiave è la parola senza punteggiatura.
 
 ## 3. Risultati
 `voice.wav`, `captions.json` (parole e frasi con i tempi), `captions.srt`. Non elaborare la voce con effetti, cambi di altezza o eco: l'utente li ha provati e la rendono robotica.

@@ -13,7 +13,7 @@ import json
 import os
 from pathlib import Path
 
-from comune import esci, leggi_json, scrivi_json
+from comune import esci, leggi_json, scrivi_json, sotto
 from consegna import cartella_nuova, slug
 
 FASI = ["argomento", "script", "voce", "video", "copertina_seo", "consegna"]
@@ -25,7 +25,7 @@ def adesso() -> str:
 
 
 def registro() -> Path:
-    return Path(os.environ["VS_DATA"]) / "argomenti.json"
+    return Path(os.environ["VS_DATA"]) / "topics.json"
 
 
 def salva(cartella: Path, s: dict):
@@ -92,9 +92,9 @@ def riprendi(cartella: Path | None, base: Path) -> dict:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
-    x = s.add_parser("nuovo"); x.add_argument("argomento"); x.add_argument("--format", dest="formato", choices=["9:16", "16:9", "both"], default="9:16"); x.add_argument("--duration", dest="durata", type=float, default=60); x.add_argument("--options", dest="opzioni", default=""); x.add_argument("--in", dest="base", type=Path, default=Path("lavori"))
+    x = s.add_parser("nuovo"); x.add_argument("argomento"); x.add_argument("--format", dest="formato", choices=["9:16", "16:9", "both"], default="9:16"); x.add_argument("--duration", dest="durata", type=float, default=60); x.add_argument("--options", dest="opzioni", default=""); x.add_argument("--in", dest="base", type=Path, default=sotto(Path("."), "video-projects"))
     x = s.add_parser("fase"); x.add_argument("cartella", type=Path); x.add_argument("nome"); x.add_argument("azione", choices=["inizia", "finita", "fallita"]); x.add_argument("--note", dest="nota", default="")
-    x = s.add_parser("riprendi"); x.add_argument("cartella", type=Path, nargs="?"); x.add_argument("--in", dest="base", type=Path, default=Path("lavori"))
+    x = s.add_parser("riprendi"); x.add_argument("cartella", type=Path, nargs="?"); x.add_argument("--in", dest="base", type=Path, default=sotto(Path("."), "video-projects"))
     x = s.add_parser("log"); x.add_argument("cartella", type=Path); x.add_argument("testo")
     s.add_parser("argomenti")
     a = p.parse_args()

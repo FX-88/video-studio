@@ -22,7 +22,7 @@ Per il processo completo con giudici, copertina, SEO e consegna: `/full-generati
 Usano la skill originale completa:
 
 1. Se `${CLAUDE_PLUGIN_DATA}/stickman-director/.commit` non esiste, di' che scarica circa 800 MB e **chiedi conferma**, poi `VS stickman completa`.
-2. Leggi e segui `${CLAUDE_PLUGIN_DATA}/stickman-director/skills/directing-stickman-videos/SKILL.md` per lo stile scelto. Comandi da quella cartella, progetto e file sempre fuori: in `lavori/`.
+2. Leggi e segui `${CLAUDE_PLUGIN_DATA}/stickman-director/skills/directing-stickman-videos/SKILL.md` per lo stile scelto. Comandi da quella cartella, progetto e file sempre fuori: in `video-projects/`.
 3. Di' subito che cosa serve:
    - `B3` (vecchia TV) e `B7` (pixel): solo codice, gratis. `B9` è lo stile `whiteboard` qui sopra.
    - `B1`, `B2`, `B4`, `B5`, `B6`, `B8`: servono immagini generate da un'IA, di solito a pagamento. `B10`: disegni propri, senza voce.

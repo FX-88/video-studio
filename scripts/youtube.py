@@ -27,10 +27,12 @@ import sys
 from pathlib import Path
 
 import retention as calcoli
-from comune import esci, leggi_json, probe, scrivi_json
+from comune import esci, leggi_json, probe, scrivi_json, sotto
 from testi import VOCI_SEO, controlla_seo, sezioni, video_di
 
 TYLER = Path(__file__).resolve().parent.parent / "vendor/tyler-skills"
+# Titoletti nella descrizione pubblicata: chi guarda li legge nella lingua del video.
+TITOLETTI = {"it": ("Capitoli", "Fonti"), "en": ("Chapters", "Sources"), "es": ("Capítulos", "Fuentes"), "fr": ("Chapitres", "Sources"), "de": ("Kapitel", "Quellen"), "pt": ("Capítulos", "Fontes")}
 os.environ["SKILLS_VENV"] = "1"  # gli script non devono riavviarsi in un altro ambiente
 
 
@@ -99,7 +101,7 @@ def pubblico(a):
 def accesso(a):
     g = cartella("google")
     print(json.dumps({"client": (g / "client.json").exists(), "caricamento": (g / "token-upload.json").exists(), "statistiche": (g / "token-analytics.json").exists(),
-                      "commenti": (g / "token-commenti.json").exists(), "cartella": str(g)}, ensure_ascii=False, indent=1))
+                      "commenti": (g / "token-comments.json").exists(), "cartella": str(g)}, ensure_ascii=False, indent=1))
 
 
 def modulo_statistiche():
@@ -128,13 +130,13 @@ def collega(a):
 
 
 def dati_video(cartella: Path, formato: str | None) -> tuple:
-    """Cartella consegnata (con dati/<formato>/) oppure cartella di lavoro. Restituisce dove stanno i dati e il video."""
-    pronti = [d for d in sorted(cartella.glob("dati/*x*")) if not formato or d.name == formato.replace(":", "x")]
+    """Cartella consegnata (con data/<formato>/, o dati/ fino alla 0.8) oppure cartella di lavoro. Restituisce dove stanno i dati e il video."""
+    pronti = [d for d in sorted([*cartella.glob("data/*x*"), *cartella.glob("dati/*x*")]) if not formato or d.name == formato.replace(":", "x")]
     if len(pronti) > 1:
         esci("la cartella contiene due formati: indica --format 9:16 o 16:9")
     d = pronti[0] if pronti else cartella
     if not (d / "segments.json").exists():
-        esci("mancano i dati del video: le consegne fatte prima della versione 0.6.0 non li hanno. Indica la cartella di lavoro in lavori/")
+        esci("mancano i dati del video: le consegne fatte prima della versione 0.6.0 non li hanno. Indica la cartella di lavoro")
     return d, cartella / f"video-{leggi_json(d / 'style.json')['formato'].replace(':', 'x')}.mp4"
 
 
@@ -149,7 +151,7 @@ def retention(a):
     canale_video = [{"id": v["id"], "titolo": v["title"], "durata": m.duration_seconds(v["duration"]), "pubblicato": v["publishedAt"][:10], "visualizzazioni": v["views"]}
                     for corti in (True, False) for v in m.get_recent_videos(yt, canale["id"], 200, corti)]
     if not ident:
-        titolo = sezioni((c / "seo.txt").read_text(encoding="utf-8"), VOCI_SEO).get("TITOLO", "") if (c / "seo.txt").exists() else c.name
+        titolo = sezioni((c / "seo.txt").read_text(encoding="utf-8"), VOCI_SEO).get("TITLE", "") if (c / "seo.txt").exists() else c.name
         print(json.dumps({"da_confermare": calcoli.candidati(canale_video, titolo, durata), "nota": "mostra i candidati all'utente, poi ripeti con --video ID"}, ensure_ascii=False, indent=1))
         return
     v = next((x for x in canale_video if x["id"] == ident), None)
@@ -183,9 +185,10 @@ def piano_caricamento(lavoro: Path, privacy: str, quando: str | None) -> dict:
         esci("seo.txt non è pronto: " + "; ".join(errori))
     if quando and privacy != "private":
         esci("un video programmato va caricato con --privacy private: YouTube lo pubblica da solo all'ora scelta")
-    capitoli = f"\n\nCapitoli\n{s['CAPITOLI']}" if s.get("CAPITOLI") else ""
-    copertina = lavoro / f"copertina-{stile['formato'].replace(':', 'x')}.png"
-    return {"video": str(video), "titolo": s["TITOLO"], "descrizione": f"{s['DESCRIZIONE YOUTUBE']}{capitoli}\n\nFonti\n{s['FONTI']}\n\n{s['HASHTAG']}", "tag": s["TAG YOUTUBE"],
+    parola_capitoli, parola_fonti = TITOLETTI[stile.get("lingua", "it")]
+    capitoli = f"\n\n{parola_capitoli}\n{s['CHAPTERS']}" if s.get("CHAPTERS") else ""
+    copertina = sotto(lavoro, f"thumbnail-{stile['formato'].replace(':', 'x')}.png")
+    return {"video": str(video), "titolo": s["TITLE"], "descrizione": f"{s['YOUTUBE DESCRIPTION']}{capitoli}\n\n{parola_fonti}\n{s['SOURCES']}\n\n{s['HASHTAGS']}", "tag": s["YOUTUBE TAGS"],
             "copertina": str(copertina) if copertina.exists() else None, "privacy": privacy, "pubblicazione": quando}
 
 
@@ -197,7 +200,7 @@ def carica(a):
     client = credenziali()
     m = carica_modulo("yt-upload/yt.py")
     m.CREDS_PATH, m.TOKEN_PATH = str(client), str(client.parent / "token-upload.json")
-    desc = cartella("google") / "descrizione.txt"
+    desc = cartella("google") / "description.txt"
     desc.write_text(p["descrizione"], encoding="utf-8")
     avvia(m, ["upload", "--video", p["video"], "--title", p["titolo"], "--description-file", desc, "--tags", p["tag"], "--category", "27", "--privacy", p["privacy"],
               *(["--publish-at", p["pubblicazione"]] if p["pubblicazione"] else []), *(["--thumbnail", p["copertina"]] if p["copertina"] else [])])
@@ -205,10 +208,10 @@ def carica(a):
 
 # ---------------------------------------------------------------- commenti
 def modulo_commenti(nome: str):
-    d = cartella("commenti")
+    d = cartella("comments")
     sys.path.insert(0, str(TYLER / "yt-replier"))
     auth = carica_modulo("yt-replier/auth_yt.py")
-    auth.CREDS_PATH, auth.TOKEN_PATH = str(cartella("google") / "client.json"), str(cartella("google") / "token-commenti.json")
+    auth.CREDS_PATH, auth.TOKEN_PATH = str(cartella("google") / "client.json"), str(cartella("google") / "token-comments.json")
     m = carica_modulo(f"yt-replier/{nome}.py")
     for costante in ("DATA_DIR", "LAST_FILE", "INBOX_FILE", "DRAFTS_QUEUE", "DRAFTS_MD", "POSTED_FILE", "CHANNEL_ID_FILE", "DEFAULT_QUEUE", "QUEUE_FILE"):
         if hasattr(m, costante):
@@ -222,7 +225,7 @@ def modulo_commenti(nome: str):
 def commenti(a):
     credenziali()
     avvia(modulo_commenti("monitor_yt"), [])
-    f = cartella("commenti") / "inbox_yt.json"
+    f = cartella("comments") / "inbox_yt.json"
     print(json.dumps(leggi_json(f) if f.exists() else [], ensure_ascii=False, indent=1))
 
 

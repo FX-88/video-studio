@@ -27,7 +27,7 @@ Argomenti: `$ARGUMENTS`
 ## Fase 0: preparazione
 
 1. `VS controlla`. Se il profilo manca o è incompleto: con `--auto` fermati e segnalalo, altrimenti proponi `/setup`. Se mancano dipendenze, fermati e indica `/setup`.
-2. `--resume`: `VS stato riprendi`, poi salta alla fase `prossima` con formato, durata e opzioni salvate. Riusa ciò che c'è: non rifare le fasi finite.
+2. `--resume`: `VS stato riprendi`, poi salta alla fase `prossima` con formato, durata e opzioni salvate. Riusa ciò che c'è: non rifare le fasi finite. Un lavoro iniziato prima della versione 0.9 ha cartelle e file con nomi italiani (`voce`, `giudizio-script`, `parte-1`, `disegni.js`, `voti-1.json`): continua con quelli.
 3. Formato e durata: dal comando, altrimenti dal profilo (`entrambi` nel profilo = `both`). Canva: `--canva` vale solo per questo video, altrimenti il profilo. Se è spento, non cercare nemmeno il connettore.
 4. **Lingua**: `--lang`, altrimenti `lingua` del profilo. Vale per script, voce, testi a schermo, SEO e testo di copertina: dilla a ogni agente e passa `--lang XX` a `voce` e `script-prepara`. Con l'utente parla nella sua lingua.
 5. **`--style`**: senza, tutto procede come sotto. Con `stickman` (lavagna) o `stickman-cartoon` cambia **solo la fase 4**, vedi in fondo. Un altro valore non esiste: con `--auto` fermati e dillo, altrimenti fai scegliere.
@@ -37,7 +37,7 @@ Argomenti: `$ARGUMENTS`
 
 Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `da fare` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in corso`. Le intestazioni possono essere diverse o mancare: "TODO" o uno stato vuoto valgono `da fare`, stati come "forse" no. Salta gli argomenti in `VS stato argomenti`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
 
-`VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... model=... long-video auto economy"` crea `C` (solo le opzioni usate). Poi chiudi la fase `argomento`.
+`VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... model=... long-video auto economy"` crea `C` (solo le opzioni usate). Ogni altra cartella o file che ti serve ha un nome inglese. Poi chiudi la fase `argomento`.
 
 ## Fase 2: script
 
@@ -45,13 +45,13 @@ Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la ri
    - 1 **curiosità**: un fatto sorprendente da spiegare;
    - 2 **controcorrente**: un'idea comune da smontare con prove;
    - 3 **storia**: un caso concreto, con tensione e soluzione.
-2. Skill `video-studio:script-judge` su tutte le cartelle, giudizio in `C/giudizio-script`. Agli agenti giudici non dire gli angoli.
-3. Skill `video-studio:script-refine` sul vincitore. Copia il risultato in `C`: `script.txt`, `script-final.md`, `sources.md`, `pronuncia.json` se serve.
+2. Skill `video-studio:script-judge` su tutte le cartelle, giudizio in `C/script-review`. Agli agenti giudici non dire gli angoli.
+3. Skill `video-studio:script-refine` sul vincitore. Copia il risultato in `C`: `script.txt`, `script-final.md`, `sources.md`, `pronunciation.json` se serve.
 4. Senza `--auto`: mostra lo script finale, il motivo della scelta e la durata, e chiedi conferma. Una modifica si applica qui, prima della voce.
 
 ## Fase 3: voce
 
-`VS voce --text C/script.txt --out C/voce --lang XX [--pronunciation C/pronuncia.json]`, **una volta sola**. Se la durata supera del 10% quella richiesta, torna a `script-refine` una volta.
+`VS voce --text C/script.txt --out C/voice --lang XX [--pronunciation C/pronunciation.json]`, **una volta sola**. Se la durata supera del 10% quella richiesta, torna a `script-refine` una volta.
 
 ## Fase 4: video
 
@@ -80,14 +80,14 @@ Mostra, in breve:
 - vincitori di script e video, con punteggio e motivo;
 - tempo impiegato, dai `minuti` di `state.json`;
 - problemi rimasti e ciò che non è stato verificato, compreso che nessuno ha ascoltato l'audio;
-- il testo di `copertina-prompt.txt` in un blocco di codice.
+- il testo di `thumbnail-prompt.txt` in un blocco di codice.
 
 Ricorda che il video si può rifinire a mano con i segmenti separati nella cartella del lavoro, e che nulla è stato pubblicato.
 
 ## `--economy`
 
 - 2 script (curiosità e controcorrente) e un solo giudice.
-- Un solo video completo. Un agente `video-builder` prepara un **provino** del segmento 1 in ciascuno dei due stili, in `C/provino-2d` e `C/provino-3d`. Guarda i due fogli, scegli lo stile migliore con una riga di motivo in `log.md`, poi un `video-builder` completa solo quello in `C/video`, riusando il suo provino.
+- Un solo video completo. Un agente `video-builder` prepara un **provino** del segmento 1 in ciascuno dei due stili, in `C/sample-2d` e `C/sample-3d`. Guarda i due fogli, scegli lo stile migliore con una riga di motivo in `log.md`, poi un `video-builder` completa solo quello in `C/video`, riusando il suo provino.
 - `video-judge` con un solo giudice e massimo 1 giro di correzioni.
 
 ## `--style stickman`
@@ -106,12 +106,12 @@ Nel resoconto finale scrivi lo stile al posto del confronto tra due video.
 Sostituisce la fase 4. Script e voce restano unici, fatti nelle fasi 2 e 3: le parti si dividono solo le scene. Un solo stile e un solo video, anche senza `--economy`.
 
 1. **Prepara** `C/video` con i file del punto 2 della fase 4, poi `VS segmenti C/video --format 16:9`. Scegli uno stile in `style-catalog.md`, diverso dall'ultimo lavoro e adatto a restare vario a lungo.
-2. **Scena campione.** Un agente `video-studio:video-builder` riceve `C/video`, lo stile e lo script intero. Completa `style.json` (musica a capitoli compresa), scrive in `scene/disegni.js` i disegni comuni a **tutto** il video e la scena del solo segmento 1, poi si ferma alla prova. Guarda il foglio. Senza `--auto` mostralo e chiedi l'ok: è l'ultimo momento per cambiare stile spendendo poco.
-3. **Dividi**: `VS segmenti C/video --parts 3`. Crea `parte-1`, `parte-2`, `parte-3`, ognuna con i suoi segmenti.
+2. **Scena campione.** Un agente `video-studio:video-builder` riceve `C/video`, lo stile e lo script intero. Completa `style.json` (musica a capitoli compresa), scrive in `scene/drawings.js` i disegni comuni a **tutto** il video e la scena del solo segmento 1, poi si ferma alla prova. Guarda il foglio. Senza `--auto` mostralo e chiedi l'ok: è l'ultimo momento per cambiare stile spendendo poco.
+3. **Dividi**: `VS segmenti C/video --parts 3`. Crea `part-1`, `part-2`, `part-3`, ognuna con i suoi segmenti.
 4. **Tre agenti** `video-studio:video-builder` in parallelo, uno per parte. Di' a ognuno: cartella, che è una **parte** di un video più lungo, stile, segmento prima e dopo i suoi, e un tipo di inquadratura o ambiente che gli altri non usano, per non ripetersi. Se uno fallisce, rilancia solo quello nella sua cartella.
 5. **Riunisci**: `VS segmenti C/video --merge`, poi skill `video-studio:edit-join` su `C/video`. Se un controllo del `--merge` non passa, rimanda la correzione all'agente di quella parte.
 6. Skill `video-studio:video-judge` su `C/video`. Dai al giudice i secondi in cui iniziano le parti 2 e 3: lì stile e ritmo devono continuare senza stacchi. Correzioni solo sui segmenti interessati, in `C/video`, massimo 2 volte (1 con `--economy`).
 
-Con `--resume`, se le cartelle `parte-*` esistono riparti dal punto 4, solo per le parti incomplete.
+Con `--resume`, se le cartelle `part-*` esistono riparti dal punto 4, solo per le parti incomplete.
 
 Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

@@ -15,7 +15,7 @@ import shutil
 from pathlib import Path
 
 import profilo
-from comune import FORMATI, FPS, esci, leggi_json, scrivi_json
+from comune import FORMATI, FPS, esci, leggi_json, scrivi_json, sotto
 from voce import FINE_FRASE, norm
 
 MINIMO, IDEALE, MASSIMO = 10.0, 15.0, 20.0
@@ -66,54 +66,59 @@ def inizi_parti(seg: list, parole: list, quante: int) -> list:
     return scelti
 
 
+def parti(cartella: Path) -> list:
+    return sorted([*cartella.glob("part-*"), *cartella.glob("parte-*")])
+
+
 def dividi(cartella: Path, quante: int):
-    """Una cartella per agente, così nessuno scrive sui file di un altro. disegni.js è comune e non va modificato."""
-    seg, disegni = leggi_json(cartella / "segments.json"), cartella / "scene/disegni.js"
+    """Una cartella per agente, così nessuno scrive sui file di un altro. drawings.js è comune e non va modificato."""
+    seg, disegni = leggi_json(cartella / "segments.json"), sotto(cartella / "scene", "drawings.js")
     if quante < 2 or len(seg) < quante * 2:
         esci(f"{len(seg)} segmenti sono pochi per {quante} parti")
     if not disegni.exists():
-        esci("manca scene/disegni.js: prima la scena campione")
-    if any(cartella.glob("parte-*")):
+        esci("manca scene/drawings.js: prima la scena campione")
+    if parti(cartella):
         esci("le parti esistono già: riprendi da quelle")
     tagli_parti = [0, *inizi_parti(seg, leggi_json(cartella / "captions.json")["words"], quante), len(seg)]
     for k, (a, b) in enumerate(zip(tagli_parti, tagli_parti[1:]), 1):
-        d = cartella / f"parte-{k}"
+        d = cartella / f"part-{k}"
         (d / "scene").mkdir(parents=True)
         for f in ("captions.json", "style.json", "script.txt"):
             shutil.copy2(cartella / f, d / f)
-        shutil.copy2(disegni, d / "scene/disegni.js")
+        shutil.copy2(disegni, d / "scene" / disegni.name)
         for s in seg[a:b]:  # la scena campione, se è di questa parte
             f = cartella / f"scene/seg-{s['numero']:02d}.html"
             if f.exists():
                 shutil.copy2(f, d / "scene" / f.name)
         scrivi_json(d / "segments.json", seg[a:b])
-        print(f"parte-{k}: segmenti {seg[a]['numero']}-{seg[b - 1]['numero']}, {seg[a]['inizio']:.1f}-{seg[b - 1]['fine']:.1f} s")
+        print(f"part-{k}: segmenti {seg[a]['numero']}-{seg[b - 1]['numero']}, {seg[a]['inizio']:.1f}-{seg[b - 1]['fine']:.1f} s")
 
 
 def riunisci(cartella: Path):
     seg = {s["numero"]: s for s in leggi_json(cartella / "segments.json")}
-    parti = sorted(cartella.glob("parte-*"))
+    cartelle = parti(cartella)
     trovati, problemi = {}, []
-    for d in parti:
-        if (d / "scene/disegni.js").read_bytes() != (cartella / "scene/disegni.js").read_bytes():
-            problemi.append(f"{d.name}: disegni.js è stato modificato, i disegni nuovi vanno in disegni-{d.name}.js")
+    for d in cartelle:
+        if sotto(d / "scene", "drawings.js").read_bytes() != sotto(cartella / "scene", "drawings.js").read_bytes():
+            problemi.append(f"{d.name}: drawings.js è stato modificato, i disegni nuovi vanno in drawings-{d.name}.js")
         for s in leggi_json(d / "segments.json"):
             nn = f"seg-{s['numero']:02d}"
             trovati[s["numero"]] = (d, s)
-            problemi += [f"{d.name}: manca {f}" for f in (f"scene/{nn}.html", f"segmenti/{nn}.mp4") if not (d / f).exists()]
+            problemi += [f"{d.name}: manca {f.relative_to(d)}" for f in (d / f"scene/{nn}.html", sotto(d, "segments") / f"{nn}.mp4") if not f.exists()]
     problemi += [f"segmento {n}: in nessuna parte" for n in seg if n not in trovati]
     if problemi:
         esci("; ".join(problemi))
     tempi = {}
-    for d in parti:
-        for f in [*d.glob("scene/seg-*.html"), *d.glob("scene/disegni-*.js"), *d.glob("segmenti/seg-*.mp4"), *d.glob("provini/seg-*.jpg")]:
-            dest = cartella / f.relative_to(d)
-            dest.parent.mkdir(exist_ok=True)
-            shutil.copy2(f, dest)
-        tempi.update(leggi_json(d / "tempi-render.json") if (d / "tempi-render.json").exists() else {})
+    for d in cartelle:
+        for da, a, quali in ((d / "scene", cartella / "scene", "seg-*.html"), (d / "scene", cartella / "scene", "drawings-*.js"), (d / "scene", cartella / "scene", "disegni-*.js"),
+                             (sotto(d, "segments"), sotto(cartella, "segments"), "seg-*.mp4"), (sotto(d, "previews"), sotto(cartella, "previews"), "seg-*.jpg")):
+            a.mkdir(exist_ok=True)
+            for f in da.glob(quali):
+                shutil.copy2(f, a / f.name)
+        tempi.update(leggi_json(f) if (f := sotto(d, "render-times.json")).exists() else {})
     scrivi_json(cartella / "segments.json", [trovati[n][1] for n in sorted(seg)])
-    scrivi_json(cartella / "tempi-render.json", tempi)
-    print(f"{len(seg)} segmenti riuniti da {len(parti)} parti: ora unisci")
+    scrivi_json(sotto(cartella, "render-times.json"), tempi)
+    print(f"{len(seg)} segmenti riuniti da {len(cartelle)} parti: ora unisci")
 
 
 def main():

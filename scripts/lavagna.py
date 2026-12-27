@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Motore "lavagna": omini e schemi disegnati un tratto alla volta su fondo bianco. Usa il kit B9 di stickman-video-director.
 
-  lavagna.py CARTELLA N prova  foglio.jpg
+  lavagna.py CARTELLA N prova  sheet.jpg
   lavagna.py CARTELLA N finale video.mp4 [--clean]
 
 Lo chiama render.py quando style.json ha "motore": "whiteboard". La scena è scene/seg-NN.py con una funzione scena(L); vedi Lavagna.
@@ -308,7 +308,7 @@ def carica(cartella: Path, n: int) -> tuple:
     seg = next(s for s in leggi_json(cartella / "segments.json") if s["numero"] == n)
     cap, formato = leggi_json(cartella / "captions.json"), leggi_json(cartella / "style.json")["formato"]
     f = cartella / f"scene/seg-{n:02d}.py"
-    sys.path.insert(0, str(f.parent))  # scene/disegni.py: i disegni condivisi
+    sys.path.insert(0, str(f.parent))  # scene/drawings.py: i disegni condivisi
     sys.dont_write_bytecode = True
     spec = importlib.util.spec_from_file_location(f"seg{n}", f)
     m = importlib.util.module_from_spec(spec)

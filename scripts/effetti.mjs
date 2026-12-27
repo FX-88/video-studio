@@ -1,5 +1,5 @@
 // Crea gli effetti sonori in codice, con il sintetizzatore di music-engine (nessun file di terzi, nessun diritto da pagare).
-// Uso: node effetti.mjs <cartella>   scrive un WAV per effetto e picchi.json (istante del punto più forte, in secondi)
+// Uso: node effetti.mjs <cartella>   scrive un WAV per effetto e peaks.json (istante del punto più forte, in secondi)
 import fs from "node:fs";
 import path from "node:path";
 import { studio, freeverb, SR } from "../vendor/music-engine/skills/short-editing/engine/lib/dsp.js";
@@ -50,4 +50,4 @@ for (const [nome, [dur, rv, disegna]] of Object.entries(RICETTE)) {
   fs.writeFileSync(path.join(dir, `${nome}.wav`), b);
   picchi[nome] = +(dove / SR).toFixed(3);
 }
-fs.writeFileSync(path.join(dir, "picchi.json"), JSON.stringify(picchi));
+fs.writeFileSync(path.join(dir, "peaks.json"), JSON.stringify(picchi));

@@ -73,7 +73,7 @@ class ProvaEdits(unittest.TestCase):
     def setUp(self):
         self.f = Finto(); self.s = server(self.f)
         self.p = (Path(tempfile.mkdtemp()) / "venere").resolve()
-        for x in ("segmenti/01.mp4", "segmenti/02.mp4", "audio/voce.wav", "audio/musica.wav"):
+        for x in ("segments/01.mp4", "segments/02.mp4", "audio/voice.wav", "audio/music.wav"):
             (self.p / x).parent.mkdir(parents=True, exist_ok=True); (self.p / x).write_bytes(b"x")
         video = {"width": 1080, "height": 1920, "codec_name": "hevc", "r_frame_rate": "60/1"}
         for q in (mock.patch.object(edits, "PORTA", self.s.server_address[1]), mock.patch.object(edits, "ascolta", lambda: ""), mock.patch.object(edits, "token", lambda: SEGRETO),
@@ -116,7 +116,7 @@ class ProvaEdits(unittest.TestCase):
             self.assertEqual(c, 1); self.assertIn("unico progetto", o)
         self.assertEqual(set(self.nomi()), {"appState", "title"})
         self.f.aperto = "Vacanze"
-        altra = self.p.parent / "altra"; (altra / "segmenti").mkdir(parents=True); (altra / "segmenti/01.mp4").write_bytes(b"x")
+        altra = self.p.parent / "altra"; (altra / "segments").mkdir(parents=True); (altra / "segments/01.mp4").write_bytes(b"x")
         self.assertIn("chiudilo tu", self.vs("importa", altra)[1]); self.assertEqual(self.f.aperto, "Vacanze")
 
     def test_riapre_il_suo_dalla_schermata_iniziale(self):

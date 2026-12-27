@@ -19,7 +19,7 @@ Completa `style.json`: stile, colori (quelli del profilo, se ci sono), font, ele
 In `segments.json` completa per ogni segmento `descrizione` ed `effetti`.
 
 ## 3. Scrivi le scene
-Applica le regole di `video-scene-code`. Un file `scene/seg-NN.html` per segmento e un solo `scene/disegni.js` con i disegni condivisi: così stile, colori ed elementi restano uguali. `base.js`, `dettagli.js`, `tred.js` e `dati.js` li mette lo script a ogni prova: non scriverli tu.
+Applica le regole di `video-scene-code`. Un file `scene/seg-NN.html` per segmento e un solo `scene/drawings.js` con i disegni condivisi: così stile, colori ed elementi restano uguali. `base.js`, `details.js`, `threed.js` e `data.js` li mette lo script a ogni prova: non scriverli tu.
 
 ```html
 <!doctype html><html><meta charset="utf-8"><body><script type="module">
@@ -34,7 +34,7 @@ avvia([
 </script></body></html>
 ```
 
-**Ricchezza visiva.** Una scena a tinte piatte sembra povera. Importa da `./dettagli.js` e usa in ogni inquadratura almeno tre di questi livelli:
+**Ricchezza visiva.** Una scena a tinte piatte sembra povera. Importa da `./details.js` e usa in ogni inquadratura almeno tre di questi livelli:
 
 | Livello | Strumenti |
 |---|---|
@@ -46,7 +46,7 @@ avvia([
 
 Finitura (alone, vignettatura, grana, ombra sotto i testi) è automatica; si regola in `style.json`, ad esempio `"finitura": {"grana": 0.04}`. Le trame pesanti si disegnano una volta sola su una `tela`. Il dettaglio sta nel soggetto e nello sfondo, mai dietro ai testi.
 
-**Scene 3D.** `import { THREE, mondo } from "./tred.js"`: `const m = mondo({ sfondo: "#0B1236" }); m.luci();`, aggiungi gli oggetti a `m.scene` una volta sola, fuori da `disegna`; dentro, muovi `m.camera` e gli oggetti in base al tempo, chiama `m.disegna()` e poi i testi 2D. `m.schermo(vettore)` dà i pixel di un punto 3D, per agganciargli un'etichetta. Un solo `mondo` per segmento, riusato tra le inquadrature mostrando e nascondendo gruppi. Per i moduli aggiuntivi di three serve un `importmap` nell'HTML, come nelle demo.
+**Scene 3D.** `import { THREE, mondo } from "./threed.js"`: `const m = mondo({ sfondo: "#0B1236" }); m.luci();`, aggiungi gli oggetti a `m.scene` una volta sola, fuori da `disegna`; dentro, muovi `m.camera` e gli oggetti in base al tempo, chiama `m.disegna()` e poi i testi 2D. `m.schermo(vettore)` dà i pixel di un punto 3D, per agganciargli un'etichetta. Un solo `mondo` per segmento, riusato tra le inquadrature mostrando e nascondendo gruppi. Per i moduli aggiuntivi di three serve un `importmap` nell'HTML, come nelle demo.
 
 - Nuova inquadratura ogni 3-5 secondi. Aggancia comparse e contatori a `quando(...)`, non a secondi scritti a mano.
 - Tutto dipende solo dal tempo: mai `Math.random()` o `Date.now()`; usa `createRng` di `/core/runtime/motion.js`.
@@ -76,10 +76,10 @@ Non riusare il brano principale del video precedente. Un file dell'utente va usa
 - Ogni suono ha una causa visibile. Da 3 a 6 per segmento: non uno a ogni taglio, mai due volte di fila lo stesso, `impact` solo per i numeri e le rivelazioni che contano.
 
 ## 4. Prova
-`VS render CARTELLA prova` esegue readcheck e crea `provini/seg-NN.jpg`. **Guarda ogni foglio**: testi a tempo con la voce, sovrapposizioni, scene vuote o ripetute, primo e ultimo fotogramma. Correggi e rilancia con `--only N`, massimo 3 volte.
+`VS render CARTELLA prova` esegue readcheck e crea `previews/seg-NN.jpg`. **Guarda ogni foglio**: testi a tempo con la voce, sovrapposizioni, scene vuote o ripetute, primo e ultimo fotogramma. Correggi e rilancia con `--only N`, massimo 3 volte.
 
 ## 5. Render
-`VS render CARTELLA finale` crea `segmenti/seg-NN.mp4`, 1080p a 30 fps, senza audio. Se ne fallisce uno, rifai solo quello con `--only N`. Su computer lenti aggiungi `--jobs 1`.
-I tempi sono in `tempi-render.json`: segnala i più lenti. Poi passa a `/edit-join`.
+`VS render CARTELLA finale` crea `segments/seg-NN.mp4`, 1080p a 30 fps, senza audio. Se ne fallisce uno, rifai solo quello con `--only N`. Su computer lenti aggiungi `--jobs 1`.
+I tempi sono in `render-times.json`: segnala i più lenti. Poi passa a `/edit-join`.
 
 Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

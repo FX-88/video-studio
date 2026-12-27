@@ -49,7 +49,7 @@ class Cartella(unittest.TestCase):
         for n in [*consegna.FISSI, *consegna.DATI, "video-9x16.mp4"]:
             (l / n).write_text('{"formato": "9:16"}')
         self.assertEqual(consegna.copia(consegna.raccogli([l]), d), [])
-        self.assertTrue((d / "dati/9x16/segments.json").exists())
+        self.assertTrue((d / "data/9x16/segments.json").exists())
 
 
 try:
@@ -65,7 +65,7 @@ class Comando(unittest.TestCase):
 
     def setUp(self):
         self.c = Path(tempfile.mkdtemp())
-        d = self.c / "dati/9x16"
+        d = self.c / "data/9x16"
         d.mkdir(parents=True)
         for n, x in {"segments": SEG, "captions": {"words": PAROLE}, "style": {"formato": "9:16"}}.items():
             (d / f"{n}.json").write_text(json.dumps(x))
@@ -90,7 +90,7 @@ class Comando(unittest.TestCase):
 
     def test_propone_poi_salva_e_ricorda(self):
         self.assertEqual([x["id"] for x in self.lancia()["da_confermare"]], ["giusto"])
-        self.assertFalse((self.c / "dati/9x16/youtube.json").exists())
+        self.assertFalse((self.c / "data/9x16/youtube.json").exists())
         r = self.lancia("giusto")
         self.assertTrue(r["pochi_dati"] and r["cali"] and r["ricerche"])
         self.assertEqual(self.lancia()["video"]["id"], "giusto")  # la seconda volta non chiede più
