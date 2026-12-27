@@ -13,5 +13,6 @@ Per `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DA
 3. **Voce.** `VS voce --text CARTELLA/script.txt --out CARTELLA [--lang XX]`.
 4. **Scene.** `VS segmenti CARTELLA --format F --engine cutout`, poi segui `${CLAUDE_PLUGIN_ROOT}/modelli/cutout.md` fino a `/edit-join`. Oltre i 30 secondi, o con `--model`, affidale a un agente `video-studio:stickman-builder` con motore `cutout`; con `--model` passagli quel `model`.
 5. **Controllo.** Guarda `previews/final-check.jpg`. Se l'utente vuole un voto: `/video-judge`. Per copertina, testi e consegna: `/thumb-prompt`, `/seo-package`, `/deliver`.
+6. **Memoria.** `VS stato ricorda CARTELLA "argomento in una frase"`, poi "Video fatto" di `video-studio:ideas-save`: così non si ripete.
 
 Voce, musica ed effetti sono quelli gratuiti del plugin: dell'originale si usano solo i disegni. Non pubblicare nulla. Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

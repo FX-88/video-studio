@@ -33,7 +33,7 @@ Regole sempre valide:
   - Non registrare il server con `claude mcp add`: non serve, e scriverebbe il token in chiaro in un file.
   Fine.
 - `--google`: verifica i servizi Google e guida solo su ciò che manca. Le istruzioni per l'utente sono in `${CLAUDE_PLUGIN_ROOT}/docs/google.md`: leggile e segui quelle.
-  1. **Drive, Docs, Sheets** sono connettori di claude.ai. Cerca i loro strumenti, anche tra quelli da caricare, e prova ognuno con una **lettura** innocua: ultimo file di Drive, documento e foglio del profilo se ci sono. Uno strumento presente ma mai provato non è "funzionante".
+  1. **Drive, Docs, Sheets** sono connettori di claude.ai. Cerca i loro strumenti, anche tra quelli da caricare, e prova ognuno con una **lettura** innocua: ultimo file di Drive, documento e foglio del profilo se ci sono. Uno strumento presente ma mai provato non è "funzionante". Se Sheets funziona e `foglio_idee` è `nessuno`, spiega che il foglio evita di ripetere gli argomenti su tutti i computer e chiedi se crearlo, come in `/ideas-save`.
   2. **YouTube** usa un accesso separato: `VS youtube accesso`. Se `client` è `false`, accompagna l'utente un passo alla volta. Il file lo scarica e lo sposta lui; non fartelo incollare in chat e non aprirlo. Poi `VS youtube collega`: si apre il browser e l'accesso lo fa l'utente. È di sola lettura.
   3. Mostra una tabella: servizio, a cosa serve, stato (funziona, manca, errore), cosa fare. Controlla che il canale letto sia quello giusto. Caricamento e commenti chiedono un permesso a parte, solo quando si usano la prima volta: non attivarli qui. Fine.
 - `--lang XX`: `echo '{"lingua":"XX"}' | VS profilo salva`. Cambia la lingua di tutti i video futuri e, se serve, la voce, con quella predefinita. Poi fai ascoltare le voci (punto 6) e, se ne sceglie un'altra, salvala. Fine.
@@ -46,7 +46,7 @@ Regole sempre valide:
 1. **Dipendenze.** `VS controlla`. Se mancano programmi di sistema, mostra i comandi e fermati. Poi `VS installa` (la prima volta scarica circa 270 MB in `${CLAUDE_PLUGIN_DATA}`).
 2. **Connettori.** Guarda se in questa sessione ci sono strumenti per Google Drive, Docs e Sheets (cercali anche tra quelli da caricare). Per ognuno che manca, una riga su cosa non funzionerà, poi continua:
    - Docs: non si legge il documento, si risponde alle domande.
-   - Sheets: niente foglio idee, si usa `/ideas-find`.
+   - Sheets: niente foglio idee, gli argomenti già fatti si ricordano solo su questo computer.
    - Drive: i video restano solo in locale.
 3. **Documento.** Con un link, leggilo. Può essere compilato male: accetta testo libero, colonne scambiate, altre lingue e sinonimi evidenti ("verticale" è `9:16`, "Inglese americano" è `inglese`, "un minuto" è `60 secondi`), e nel riepilogo di' come li hai interpretati. **Chiedi** invece se un valore è assente, contraddittorio o dubbio: due nicchie diverse, un numero senza unità, una voce di un'altra lingua, un verticale oltre i 3 minuti. Mai scegliere tu in silenzio. Se il link è di un foglio, proponilo come `foglio_idee` e chiedi il documento. Se non si apre, di' di condividerlo con l'account collegato o di incollare il testo. Se contiene una password, di' di toglierla e cambiarla. Senza link, chiedi: incollare il link, creare il modello, rispondere alle domande.
 4. **Canva.** Se il documento non lo dice, chiedi se attivarlo. Solo con un sì controlla il connettore. Con un no, non controllarlo e non riproporlo. Edits resta spento: non proporlo, si accende solo con `--edits on` o se il documento lo chiede.

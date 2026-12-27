@@ -18,5 +18,5 @@ Servono il video finito, `thumbnail-prompt.txt`, `thumbnail-reference.png` e `se
    - con l'app Google Drive per Mac, lo script copia nella cartella sincronizzata; `--drive "Nome cartella"` sceglie la sottocartella;
    - senza app, prova il connettore Google Drive per i file piccoli (testi e PNG). Un video è troppo grande per passare dal connettore: lascialo in locale e dillo.
    - Controlla che i file risultino su Drive prima di dire che ci sono: la copia nella cartella sincronizzata non è ancora il caricamento online.
-3. Se c'è un foglio delle idee e Drive ha funzionato, segna l'idea come `fatta` con il link.
+3. Se nel profilo c'è `foglio_idee`, segui "Video fatto" di `video-studio:ideas-save`: il link è quello di Drive, se la copia c'è, altrimenti resta vuoto.
 4. Di' dove sono i file, stampa in chat `thumbnail-prompt.txt` in un blocco di codice e ricorda che nulla è stato pubblicato.

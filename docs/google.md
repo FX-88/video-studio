@@ -10,7 +10,7 @@ There are two separate connections:
 |---|---|---|
 | Google Drive | keeps a copy of finished videos | claude.ai connector, plus the Drive app for the video files |
 | Google Docs | reads the `/setup` document | claude.ai connector |
-| Google Sheets | keeps the list of ideas | claude.ai connector |
+| Google Sheets | keeps the list of ideas and of the topics already used | claude.ai connector |
 | YouTube | shows where viewers leave (`/channel-retention`), searches, statistics; uploads and comments if you use them | your own free Google Cloud project |
 
 ## Drive, Docs and Sheets
@@ -41,13 +41,13 @@ To change something later, edit the document and run `/setup --refresh`.
 
 ### Preparing the ideas sheet
 
-Put these headings in the first row, one idea per row:
+`/setup --google` offers to create it, and then puts its link in the profile. To make it yourself, put these headings in the first row, one idea per row, and give the link to `/ideas-save`:
 
-| Data | Idea | Formato | Stato | Link |
+| Date | Idea | Format | Status | Link |
 |---|---|---|---|---|
-| 2026-12-26 | Roman concrete that repairs itself | 9:16 | da fare | |
+| 2026-12-26 | Roman concrete that repairs itself | 9:16 | to do | |
 
-`Data` is the date, `Formato` the format, `Stato` the status: `da fare` (to do), `in corso` (in progress), `fatta` (done). Other headings, `TODO` or an empty status work too. `/full-generation` without a topic takes the first idea still to do. Without a status column it cannot know which ideas are already done, and it only skips the ones made on that computer.
+`Status` can be `to do`, `in progress` or `done`. Other headings, `TODO`, an empty status or the Italian words used up to version 0.9 work too. When a video is finished, its topic becomes `done`, or is added as a new row: that way it is not repeated, not even on another computer. `/full-generation` without a topic takes the first idea still to do. Without a status column it cannot know which ideas are already done, and it only skips the ones made on that computer.
 
 ## YouTube
 
@@ -110,7 +110,7 @@ I collegamenti sono di due tipi:
 |---|---|---|
 | Google Drive | tiene una copia dei video finiti | connettore di claude.ai, più l'app Drive per i file video |
 | Google Docs | legge il documento di `/setup` | connettore di claude.ai |
-| Google Sheets | tiene l'elenco delle idee | connettore di claude.ai |
+| Google Sheets | tiene l'elenco delle idee e degli argomenti già usati | connettore di claude.ai |
 | YouTube | mostra dove il pubblico se ne va (`/channel-retention`), ricerche, statistiche; caricamento e commenti, se li usi | un tuo progetto gratuito su Google Cloud |
 
 ## Drive, Docs e Sheets
@@ -141,13 +141,13 @@ Per cambiare qualcosa dopo, modifica il documento e lancia `/setup --refresh`.
 
 ### Preparare il foglio delle idee
 
-Metti queste intestazioni nella prima riga, un'idea per riga:
+`/setup --google` propone di crearlo e poi ne mette il link nel profilo. Per farlo da te, scrivi queste intestazioni nella prima riga, un'idea per riga, e dai il link a `/ideas-save`:
 
-| Data | Idea | Formato | Stato | Link |
+| Date | Idea | Format | Status | Link |
 |---|---|---|---|---|
-| 2026-12-26 | Il cemento romano che si ripara da solo | 9:16 | da fare | |
+| 2026-12-26 | Il cemento romano che si ripara da solo | 9:16 | to do | |
 
-`Stato` può essere `da fare`, `in corso` o `fatta`. Funzionano anche intestazioni diverse, `TODO` o uno stato vuoto. `/full-generation` senza argomento prende la prima idea ancora da fare. Senza la colonna dello stato non può sapere quali idee sono già fatte, e salta solo quelle realizzate su quel computer.
+`Status` può essere `to do` (da fare), `in progress` (in corso) o `done` (fatta). Funzionano anche intestazioni diverse, `TODO`, uno stato vuoto o le parole italiane usate fino alla versione 0.9. Quando un video è finito, il suo argomento diventa `done`, oppure si aggiunge come riga nuova: così non si ripete, nemmeno su un altro computer. `/full-generation` senza argomento prende la prima idea ancora da fare. Senza la colonna dello stato non può sapere quali idee sono già fatte, e salta solo quelle realizzate su quel computer.
 
 ## YouTube
 

@@ -15,6 +15,7 @@ Per `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DA
 5. Scene secondo la parte "Cartoon" di `${CLAUDE_PLUGIN_ROOT}/modelli/stickman.md`, anche con un agente `video-studio:stickman-builder`. Qui puoi usare anche `../sets/` e, da `../kit/Overlays`, `Hud`, `RuleCard`, `ChoiceCards`, `MostOfYouSaid`: hanno testi inglesi predefiniti (`IMPACT IN`, `DAY`, `MOST OF YOU SAID`, `FOLLOW FOR PART`), e anche i cartelli dei `sets` sono in inglese (`LINE 4`, `MIND THE DOORS`). Passa testi tradotti dove il componente lo permette, altrimenti riscrivi la scheda in `drawings.tsx`.
 6. `VS render part-N prova`, guarda i fogli, `finale`, poi `/edit-join`. Musica tesa: `thriller`, `filature`, `compte-a-rebours`.
 7. `/seo-package`: la domanda "A o B?" va nella descrizione e nelle didascalie, non nel video. Aggiorna `continuity.md`.
+8. Alla prima puntata, `VS stato ricorda CARTELLA "la serie in una frase"`, poi "Video fatto" di `video-studio:ideas-save`: così non si ripete.
 
 **Prevalgono sull'originale:** nessun clone della repo e nessun VoiceStudio; una sola voce narrante, che riporta anche le battute; volume e mix li fa `/edit-join`. Per ricreare il formato di un video altrui (`ORIG/references/CLONE-ANY-VIDEO.md`) prendi solo ritmo e struttura, mai testi, personaggi, musica o marchi.
 

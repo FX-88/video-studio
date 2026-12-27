@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 import audio
+import stato
 from comune import FPS, coda, esci, esegui, leggi_json, probe, scrivi_json, sotto
 
 LUFS = -14.0
@@ -121,7 +122,10 @@ def lavora(a):
     print(f"Da guardare: {controllo.relative_to(c)}, in ordine di tempo:")
     for nome, t in sorted(punti, key=lambda x: x[1]):
         print(f"   {t:6.2f} s  {nome}")
-    raise SystemExit(not all(ok for ok, _ in esiti.values()))
+    riuscito = all(ok for ok, _ in esiti.values())
+    if riuscito:
+        stato.ricorda(c)  # ogni video passa da qui: così nessun comando può dimenticare di segnare l'argomento
+    raise SystemExit(not riuscito)
 
 
 if __name__ == "__main__":

@@ -43,17 +43,28 @@ If it is interrupted, `/full-generation --resume` continues from the last comple
 
 With `--long-video` the script and the voice stay in one piece. One agent draws a sample scene and the drawings shared by the whole video; without `--auto` you approve it before the expensive part. Then three agents draw one part each, and the plugin joins everything with a single soundtrack.
 
+### Topics already used
+
+So as not to make the same video twice, the plugin remembers topics in two places:
+
+| Memory | Where | Who fills it in |
+|---|---|---|
+| local | `topics.json`, in the plugin's data folder on that computer | every command that finishes a video, by itself |
+| shared | your ideas sheet on Google Sheets, the same on all your computers | the same commands, if the sheet is in the profile and the connector works |
+
+`/ideas-find` and `/full-generation` read both. Without Google, or if it does not answer, the local one is enough. To create the sheet use `/setup --google` or `/ideas-save`; how it is made is in [google.md](google.md#preparing-the-ideas-sheet).
+
 ## Who draws the scenes
 
 | Engine | Look | How to choose it |
 |---|---|---|
 | explainer-video (default) | over 100 2D and 3D styles | nothing to add |
-| `whiteboard` | stick figures drawn by hand, one stroke at a time | `--style stickman`, or `/stickman-video --style whiteboard` |
+| `whiteboard` | stick figures drawn by hand, one stroke at a time | `/stickman-video`, or `/stickman-video --style whiteboard` |
 | `cartoon` | flat coloured stick characters that walk and hold objects | `--style stickman-cartoon`, or `/stickman-video --style cartoon` |
 | `cutout` | flat cutout characters, name tags, stamps, speech bubbles | `/cutout-video` |
-| `cartoon-3d` | paper characters in a 3D miniature | `/cartoon-3d` |
+| `cartoon-3d` | paper characters in a 3D miniature | `--style cartoon-3d`, or `/cartoon-3d` |
 
-Only the drawing changes: script, voice, music, effects, judge and delivery are the same for all of them. A folder uses one engine. `cutout` and `cartoon-3d` are not part of `/full-generation`: their commands stop at the finished video, and you add judge, thumbnail, SEO and delivery with the separate commands.
+Only the drawing changes: script, voice, music, effects, judge and delivery are the same for all of them. A folder uses one engine. `/full-generation` has the default engine, `cartoon` and `cartoon-3d`. `whiteboard` and `cutout` exist only as separate commands, which stop at the finished video: you add judge, thumbnail, SEO and delivery with their own commands.
 
 ## See each style before choosing
 
@@ -62,11 +73,11 @@ Every look comes from a public project with sample images. The links open the ve
 | Command | Original skill | See it |
 |---|---|---|
 | `/full-generation`, `/video-segments`, `/video-explainer`, with no style | [explainer-video](https://github.com/doorlessai/explainer-video) | [gallery with moving samples](https://doorlessai.github.io/explainer-video/), see [the default styles](#the-default-styles) |
-| `/full-generation --style stickman`<br>`/stickman-video` or `--style whiteboard` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), style B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
+| `/stickman-video`, or with `--style whiteboard` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), style B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
 | `/full-generation --style stickman-cartoon`<br>`/stickman-video --style cartoon`<br>`/stickman-short` | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts) | [Last Train](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/lasttrain-p1.gif), [FreshCo](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/freshco-p1.gif); [made with the plugin](examples/lost-en.mp4) |
 | `/stickman-video --style B1`...`B10`, `A1`...`A10` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director) | [the other stickman styles](#the-other-stickman-styles) |
 | `/cutout-video` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `growkaz-cutout-tales` | [sample](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/growkaz-cutout-tales.gif) |
-| `/cartoon-3d` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `cartoon-3d-short` | [sample](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/cartoon-3d-short.gif); [made with the plugin](examples/solar-storm-en.mp4) |
+| `/full-generation --style cartoon-3d`<br>`/cartoon-3d` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `cartoon-3d-short` | [sample](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/cartoon-3d-short.gif); [made with the plugin](examples/solar-storm-en.mp4) |
 
 ### The default styles
 
@@ -125,7 +136,7 @@ The `A` styles do not make the video: they write the prompts for an external vid
 | `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | length in seconds |
 | `--long-video` | `/full-generation` | horizontal video of about 9 minutes, or the `--duration` you give (at least 180): one style, scenes shared by three agents |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | video language, English if omitted; with `/setup` it becomes the default |
-| `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes: [see each style](#see-each-style-before-choosing) |
+| `--style` | `/full-generation`: `stickman-cartoon`, `cartoon-3d`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes: [see each style](#see-each-style-before-choosing) |
 | `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | one model for every agent; without it, see [the agents](#the-agents) |
 | `--auto` | `/full-generation` | no questions; decisions are written in `log.md` |
 | `--economy` | `/full-generation` | 2 scripts, 1 judge, 1 video: cheaper |
@@ -343,17 +354,28 @@ Se si interrompe, `/full-generation --resume` riparte dall'ultima fase completat
 
 Con `--long-video` script e voce restano in un pezzo solo. Un agente disegna una scena campione e i disegni comuni a tutto il video; senza `--auto` la approvi prima della parte costosa. Poi tre agenti disegnano una parte ciascuno e il plugin unisce tutto con una sola colonna sonora.
 
+### Argomenti già usati
+
+Per non fare due volte lo stesso video, il plugin ricorda gli argomenti in due posti:
+
+| Memoria | Dove | Chi la compila |
+|---|---|---|
+| locale | `topics.json`, nella cartella dati del plugin su quel computer | ogni comando che finisce un video, da solo |
+| condivisa | il tuo foglio delle idee su Google Sheets, uguale su tutti i tuoi computer | gli stessi comandi, se il foglio è nel profilo e il connettore funziona |
+
+`/ideas-find` e `/full-generation` le leggono entrambe. Senza Google, o se non risponde, basta quella locale. Per creare il foglio usa `/setup --google` o `/ideas-save`; com'è fatto lo trovi in [google.md](google.md#preparare-il-foglio-delle-idee).
+
 ## Chi disegna le scene
 
 | Motore | Aspetto | Come si sceglie |
 |---|---|---|
 | explainer-video (predefinito) | oltre 100 stili 2D e 3D | niente da aggiungere |
-| `whiteboard` | omini disegnati a mano, un tratto alla volta | `--style stickman`, oppure `/stickman-video --style whiteboard` |
+| `whiteboard` | omini disegnati a mano, un tratto alla volta | `/stickman-video`, oppure `/stickman-video --style whiteboard` |
 | `cartoon` | omini piatti a colori che camminano e tengono oggetti | `--style stickman-cartoon`, oppure `/stickman-video --style cartoon` |
 | `cutout` | personaggi piatti ritagliati, etichette, timbri, fumetti | `/cutout-video` |
-| `cartoon-3d` | personaggi di carta in un modellino 3D | `/cartoon-3d` |
+| `cartoon-3d` | personaggi di carta in un modellino 3D | `--style cartoon-3d`, oppure `/cartoon-3d` |
 
-Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono gli stessi per tutti. Ogni cartella usa un solo motore. `cutout` e `cartoon-3d` non fanno parte di `/full-generation`: i loro comandi si fermano al video finito, e giudice, copertina, SEO e consegna si aggiungono con i comandi separati.
+Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono gli stessi per tutti. Ogni cartella usa un solo motore. `/full-generation` ha il motore predefinito, `cartoon` e `cartoon-3d`. `whiteboard` e `cutout` esistono solo come comandi singoli, che si fermano al video finito: giudice, copertina, SEO e consegna si aggiungono con i comandi separati.
 
 ## Guardare ogni stile prima di scegliere
 
@@ -362,11 +384,11 @@ Ogni aspetto viene da un progetto pubblico con immagini di esempio. I link apron
 | Comando | Skill originale | Guardalo |
 |---|---|---|
 | `/full-generation`, `/video-segments`, `/video-explainer`, senza indicare uno stile | [explainer-video](https://github.com/doorlessai/explainer-video) | [galleria con esempi animati](https://doorlessai.github.io/explainer-video/), vedi [gli stili predefiniti](#gli-stili-predefiniti) |
-| `/full-generation --style stickman`<br>`/stickman-video` oppure `--style whiteboard` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), stile B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
+| `/stickman-video`, anche con `--style whiteboard` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), stile B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
 | `/full-generation --style stickman-cartoon`<br>`/stickman-video --style cartoon`<br>`/stickman-short` | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts) | [Last Train](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/lasttrain-p1.gif), [FreshCo](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/freshco-p1.gif); [fatto con il plugin](examples/lost-en.mp4) |
 | `/stickman-video --style B1`...`B10`, `A1`...`A10` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director) | [gli altri stili stickman](#gli-altri-stili-stickman) |
 | `/cutout-video` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `growkaz-cutout-tales` | [esempio](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/growkaz-cutout-tales.gif) |
-| `/cartoon-3d` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `cartoon-3d-short` | [esempio](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/cartoon-3d-short.gif); [fatto con il plugin](examples/solar-storm-en.mp4) |
+| `/full-generation --style cartoon-3d`<br>`/cartoon-3d` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `cartoon-3d-short` | [esempio](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/cartoon-3d-short.gif); [fatto con il plugin](examples/solar-storm-en.mp4) |
 
 ### Gli stili predefiniti
 
@@ -425,7 +447,7 @@ Gli stili `A` non creano il video: scrivono i prompt per un generatore video est
 | `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | durata in secondi |
 | `--long-video` | `/full-generation` | video orizzontale di circa 9 minuti, o della `--duration` indicata (almeno 180): un solo stile, scene divise tra tre agenti |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | lingua del video, inglese se manca; con `/setup` diventa quella predefinita |
-| `--style` | `/full-generation`: `stickman`, `stickman-cartoon`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene: [guarda ogni stile](#guardare-ogni-stile-prima-di-scegliere) |
+| `--style` | `/full-generation`: `stickman-cartoon`, `cartoon-3d`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene: [guarda ogni stile](#guardare-ogni-stile-prima-di-scegliere) |
 | `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | un solo modello per tutti gli agenti; senza, vedi [gli agenti](#gli-agenti) |
 | `--auto` | `/full-generation` | nessuna domanda; le scelte finiscono in `log.md` |
 | `--economy` | `/full-generation` | 2 script, 1 giudice, 1 video: costa meno |

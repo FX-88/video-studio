@@ -26,6 +26,18 @@ class Stato(unittest.TestCase):
             stato.fase(self.c, "script", "inizia", "")
         self.assertIn("scelto dal foglio", (self.c / "log.md").read_text())
 
+    def test_ricorda_ogni_lavoro_una_volta_sola(self):
+        quanti = lambda: len(stato.leggi_json(stato.registro()))
+        prima = quanti()
+        for d in ("video-cartoon-3d", "video/part-2"):  # il video di /full-generation è già segnato dalla creazione del lavoro
+            self.assertEqual(stato.ricorda(self.c / d)["argomento"], "Perché il cielo è blu")
+        self.assertEqual(quanti(), prima)
+        singolo = self.base / "2026-12-27-solar-storm-telegraph"
+        self.assertEqual(stato.ricorda(singolo)["argomento"], "solar storm telegraph")
+        self.assertEqual(stato.ricorda(singolo, "The solar storm of 1859")["argomento"], "The solar storm of 1859")
+        self.assertEqual(stato.ricorda(singolo)["argomento"], "The solar storm of 1859")
+        self.assertEqual(quanti(), prima + 1)
+
     def test_stesso_argomento_non_sovrascrive(self):
         self.assertNotEqual(self.c, stato.nuovo("Perché il cielo è blu", "9:16", 60, "", self.base))
 

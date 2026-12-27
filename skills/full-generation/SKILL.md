@@ -1,7 +1,7 @@
 ---
 name: full-generation
 description: Crea un video completo da solo, dall'argomento alla consegna, con più agenti in parallelo. Parte solo quando lo chiama l'utente.
-argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt] [--style stickman|stickman-cartoon] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]"
+argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt] [--style stickman-cartoon|cartoon-3d] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]"
 disable-model-invocation: true
 ---
 
@@ -30,12 +30,14 @@ Argomenti: `$ARGUMENTS`
 2. `--resume`: `VS stato riprendi`, poi salta alla fase `prossima` con formato, durata e opzioni salvate. Riusa ciò che c'è: non rifare le fasi finite. Un lavoro iniziato prima della versione 0.9 ha cartelle e file con nomi italiani (`voce`, `giudizio-script`, `parte-1`, `disegni.js`, `voti-1.json`): continua con quelli.
 3. Formato e durata: dal comando, altrimenti dal profilo (`entrambi` nel profilo = `both`). Canva: `--canva` vale solo per questo video, altrimenti il profilo. Se è spento, non cercare nemmeno il connettore.
 4. **Lingua**: `--lang`, altrimenti `lingua` del profilo. Vale per script, voce, testi a schermo, SEO e testo di copertina: dilla a ogni agente e passa `--lang XX` a `voce` e `script-prepara`. Con l'utente parla nella sua lingua.
-5. **`--style`**: senza, tutto procede come sotto. Con `stickman` (lavagna) o `stickman-cartoon` cambia **solo la fase 4**, vedi in fondo. Un altro valore non esiste: con `--auto` fermati e dillo, altrimenti fai scegliere.
+5. **`--style`**: senza, tutto procede come sotto. Con `stickman-cartoon` cambia **solo la fase 4**; con `cartoon-3d` anche la scelta dell'argomento e lo script: vedi in fondo. Un altro valore non esiste, nemmeno `stickman`: la lavagna si fa con `/stickman-video`. In quel caso con `--auto` fermati e dillo, altrimenti fai scegliere.
 6. **`--long-video`**: solo 16:9, 540 secondi se manca `--duration`. Cambia **solo la fase 4**, vedi in fondo. Con `--format 9:16` o `both`, con `--style`, o sotto i 180 secondi non vale: dillo e chiedi come procedere, o con `--auto` fermati. Prima di partire avvisa che consuma molto più di un video breve.
 
 ## Fase 1: argomento
 
-Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `da fare` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in corso`. Le intestazioni possono essere diverse o mancare: "TODO" o uno stato vuoto valgono `da fare`, stati come "forse" no. Salta gli argomenti in `VS stato argomenti`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
+Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `to do` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in progress`. Le intestazioni e le parole possono essere diverse o mancare: `da fare`, "TODO" o uno stato vuoto valgono `to do`, stati come "forse" no. Salta gli argomenti in `VS stato argomenti`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
+
+Se l'argomento dato dall'utente risulta già fatto (`VS stato argomenti` o foglio), senza `--auto` dillo e chiedi se rifarlo; con `--auto` prosegui e scrivilo nel log.
 
 `VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... model=... long-video auto economy"` crea `C` (solo le opzioni usate). Ogni altra cartella o file che ti serve ha un nome inglese. Poi chiudi la fase `argomento`.
 
@@ -71,7 +73,7 @@ Se Canva è attivo, infine la skill `video-studio:thumb-canva`.
 
 ## Fase 6: consegna
 
-Skill `video-studio:deliver`. Con `foglio_idee` e Drive funzionanti, segna l'idea `fatta` con il link.
+Skill `video-studio:deliver`, che segna anche l'argomento nel foglio delle idee, se c'è.
 
 ## Alla fine
 
@@ -90,14 +92,24 @@ Ricorda che il video si può rifinire a mano con i segmenti separati nella carte
 - Un solo video completo. Un agente `video-builder` prepara un **provino** del segmento 1 in ciascuno dei due stili, in `C/sample-2d` e `C/sample-3d`. Guarda i due fogli, scegli lo stile migliore con una riga di motivo in `log.md`, poi un `video-builder` completa solo quello in `C/video`, riusando il suo provino.
 - `video-judge` con un solo giudice e massimo 1 giro di correzioni.
 
-## `--style stickman`
+## `--style`
 
 Sostituisce la fase 4. Un solo motore, isolato dagli altri stili: niente `style-catalog.md`, `video-builder` o `canva-visuals`.
 
-1. `stickman` usa il motore `whiteboard`, `stickman-cartoon` il motore `cartoon`. Per `cartoon` lancia prima `VS stickman cartoon` (la prima volta scarica circa 310 MB: scrivilo nel log).
-2. Prepara `C/video-stickman` con gli stessi file del punto 2 della fase 4, poi `VS segmenti C/video-stickman --format F --engine whiteboard|cartoon`. Con `both`, due cartelle (`video-stickman-9x16`, `video-stickman-16x9`), ognuna con la sua composizione.
+| Valore | Motore | Prima | Cartella `V` |
+|---|---|---|---|
+| `stickman-cartoon` | `cartoon` | `VS stickman cartoon` (la prima volta circa 310 MB) | `C/video-stickman` |
+| `cartoon-3d` | `cartoon-3d` | `VS stili cartoon-3d` (la prima volta circa 370 MB) | `C/video-cartoon-3d` |
+
+1. Installa il motore; se scarica qualcosa scrivilo nel log.
+2. Prepara `V` con gli stessi file del punto 2 della fase 4, poi `VS segmenti V --format F --engine MOTORE`. Con `both`, due cartelle (`V-9x16`, `V-16x9`), ognuna con la sua composizione.
 3. Un agente `video-studio:stickman-builder` per cartella, con motore, lingua e pubblico. Nessun secondo video a confronto e nessun provino, nemmeno con `--economy`.
 4. Skill `video-studio:video-judge` sul video: approva o indica i difetti. Correzioni solo sui segmenti interessati, sempre con `stickman-builder`, massimo 2 volte (1 con `--economy`).
+
+**Solo `cartoon-3d`**, che racconta storie:
+- **Argomento** (fase 1): una storia vera e sorprendente, con più luoghi e più personaggi e un oggetto al centro. Dillo a `ideas-find`. Se l'argomento dato non è una storia, cerca quella vera che lo racconta meglio.
+- **Script** (fase 2): ogni autore racconta **una sola storia vera** dal suo angolo, con una causa fisica e fatti verificati.
+- **Scene** (punto 3), da scrivere all'agente: il primo secondo mostra un personaggio o un'azione, non un tavolo vuoto; le inquadrature variano.
 
 Nel resoconto finale scrivi lo stile al posto del confronto tra due video.
 

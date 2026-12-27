@@ -53,6 +53,7 @@ export const cortile = (m: THREE.Group) => {
 ## Qualità
 
 - **Una storia con causa ed effetto fisico**, dove si vede qualcosa che si rompe, cade, arriva o cambia. L'oggetto della storia va costruito in 3D con cura (10-25 pezzi, non una scatola), i personaggi reagiscono a lui.
+- **Il primo secondo mostra un personaggio o un'azione**, non un tavolo vuoto o una mano sola. Le inquadrature variano: non tornare più volte sullo stesso punto di vista.
 - L'ambiente ha tre piani: qualcosa vicino e sfocato, i personaggi, uno sfondo. Terreno e fondale coprono tutta l'inquadratura: guarda gli angoli nel foglio.
 - Inquadratura nuova ogni 3-5 s, alternando campo largo dall'alto (camera a 2,5-3 m) e primo piano (1,6 m). La camera si muove sempre un poco.
 - Nessuno resta fermo: ogni inquadratura ha un cambio di espressione e un gesto, prima gli occhi (`look`) e poi il corpo.

@@ -8,7 +8,7 @@ argument-hint: "[tema o parole chiave]"
 
 `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`. Nicchia, pubblico, formato e argomenti da evitare vengono da `${CLAUDE_PLUGIN_DATA}/profile.md`; se manca, proponi `/setup`. Cerca nella lingua del profilo o in quella di `--lang XX`: in quel caso scrivi le parole in quella lingua e metti `VS_LINGUA=XX` davanti a `VS cerca`.
 
-1. **Già fatti.** `VS stato argomenti`: scarta gli argomenti usati e quelli troppo simili.
+1. **Già fatti.** `VS stato argomenti` e, se `foglio_idee` è nel profilo e il connettore Google Sheets c'è, le righe `done` e `in progress` del foglio: scarta gli argomenti usati e quelli troppo simili, anche se scritti in un'altra lingua. Le righe `to do` sono idee dell'utente: non riproporle come nuove. Se il foglio non si legge, dillo in una riga e usa la memoria locale.
 2. **Dati.** Scegli 3-4 ricerche brevi, di 1-2 parole, dentro la nicchia (o su `$ARGUMENTS`) e lanciale due alla volta, in parallelo:
    ```bash
    VS cerca PAROLA --days 365 --top 12 --short-max 180 --output-dir CARTELLA/research

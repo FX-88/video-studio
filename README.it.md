@@ -192,17 +192,17 @@ Per aggiungere una lingua basta una voce in `scripts/lingue.py`. Quelle che non 
 ## Video stickman
 
 ```text
-/full-generation Perché sbadigliamo? --lang it --style stickman --auto
+/full-generation Perché sbadigliamo? --lang it --style stickman-cartoon --auto
 ```
 
 | Stile | Aspetto | Da scaricare |
 |---|---|---|
-| `--style stickman` | omini e schemi disegnati a mano su una lavagna, un tratto alla volta | niente |
 | `--style stickman-cartoon` | personaggi piatti a colori che camminano e usano oggetti | circa 310 MB, la prima volta |
+| `--style cartoon-3d` | personaggi di carta dentro un modellino 3D, vedi [sotto](#storie-cutout-e-cartoon-3d) | circa 370 MB, la prima volta |
 
 `--style` cambia solo il disegno: script, giudici, voce, musica, copertina, SEO e consegna restano uguali. Crea un solo video invece di due a confronto. Senza `--style` non cambia nulla.
 
-- `/stickman-video`: un video stickman senza tutto il processo. Dà accesso anche agli altri stili di [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--style B3`), scaricando la skill completa dopo una conferma. Molti richiedono immagini o video generati da servizi a pagamento: il comando lo dice prima.
+- `/stickman-video`: un video stickman senza tutto il processo. Il suo stile predefinito è la lavagna, disegnata a mano un tratto alla volta, che ha solo questo comando. Dà accesso anche agli altri stili di [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--style B3`), scaricando la skill completa dopo una conferma. Molti richiedono immagini o video generati da servizi a pagamento: il comando lo dice prima.
 - `/stickman-short`: storie a puntate in cui il pubblico sceglie A o B, da [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts).
 
 Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendenti, a pagamento per quelle più grandi ([licenza](https://www.remotion.dev/license)).
@@ -212,6 +212,7 @@ Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendent
 ```text
 /cutout-video E se fossi nato nell'antica Roma come lavandaio? --lang it
 /cartoon-3d Il ponte crollato per una marcia --lang it
+/full-generation Il furto che rese famosa la Gioconda --lang it --style cartoon-3d --auto
 ```
 
 | Comando | Aspetto | Adatto a | Da scaricare |
@@ -219,7 +220,9 @@ Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendent
 | `/cutout-video` | personaggi piatti ritagliati su ambienti a strati, con etichette, timbri e fumetti | vite, mestieri, epoche, "E se fossi nato..." | meno di 1 MB |
 | `/cartoon-3d` | personaggi di carta dentro un modellino 3D, con ombre vere e camera in movimento | storie vere, invenzioni, fatti storici | circa 370 MB, la prima volta |
 
-Sono comandi separati: `/full-generation` non li usa. Scrivono lo script, te lo mostrano, poi creano voce, scene, musica ed effetti con gli stessi strumenti gratuiti degli altri video. Non lanciano giudici, copertina, SEO o consegna: aggiungi `/video-judge`, `/thumb-prompt`, `/seo-package` e `/deliver` quando ti servono. `--format`, `--duration`, `--lang` e `--model` funzionano come al solito.
+Per tutto il processo in cartoon 3D usa `/full-generation --style cartoon-3d`: sceglie una storia vera con più luoghi e personaggi, e aggiunge giudici, copertina, SEO e consegna. Lo stile cutout lì non c'è.
+
+I due comandi qui sopra sono la via breve. Scrivono lo script, te lo mostrano, poi creano voce, scene, musica ed effetti con gli stessi strumenti gratuiti degli altri video. Non lanciano giudici, copertina, SEO o consegna: aggiungi `/video-judge`, `/thumb-prompt`, `/seo-package` e `/deliver` quando ti servono. `--format`, `--duration`, `--lang` e `--model` funzionano come al solito.
 
 - **`/cutout-video` richiede `cairo`**, un programma di disegno gratuito: `brew install cairo pkgconf` su Mac, `sudo apt install libcairo2-dev pkg-config python3-dev gcc` su Linux. Se manca, il comando lo dice e si ferma.
 - I personaggi si muovono poco: contano etichette, camera e ritmo. Per mostrare come funziona un fenomeno fisico vanno meglio gli stili predefiniti.
@@ -264,8 +267,8 @@ Meta non pubblica la documentazione di questo collegamento: un aggiornamento di 
 | Script | `/script-short`, `/script-long`, `/script-hooks`, `/script-judge`, `/script-refine` |
 | Voce | `/audio-voice` |
 | Video | `/video-explainer`, `/video-segments`, `/video-judge` |
-| Stickman | `/stickman-video`, `/stickman-short`, `/full-generation --style stickman` |
-| Cutout e cartoon 3D | `/cutout-video`, `/cartoon-3d` |
+| Stickman | `/stickman-video`, `/stickman-short`, `/full-generation --style stickman-cartoon` |
+| Cutout e cartoon 3D | `/cutout-video`, `/cartoon-3d`, `/full-generation --style cartoon-3d` |
 | Montaggio | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff`; con Edits acceso `/edit-edits` |
 | Copertina | `/thumb-prompt`; con Canva attivo `/thumb-canva` e `/canva-visuals` |
 | SEO | `/seo-package`, `/seo-keywords` |
@@ -318,7 +321,7 @@ Le copie in `vendor/` mantengono la loro licenza, che è in ogni cartella; `tyle
 
 ```
 /full-generation [argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt]
-                 [--style stickman|stickman-cartoon] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]
+                 [--style stickman-cartoon|cartoon-3d] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]
 ```
 
 Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di video, copertina e SEO. I render si mettono in coda e girano a bassa priorità, così il computer resta utilizzabile. Lo stato è in `state.json` e le scelte in `log.md`, nella cartella del lavoro: se si interrompe, `--resume` riparte dall'ultima fase completata.
@@ -339,13 +342,15 @@ Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di 
 | `/cutout-video` con Sonnet a sforzo alto, `--duration 30`, 9:16, fino al video finito | 13 min | circa 66.000 | circa 3,5 milioni | 1,76 $ |
 | `/stickman-video --style cartoon` con Sonnet a sforzo alto, `--duration 60`, 9:16, fino al video finito | 12 min | circa 53.000 | circa 3 milioni | 1,54 $ |
 | `/cartoon-3d` con Sonnet a sforzo alto, `--duration 60`, 9:16, fino al video finito | 20 min | circa 105.000 | circa 6,5 milioni | 2,57 $ |
-| Tutto con Sonnet a sforzo alto, `--style stickman --auto --economy --duration 20`, 9:16 | 19 min | circa 128.000 | circa 9,5 milioni | 3,96 $ |
+| Tutto con Sonnet a sforzo alto, in stile cartoon 3D, `--auto --economy --duration 45`, 9:16, argomento trovato da solo | 51 min | circa 232.000 | circa 12,6 milioni | 6,24 $ |
 | `--resume` dalla sola consegna | 1 min | | | 0,84 $ |
 | Versione completa `--auto --duration 90`, 16:9: 3 script, 2 video, 6 giudizi | circa 40 min | circa 325.000 | circa 13,5 milioni | 16,59 $ |
 
 Le skill singole di testo costano tra 0,10 e 0,50 $, `/ideas-council` circa 1,30 $ (misurate con il modello Sonnet).
 
 Il costo è quello che Claude Code riporta ai prezzi di listino dell'API: con un abbonamento non è un addebito, ma consuma il limite d'uso.
+
+**Con il piano Claude Pro**, il video cartoon 3D da 45 secondi della tabella ha usato il **40% del limite delle 5 ore e il 6% di quello settimanale, con Sonnet 5.6 a sforzo alto**. È una sola misura: video più lunghi, altri stili o Opus consumano in modo diverso.
 
 ## Voce
 
@@ -389,15 +394,15 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 
 ## Cosa non è stato provato
 
-- `/setup` e `/ideas-save` con i veri Google Docs e Sheets: provati con connettori simulati, su documenti e fogli compilati bene e male.
-- Consegna su Google Drive reale, foglio delle idee, Canva (`/thumb-canva`, `/canva-visuals`).
+- `/setup` con un vero documento Google e `/ideas-save` come comando: provati con connettori simulati, su documenti e fogli compilati bene e male. Il foglio delle idee è stato invece creato, scritto e letto su un vero account Google.
+- Consegna su Google Drive reale, aggiornamento automatico del foglio delle idee a fine video, Canva (`/thumb-canva`, `/canva-visuals`).
 - `/channel-retention` e `/setup --google` con un account vero: provati i calcoli su grafici inventati e il comando con un canale finto.
 - `--long-video` a durata piena, 8-9 minuti: provato fino a 3 minuti e 10.
 - `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
 - TikTok con una chiave Apify.
-- Una serie A/B di più puntate e un video stickman più lungo di un minuto: completati un video cartoon di 63 secondi (senza voto del giudice) e uno a lavagna di 22 secondi (81/100), con tutti i controlli tecnici superati.
+- Una serie A/B di più puntate e un video stickman più lungo di un minuto: completati un video cartoon di 63 secondi e uno a lavagna di 22, con tutti i controlli tecnici superati. `/full-generation --style stickman-cartoon` non è mai stato eseguito dall'inizio alla fine.
 - `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.
-- `/cartoon-3d`: un video verticale completo di 60 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. Mai provato in 16:9.
+- Cartoon 3D: due video verticali completi, di 60 e 44 secondi, con tutti i controlli tecnici superati; il secondo, fatto con tutto il processo, ha preso 77/100. Quel processo era stato chiesto a parole: l'opzione `--style cartoon-3d` è stata aggiunta dopo e non è ancora stata eseguita. Mai provato in 16:9.
 - Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.
 - Linux su un PC vero, su processori Intel o AMD e su Debian. In un container Ubuntu 24.04 ARM si sono installati il plugin e i tre stili facoltativi, i test automatici sono passati ed è stato creato un video di 6 secondi con voce e musica. Lì non sono stati provati `/setup` e gli altri comandi dentro Claude, i video negli stili stickman, cutout e cartoon 3D e il giudice video.
 - `--format both`.

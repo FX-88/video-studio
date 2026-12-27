@@ -1,6 +1,6 @@
 ---
 name: stickman-builder
-description: Costruisce un video stickman, cutout o cartoon-3d da script e voce già pronti, fino al file finale verificato. Usato da full-generation con --style stickman, da stickman-video, cutout-video e cartoon-3d.
+description: Costruisce un video stickman, cutout o cartoon-3d da script e voce già pronti, fino al file finale verificato. Usato da full-generation con --style, da stickman-video, cutout-video e cartoon-3d.
 model: opus
 ---
 

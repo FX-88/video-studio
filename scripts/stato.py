@@ -5,15 +5,17 @@
   vs DATI stato fase CARTELLA NOME inizia|finita|fallita [--note "..."]
   vs DATI stato riprendi [CARTELLA] [--in lavori]     prima fase da fare dell'ultimo lavoro incompleto
   vs DATI stato log CARTELLA "scelta fatta e perché"
-  vs DATI stato argomenti                             argomenti già usati
+  vs DATI stato argomenti                             argomenti già usati, in questo computer
+  vs DATI stato ricorda CARTELLA ["argomento"]        segna l'argomento di un video fatto con un comando singolo (unisci lo fa già, con il nome della cartella)
 """
 import argparse
 import datetime
 import json
 import os
+import re
 from pathlib import Path
 
-from comune import esci, leggi_json, scrivi_json, sotto
+from comune import coda, esci, leggi_json, scrivi_json, sotto
 from consegna import cartella_nuova, slug
 
 FASI = ["argomento", "script", "voce", "video", "copertina_seo", "consegna"]
@@ -44,9 +46,25 @@ def nuovo(argomento: str, formato: str, durata: float, opzioni: str, base: Path)
     salva(c, {"argomento": argomento, "formato": formato, "durata": durata, "opzioni": opzioni.split(), "creato": adesso(),
               "fasi": {f: {"stato": "da fare", "tentativi": 0} for f in FASI}})
     (c / "log.md").write_text(f"# {argomento}\n\n", encoding="utf-8")
-    usati = leggi_json(registro()) if registro().exists() else []
-    scrivi_json(registro(), usati + [{"data": datetime.date.today().isoformat(), "argomento": argomento, "cartella": str(c)}])
+    ricorda(c, argomento)
     return c
+
+
+def ricorda(cartella: Path, argomento: str | None = None) -> dict:
+    """Un lavoro, una riga: video, parti e puntate valgono per la cartella che li contiene. Un argomento scritto a mano corregge quello ricavato dal nome."""
+    c = cartella.resolve()
+    while re.fullmatch(r"(video|part|parte)(-.+)?", c.name):
+        c = c.parent
+    with coda("topics"):
+        usati = leggi_json(registro()) if registro().exists() else []
+        r = next((x for x in usati if x["cartella"] == str(c)), None)
+        if r is None:
+            r = {"data": datetime.date.today().isoformat(), "argomento": argomento or re.sub(r"^\d{4}-\d\d-\d\d-", "", c.name).replace("-", " "), "cartella": str(c)}
+            usati.append(r)
+        elif argomento:
+            r["argomento"] = argomento
+        scrivi_json(registro(), usati)
+    return r
 
 
 def fase(cartella: Path, nome: str, azione: str, nota: str) -> dict:
@@ -97,6 +115,7 @@ def main():
     x = s.add_parser("riprendi"); x.add_argument("cartella", type=Path, nargs="?"); x.add_argument("--in", dest="base", type=Path, default=sotto(Path("."), "video-projects"))
     x = s.add_parser("log"); x.add_argument("cartella", type=Path); x.add_argument("testo")
     s.add_parser("argomenti")
+    x = s.add_parser("ricorda"); x.add_argument("cartella", type=Path); x.add_argument("argomento", nargs="?")
     a = p.parse_args()
     if a.cmd == "nuovo":
         r = {"cartella": str(nuovo(a.argomento, a.formato, a.durata, a.opzioni, a.base))}
@@ -107,6 +126,10 @@ def main():
     elif a.cmd == "log":
         annota(a.cartella, a.testo)
         r = {"ok": True}
+    elif a.cmd == "ricorda":
+        if not a.cartella.is_dir():
+            esci(f"manca {a.cartella}")
+        r = ricorda(a.cartella, a.argomento)
     else:
         r = leggi_json(registro()) if registro().exists() else []
     print(json.dumps(r, ensure_ascii=False, indent=2))

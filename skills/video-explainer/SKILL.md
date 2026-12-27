@@ -15,6 +15,7 @@ argument-hint: "[argomento o cartella con script.txt] [--lang it|en|es|fr|de|pt]
 3. `VS segmenti CARTELLA --format 9:16 --whole` (o `16:9`).
 4. Scrivi `scene/drawings.js` e `scene/seg-01.html` seguendo le sezioni 2, 3 e Suono di `/video-segments`.
 5. `VS render CARTELLA prova`, guarda il foglio, correggi, poi `VS render CARTELLA finale` e `VS unisci CARTELLA`.
+6. Memoria: `VS stato ricorda CARTELLA "argomento in una frase"`, poi "Video fatto" di `video-studio:ideas-save`: così non si ripete.
 
 Non usare `build-film.mjs` dell'originale: sceglierebbe una voce inglese e non farebbe le verifiche.
 
