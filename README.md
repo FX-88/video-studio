@@ -14,7 +14,7 @@ Four videos made with the plugin, from the script to the final edit: the first t
 
 <p align="center">
   <a href="docs/examples/lost-en.mp4"><img src="docs/examples/lost-en.jpg" height="300" alt="Vertical cartoon video about people who walk in circles, in English"></a>
-  <a href="docs/examples/solar-storm-en.mp4"><img src="docs/examples/solar-storm-en.jpg" height="300" alt="Vertical cartoon 3D video about the solar storm of 1859, in English"></a>
+  <a href="docs/examples/pythagoras-en.mp4"><img src="docs/examples/pythagoras-en.jpg" height="300" alt="Vertical cartoon 3D video about the Babylonian surveyors who used Pythagoras's formula before him, in English"></a>
   <a href="docs/examples/lightning-it.mp4"><img src="docs/examples/lightning-it.jpg" height="300" alt="Vertical video about lightning, in Italian"></a>
   <a href="docs/examples/ocean-it.mp4"><img src="docs/examples/ocean-it.jpg" height="300" alt="Horizontal video about the depth of the ocean, in Italian"></a>
 </p>
@@ -22,7 +22,7 @@ Four videos made with the plugin, from the script to the final edit: the first t
 | Video | Style | Format | Length |
 |---|---|---|---|
 | [Why do lost people walk in circles?](docs/examples/lost-en.mp4) | stickman cartoon: `/stickman-video --style cartoon` | 9:16 | 63 seconds |
-| [The solar storm of 1859](docs/examples/solar-storm-en.mp4) | cartoon 3D: `/cartoon-3d` | 9:16 | 60 seconds |
+| [The formula older than Pythagoras](docs/examples/pythagoras-en.mp4) | cartoon 3D: `/cartoon-3d` | 9:16 | 32 seconds |
 | [How hot is lightning?](docs/examples/lightning-it.mp4) (Italian) | default, `teded-editorial-cutout` | 9:16 | 42 seconds |
 | [How deep is the ocean?](docs/examples/ocean-it.mp4) (Italian) | default, `kurzgesagt-cosmos` | 16:9 | 2 minutes 47 |
 
@@ -405,10 +405,10 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 - TikTok with an Apify key.
 - An A/B series with several episodes, and a stickman video longer than a minute: a 63-second cartoon video and a 22-second whiteboard one were completed, with all technical checks passed. `/full-generation --style stickman-cartoon` has never been run from start to finish.
 - `/cutout-video`: one complete 31-second vertical video, with all technical checks passed but no judge's score. In 16:9 only a sample scene.
-- Cartoon 3D: four complete vertical videos, from 44 to 60 seconds, with all technical checks passed. The third came out bare, so since version 0.14 the preview reports too few shots, too few characters and empty backgrounds; the fourth, made with that version and `/full-generation --style cartoon-3d`, was judged good enough to publish. Never tried in 16:9.
+- Cartoon 3D: five complete vertical videos, from 32 to 60 seconds, with all technical checks passed. The third came out bare, so since version 0.14 the preview reports too few shots, too few characters and empty backgrounds; the fourth, made with that version and `/full-generation --style cartoon-3d`, was judged good enough to publish; so was the fifth, made with 1.0.0. Never tried in 16:9.
 - `--hd-assets`: tried on two silent scenes, 15 seconds in all, prepared for the comparison, with only 13.6 of the 42 MB downloaded. No complete video has been made with it.
 - The ready-made cartoon 3D objects: about 30 of the 210 were used in a complete video. The others have only been seen in still images, and the pigeon in a silent 10-second clip.
-- The weight of the cartoon 3D characters (steps, carrying, pushing, jumping, falling, whole-body emotions): tried in two silent clips, 23 seconds in all, and on one scene of an existing video, not yet in a complete one. The same goes for the 29 costumes, most of them seen only in still images.
+- The weight of the cartoon 3D characters (steps, carrying, pushing, jumping, falling, whole-body emotions): holding and carrying things worked in a complete video; walking, jumping, pushing and falling were mostly seen in silent clips. Of the 34 costumes five were used in that video, the others mostly in still images.
 - The script rules and the higher vertical subtitles of version 0.13: tried in one complete video, in the cartoon 3D style. The other styles have not been seen with the new subtitles.
 - Complete videos in Spanish, French, German and Portuguese: only the voice was tested.
 - Linux on a real PC, on Intel or AMD processors and on Debian. In an Ubuntu 24.04 ARM container the plugin and all three optional styles installed, the automatic tests passed and a 6-second video was made with voice and music. Not tried there: `/setup` and the other commands inside Claude, videos in the stickman, cutout and cartoon 3D styles, the video judge.

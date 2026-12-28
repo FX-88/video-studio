@@ -14,7 +14,7 @@ Quattro video fatti con il plugin, dallo script al montaggio finale: i primi due
 
 <p align="center">
   <a href="docs/examples/lost-en.mp4"><img src="docs/examples/lost-en.jpg" height="300" alt="Video cartoon verticale su chi si perde e cammina in cerchio, in inglese"></a>
-  <a href="docs/examples/solar-storm-en.mp4"><img src="docs/examples/solar-storm-en.jpg" height="300" alt="Video cartoon 3D verticale sulla tempesta solare del 1859, in inglese"></a>
+  <a href="docs/examples/pythagoras-en.mp4"><img src="docs/examples/pythagoras-en.jpg" height="300" alt="Video cartoon 3D verticale sugli agrimensori babilonesi che usavano la formula di Pitagora prima di lui, in inglese"></a>
   <a href="docs/examples/lightning-it.mp4"><img src="docs/examples/lightning-it.jpg" height="300" alt="Video verticale sul fulmine, in italiano"></a>
   <a href="docs/examples/ocean-it.mp4"><img src="docs/examples/ocean-it.jpg" height="300" alt="Video orizzontale sulla profondità dell'oceano, in italiano"></a>
 </p>
@@ -22,7 +22,7 @@ Quattro video fatti con il plugin, dallo script al montaggio finale: i primi due
 | Video | Stile | Formato | Durata |
 |---|---|---|---|
 | [Perché chi si perde cammina in cerchio?](docs/examples/lost-en.mp4) (inglese) | stickman cartoon: `/stickman-video --style cartoon` | 9:16 | 63 secondi |
-| [La tempesta solare del 1859](docs/examples/solar-storm-en.mp4) (inglese) | cartoon 3D: `/cartoon-3d` | 9:16 | 60 secondi |
+| [La formula più vecchia di Pitagora](docs/examples/pythagoras-en.mp4) (inglese) | cartoon 3D: `/cartoon-3d` | 9:16 | 32 secondi |
 | [Quanto è caldo un fulmine?](docs/examples/lightning-it.mp4) | predefinito, `teded-editorial-cutout` | 9:16 | 42 secondi |
 | [Quanto è profondo l'oceano?](docs/examples/ocean-it.mp4) | predefinito, `kurzgesagt-cosmos` | 16:9 | 2 minuti e 47 |
 
@@ -403,10 +403,10 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - TikTok con una chiave Apify.
 - Una serie A/B di più puntate e un video stickman più lungo di un minuto: completati un video cartoon di 63 secondi e uno a lavagna di 22, con tutti i controlli tecnici superati. `/full-generation --style stickman-cartoon` non è mai stato eseguito dall'inizio alla fine.
 - `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.
-- Cartoon 3D: quattro video verticali completi, da 44 a 60 secondi, con tutti i controlli tecnici superati. Il terzo è uscito spoglio, quindi dalla versione 0.14 la prova segnala poche inquadrature, pochi personaggi e sfondi vuoti; il quarto, fatto con quella versione e `/full-generation --style cartoon-3d`, è stato giudicato pubblicabile. Mai provato in 16:9.
+- Cartoon 3D: cinque video verticali completi, da 32 a 60 secondi, con tutti i controlli tecnici superati. Il terzo è uscito spoglio, quindi dalla versione 0.14 la prova segnala poche inquadrature, pochi personaggi e sfondi vuoti; il quarto, fatto con quella versione e `/full-generation --style cartoon-3d`, è stato giudicato pubblicabile; anche il quinto, fatto con la 1.0.0. Mai provato in 16:9.
 - `--hd-assets`: provato su due scene mute, 15 secondi in tutto, preparate per il confronto, scaricando solo 13,6 dei 42 MB. Nessun video completo è ancora stato fatto così.
 - Gli oggetti pronti del cartoon 3D: circa 30 su 210 sono stati usati in un video completo. Gli altri sono stati visti solo in immagini ferme, e il piccione in una clip muta di 10 secondi.
-- Il peso dei personaggi del cartoon 3D (passi, oggetti portati e spinti, salti, cadute, emozioni di tutto il corpo): provato in due clip mute, 23 secondi in tutto, e su una scena di un video esistente, non ancora in un video completo. Lo stesso vale per i 29 costumi, visti quasi tutti solo in immagini ferme.
+- Il peso dei personaggi del cartoon 3D (passi, oggetti portati e spinti, salti, cadute, emozioni di tutto il corpo): tenere e portare oggetti ha funzionato in un video completo; camminate, salti, spinte e cadute sono state viste soprattutto in clip mute. Dei 34 costumi cinque sono stati usati in quel video, gli altri quasi solo in immagini ferme.
 - Le regole degli script e i sottotitoli verticali più alti della versione 0.13: provati in un video completo, in stile cartoon 3D. Gli altri stili non sono ancora stati visti con i sottotitoli nuovi.
 - Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.
 - Linux su un PC vero, su processori Intel o AMD e su Debian. In un container Ubuntu 24.04 ARM si sono installati il plugin e i tre stili facoltativi, i test automatici sono passati ed è stato creato un video di 6 secondi con voce e musica. Lì non sono stati provati `/setup` e gli altri comandi dentro Claude, i video negli stili stickman, cutout e cartoon 3D e il giudice video.

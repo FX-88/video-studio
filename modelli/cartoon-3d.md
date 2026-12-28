@@ -83,10 +83,12 @@ scosse={[{ f: 90, forza: 0.7 }]}                                            // l
 
 `vestito: O.costume("cavaliere", { build: "tall", mantello: "#8e2430", stemma: "#c8302a" })`. **In una storia del passato, o con un mestiere riconoscibile, tutti i personaggi hanno il costume giusto**: giacca e cravatta solo dall'Ottocento in poi. Il secondo argomento cambia quello che serve: `jacket` è il colore principale, poi `build`, `hair`, `beard`, `moustache`, `glasses`, `skin`; `mantello: colore` si aggiunge a qualunque costume (stoffa, gonne e mantelli si muovono da soli) e `stemma` colora croce, fascia o piuma.
 
-- **Antichità**: cavernicolo, egizio, faraone, oplita (greco), senatore (toga), legionario.
+- **Antichità**: cavernicolo, babilonese, agrimensore (Mesopotamia, con la tavoletta), egizio, faraone, greco (filosofo in tunica), oplita (soldato greco), senatore (toga), legionario.
 - **Medioevo**: vichingo, cavaliere (armatura completa), crociato (cotta di maglia), re, regina, monaco, contadino, samurai.
-- **Dal Cinquecento all'Ottocento**: conquistador, moschettiere, pirata, nobile (parrucca), napoleonico, peste (medico col becco: copre la faccia, quindi niente emozioni), cowboy.
+- **Dal Cinquecento all'Ottocento**: conquistador, moschettiere, pirata, nobile (parrucca), napoleonico, peste (medico col becco: copre la faccia, quindi niente emozioni), cowboy, archeologo (casco coloniale), scavatore (turbante e veste).
 - **Novecento e oggi**: soldato (prima guerra mondiale), fante (seconda), aviatore, astronauta, scienziato, cuoco, operaio, pompiere.
+
+**Carnagione** di ogni personaggio, con o senza costume: `carnagione: "porcellana" | "chiara" | "rosata" | "olivastra" | "dorata" | "ambrata" | "bruna" | "scura" | "ebano"`, ad esempio `O.costume("cavaliere", { carnagione: "olivastra" })` o `{ jacket: "#2f8f83", ..., carnagione: "bruna" }`. Senza, il viso è porcellana, tranne nei costumi che ne hanno già una. Colora il viso e, dove il costume li scopre, braccia, gambe e petto. Sceglila in base a luogo ed epoca della storia o, per una persona reale, al suo aspetto noto; in un gruppo variala, come succede davvero, e non legarla mai al ruolo di buono o cattivo.
 
 Un popolo o un mestiere che manca si ricava dal più vicino cambiando i colori, solo se è credibile; altrimenti usa un `vestito` normale. **Armi e attrezzi in mano** sono oggetti della scena: `oggetti: [{ nome: "spada", modo: "porta", mani: "R" }, { nome: "scudo", modo: "porta", mani: "L" }]`; senza `da` li ha in mano dal primo fotogramma. Con `L` e `R` si intende la sinistra e la destra di chi guarda.
 

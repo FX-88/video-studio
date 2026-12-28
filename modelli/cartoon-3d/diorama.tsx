@@ -14,7 +14,7 @@ import { Card, SU } from "./kit3d/chars";
 import { LensBlur } from "./kit3d/lensblur";
 import { type Beat, rigPose, type Word } from "./kit3d/rig";
 import { CHAR } from "./kit3d/shade";
-import { type Panno, type Vestito, vesti } from "./costumi";
+import { conPelle, type Panno, type Vestito, vesti } from "./costumi";
 import { type Azione, camminata, conEmozioni, fatica, type Gambe, moto, muoviTenuta, nelDisegno, type Presa, prese, raggiungi, sospesi, type Tenuta } from "./peso";
 import { carica, luceVera, stato } from "./risorse";
 import { bodyFront, type Expr, frontRig, type FrontOpts, INK, type Outfit, Pen } from "./kit3d/toon";
@@ -86,7 +86,7 @@ const macchia = () => { if (MACCHIA) return MACCHIA; const c = document.createEl
 class Carta extends Card {
   liscia: boolean; ombra: THREE.Mesh; pugni: THREE.Mesh[];
   constructor(m: THREE.Object3D, o: Vestito, stoffa?: "quilt" | "studs") {
-    super(m, o, stoffa ?? "quilt"); this.liscia = !stoffa; this.mesh.rotation.order = "YXZ"; this.mesh.userData.carta = true;
+    super(m, conPelle(o), stoffa ?? "quilt"); this.liscia = !stoffa; this.mesh.rotation.order = "YXZ"; this.mesh.userData.carta = true;
     this.ombra = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.85).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: macchia(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.add(this.ombra);
     this.pugni = [0, 1].map(() => { const p = new THREE.Mesh(new THREE.SphereGeometry(5.8 * frontRig(o).u * SU, 18, 14), new THREE.MeshBasicMaterial({ color: INK })); p.visible = false; m.add(p); return p; });
   }

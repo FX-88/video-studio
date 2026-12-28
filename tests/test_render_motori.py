@@ -46,6 +46,9 @@ class Motori(unittest.TestCase):
         elenco = (RADICE / "modelli/cartoon-3d.md").read_text(encoding="utf-8").split("## Costumi")[1].split("Un popolo o un mestiere")[0]
         voci = {re.sub(r"\(.*", "", v).strip() for r in elenco.splitlines() if r.startswith("- **") for v in re.sub(r"\([^)]*\)", "", r.split("**:")[1]).strip(" .").split(",")}
         self.assertEqual(voci, esistono)
+        testo = (RADICE / "modelli/cartoon-3d/costumi.ts").read_text(encoding="utf-8")
+        tinte = re.findall(r'(\w+): "#', testo.split("export const CARNAGIONI = {")[1].split("}")[0])
+        self.assertEqual(re.findall(r'"(\w+)"', (RADICE / "modelli/cartoon-3d.md").read_text(encoding="utf-8").split("`carnagione: ")[1].split("`")[0]), tinte)
 
     def test_le_espressioni_descritte_sono_quelle_del_motore(self):
         toon = (RADICE / "vendor/cartoon-3d/skills/cartoon-3d-short/templates/diorama/toon.ts").read_text(encoding="utf-8")
