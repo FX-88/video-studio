@@ -6,6 +6,7 @@
   vs DATI stato riprendi [CARTELLA] [--in lavori]     prima fase da fare dell'ultimo lavoro incompleto
   vs DATI stato log CARTELLA "scelta fatta e perché"
   vs DATI stato argomenti                             argomenti già usati, in questo computer
+  vs DATI stato dimentica "parole"|all                libera gli argomenti che contengono quelle parole, o tutti; il vecchio elenco resta in topics-backup.json
   vs DATI stato ricorda CARTELLA ["argomento"]        segna l'argomento di un video fatto con un comando singolo (unisci lo fa già, con il nome della cartella)
 """
 import argparse
@@ -67,6 +68,21 @@ def ricorda(cartella: Path, argomento: str | None = None) -> dict:
     return r
 
 
+def dimentica(parole: str) -> dict:
+    """Toglie argomenti dalla memoria, non i video. Con parole che ne trovano più di uno non toglie nulla: chi chiama deve scegliere."""
+    with coda("topics"):
+        usati = leggi_json(registro()) if registro().exists() else []
+        via = usati if parole.strip().lower() == "all" else [x for x in usati if parole.strip() and parole.strip().lower() in x["argomento"].lower()]
+        if len(via) > 1 and via is not usati:
+            esci("più argomenti contengono queste parole, scrivi quello giusto: " + "; ".join(x["argomento"] for x in via))
+        if via:
+            riserva = registro().with_name("topics-backup.json")
+            vecchi = leggi_json(riserva) if riserva.exists() else []
+            scrivi_json(riserva, [x for x in vecchi if x not in usati] + usati)  # mai perdere quelli liberati prima
+            scrivi_json(registro(), [x for x in usati if x not in via])
+    return {"liberati": [x["argomento"] for x in via], "restano": len(usati) - len(via)}
+
+
 def fase(cartella: Path, nome: str, azione: str, nota: str) -> dict:
     s = leggi_json(cartella / "state.json")
     if nome not in FASI:
@@ -115,6 +131,7 @@ def main():
     x = s.add_parser("riprendi"); x.add_argument("cartella", type=Path, nargs="?"); x.add_argument("--in", dest="base", type=Path, default=sotto(Path("."), "video-projects"))
     x = s.add_parser("log"); x.add_argument("cartella", type=Path); x.add_argument("testo")
     s.add_parser("argomenti")
+    x = s.add_parser("dimentica"); x.add_argument("parole")
     x = s.add_parser("ricorda"); x.add_argument("cartella", type=Path); x.add_argument("argomento", nargs="?")
     a = p.parse_args()
     if a.cmd == "nuovo":
@@ -126,6 +143,8 @@ def main():
     elif a.cmd == "log":
         annota(a.cartella, a.testo)
         r = {"ok": True}
+    elif a.cmd == "dimentica":
+        r = dimentica(a.parole)
     elif a.cmd == "ricorda":
         if not a.cartella.is_dir():
             esci(f"manca {a.cartella}")

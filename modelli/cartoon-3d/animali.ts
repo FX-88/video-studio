@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { blocco, materiale, metti } from "./diorama";
 import { fbm, rng } from "./kit3d/tex";
-import { asta, G, gruppo, liscio, lucido, palla, sella as faiSella, tubo, v3 } from "./oggetti";
+import { asta, disegnata, G, gruppo, liscio, lucido, palla, sella as faiSella, tubo, v3 } from "./oggetti";
 
 const materialeAnimali = (c: string) => materiale(c, { roughness: 0.7 });
 const blocco2 = (d: THREE.Object3D, w: number, h: number, p: number, m: THREE.Material, x: number, y: number, z: number) => blocco(d, w, h, p, m, x, y, z, 0.005);
@@ -100,4 +100,94 @@ export const gatto = (dove: Dove, { manto = "#c98a4a", tigrato = true, petto = "
   const f = pelle(["gatto", manto, tigrato, petto, posa].join(), V, ossa, 0.0031, 0.019, ([x, y, z], b, t) => { t.copy(b); if (tigrato) { const testa = x > 0.15 + T[0] && y > 0.255, coda = sed ? y < 0.036 && z > 0.03 : x < -0.19, n = fbm(x * 26 + 40, y * 22 + z * 14 + 40, 2, 7) - 0.5, s = testa ? Math.sin(z * 330 + n * 3) * liscio(0.292, 0.318, y) : coda ? Math.sin((y + x * (sed ? 1 : 0.3)) * 230 + n * 2) : Math.sin((sed ? y * 1.1 + x * 0.2 : x) * 215 + n * 9 + Math.abs(z) * 40) * liscio(sed ? 0.03 : 0.045, sed ? 0.09 : 0.11, y), chiaro = liscio(0.25, 0.6, b.r + b.g + b.b - 0.95); t.lerp(sc, liscio(0.18, 0.62, s) * 0.8 * (1 - 0.8 * chiaro)); } t.multiplyScalar(0.86 + 0.3 * fbm(x * 20 + 20, y * 20 + z * 12 + 20, 3, 5)); }, 21000, 0.0105), { b, appeso } = corpo(g, f, ossa, 0.75);
   appeso("testa", (k) => { const q = gruppo(k, "muso", { x: T[0], y: T[1] }); for (const s of [-1, 1]) { occhio(q, f.fuori(0.221 + T[0], 0.301 + T[1]), [0.221, 0.301], 0.0135, occhi, "fessura", s, 0.85); const or = new THREE.Shape(); or.moveTo(-0.019, 0); or.quadraticCurveTo(-0.014, 0.03, 0.002, 0.048); or.quadraticCurveTo(0.017, 0.028, 0.02, 0); or.closePath(); const e = gruppo(q, "orecchio", { x: 0.186, y: 0.322, z: s * 0.03 }); e.rotation.set(s * 0.32, Math.PI / 2 - s * 0.35, -s * 0.12); const cur = (gg: THREE.BufferGeometry, p: number) => { const a = gg.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, a.getZ(i) - (1 - (a.getX(i) / 0.02) ** 2) * p * (1 - a.getY(i) / 0.06)); gg.computeVertexNormals(); return gg; }; const fuori = metti(e, cur(new THREE.ExtrudeGeometry(or, { depth: 0.0015, bevelEnabled: true, bevelSize: 0.0016, bevelThickness: 0.0016, bevelSegments: 2, curveSegments: 14 }), 0.011), materialeAnimali(manto)); void fuori; const dn = metti(e, cur(new THREE.ShapeGeometry(or, 14).scale(0.72, 0.8, 1).translate(0, 0.003, 0.0045), 0.011), materialeAnimali("#e8b4a4")); (dn.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide; for (let i = 0; i < 6; i++) metti(q, tubo(new THREE.CatmullRomCurve3([v3(0.244, 0.275 - i * 0.0024, s * 0.013), v3(0.246, 0.279 - i * 0.005, s * 0.04), v3(0.232, 0.279 - i * 0.009, s * 0.075)]), (t) => 0.00055 * (1.1 - t), 10, 5), new THREE.MeshBasicMaterial({ color: "#f4efe6" })); for (const w of [materialeAnimali("#5a3a34")]) metti(q, tubo(new THREE.CatmullRomCurve3([v3(0.2565, 0.274, 0), v3(0.254, 0.267, s * 0.0015), v3(0.248, 0.264, s * 0.008), v3(0.238, 0.266, s * 0.015)]), () => 0.0008, 14, 6), w); } const n = palla(q, 0.0058, lucido("#d9837f", 0.35), 0.2565, 0.2815, 0); n.scale.set(0.7, 0.75, 1.2); });
   const va = avanza(g, o, vel ?? { fermo: 0, cammina: 0.55, corre: 2.4 }[andatura]); g.userData.muovi = (q: number) => { const c1 = Math.sin(q * 0.07), c2 = Math.sin(q * 0.07 - 1), c3 = Math.sin(q * 0.07 - 2); if (sed) { b.coda3.rotation.y = 0.35 * c3; } else { b.coda.rotation.x = 0.12 * c1; b.coda2.rotation.x = 0.25 * c2; b.coda3.rotation.x = 0.4 * c3; } b.testa.rotation.y = 0.28 * Math.sin(q * 0.024); b.testa.rotation.x = 0.06 * Math.sin(q * 0.031); if (sed || andatura === "fermo") return; const c = andatura === "corre", w = cammina(b, q, c ? 2.8 : 1.4, c ? 0.7 : 0.4, c); b.corpo.position.y = 0.2 + (c ? 0.012 : 0.003) * Math.sin(w * 2); b.corpo.rotation.z = c ? 0.09 * Math.sin(w) : 0; va(q); }; g.userData.muovi(0); return g;
+};
+
+/** Penna in un piano (a, b): radice, verso (radianti), lunghezza, mezza larghezza, quanto sta sopra le altre. punta: colore dell'ultimo tratto, da "da" (0-1) in poi. */
+type Penna = { a: number; b: number; verso: number; l: number; w: number; su: number; c: string; punta?: string; da?: number };
+const BARBE = () => disegnata("barbe", () => { const c = document.createElement("canvas"); c.width = 128; c.height = 256; const g = c.getContext("2d")!; g.fillStyle = "#808080"; g.fillRect(0, 0, 128, 256); for (let y = -70; y < 256; y += 5) for (const s of [-1, 1]) { g.strokeStyle = y % 2 ? "#5c5c5c" : "#a0a0a0"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(64, y); g.lineTo(64 + s * 64, y + 62); g.stroke(); } g.fillStyle = "#e8e8e8"; g.fillRect(61, 0, 6, 256); return c; }, false);
+/** Un ventaglio di penne in una sola maglia. piano: porta (a, b, altezza) nello spazio. */
+const penne = (k: Dove, elenco: Penna[], piano: (a: number, b: number, su: number) => THREE.Vector3, seme = 5) => {
+  const P: number[] = [], C: number[] = [], U: number[] = [], I: number[] = [], r = rng(seme), c = new THREE.Color(), p2 = new THREE.Color(), N = 12, M = 4;
+  for (const e of elenco) {
+    const o = P.length / 3, tono = 0.93 + r() * 0.14, ca = Math.cos(e.verso), sa = Math.sin(e.verso);
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) {
+      const s = 1 - (1 - i / N) ** 1.35, t = (j / M) * 2 - 1, tondo = s < 0.72 ? 1 : Math.sqrt(Math.max(0, 1 - ((s - 0.72) / 0.28) ** 2)), w = e.w * Math.min(1, 0.45 + s * 2.2) * tondo * t, l = e.l * s;
+      piano(e.a + ca * l - sa * w, e.b + sa * l + ca * w, e.su + e.w * 0.09 * (1 - t * t) + e.l * 0.012 * s).toArray(P, P.length);
+      c.set(e.c); if (e.punta) c.lerp(p2.set(e.punta), liscio(-0.05, 0.05, s - (e.da ?? 0.75)));
+      c.multiplyScalar(tono * (0.8 + 0.2 * liscio(0, 0.35, s)) * (Math.abs(t) > 0.9 || i === N ? 1.14 : t === 0 ? 0.9 : 1)); C.push(c.r, c.g, c.b); U.push((t + 1) / 2, s * Math.max(1, e.l / e.w / 5));
+      if (i && j) { const q = o + i * (M + 1) + j; I.push(q - M - 2, q - 1, q, q - M - 2, q, q - M - 1); }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+  return metti(k, g, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.62, bumpMap: BARBE(), bumpScale: 0.5 }));
+};
+/** Piccione, alto 0.29. azione: "fermo" (si guarda intorno a scatti), "cammina" (con la testa che va avanti a colpi), "becca" a terra, "vola" (y resta l'altezza dei piedi). fase: numero diverso per ognuno, così non si muovono insieme. */
+export const piccione = (dove: Dove, { colore = "#8b96a6", azione = "fermo", fase = 0, vel, ...o }: Posto & { colore?: string; azione?: "fermo" | "cammina" | "becca" | "vola"; fase?: number; vel?: number } = {}) => {
+  const g = G(dove, "piccione", o), vola = azione === "vola", tinta = (k: number, verso = "#ffffff", q = 0) => `#${new THREE.Color(colore).multiplyScalar(k).lerp(new THREE.Color(verso), q).getHexString()}`;
+  const M = colore, capo = tinta(0.5), chiaro = tinta(1.08, "#ffffff", 0.06), nero = tinta(0.13), rosa = "#c4505a", ANCA: P3 = [0, 0.125, 0.03], CAV: P3 = [-0.022, 0.068, 0.033], PIE: P3 = [0.008, 0.01, 0.034];
+  const V: Volume[] = [
+    { o: "corpo", a: [0.042, 0.152, 0], b: [-0.03, 0.15, 0], r: 0.059, q: 0.055, c: M, pelo: 1 }, { o: "corpo", a: [-0.03, 0.15, 0], b: [-0.115, 0.142, 0], r: 0.053, q: 0.021, c: M, pelo: 1 }, { o: "corpo", a: [0.062, 0.168, 0], b: [0.048, 0.138, 0], r: 0.047, q: 0.05, c: M, pelo: 1 },
+    { o: "collo", a: [0.064, 0.186, 0], b: [0.088, 0.226, 0], r: 0.041, q: 0.028, c: capo, pelo: 0.9 }, { o: "collo2", a: [0.088, 0.226, 0], b: [0.1, 0.262, 0], r: 0.028, q: 0.022, c: capo, pelo: 0.7 },
+    { o: "testa", a: [0.1, 0.273, 0], b: [0.114, 0.272, 0], r: 0.0225, q: 0.0205, c: capo, pelo: 0.35 }, { o: "testa", a: [0.118, 0.269, 0], b: [0.133, 0.264, 0], r: 0.0165, q: 0.0095, c: capo, pelo: 0.15 },
+    ...due([{ o: "coscia", a: [0.002, 0.125, 0.03], b: [-0.017, 0.076, 0.033], r: 0.032, q: 0.0105, c: M, pelo: 0.8 }])];
+  const ossa: Osso[] = [{ n: "corpo", p: [0, 0.14, 0] }, { n: "collo", di: "corpo", p: [0.055, 0.172, 0] }, { n: "collo2", di: "collo", p: [0.086, 0.222, 0] }, { n: "testa", di: "collo2", p: [0.1, 0.262, 0] }, ...ossaDue([{ n: "coscia", p: ANCA }, { n: "gamba", di: "coscia*", p: CAV }, { n: "piede", di: "gamba*", p: PIE }])];
+  const verde = new THREE.Color("#2a7d66"), viola = new THREE.Color("#6d4a7c");
+  const f = pelle("piccione" + colore, V, ossa, 0.0024, 0.024, ([x, y, z], b, t) => { // collo cangiante: verde sopra, viola verso il petto
+    const lungo = (x - 0.055) * 0.42 + (y - 0.172) * 0.9, n = fbm(x * 60 + 30, y * 60 + z * 50 + 30, 3, 5); t.copy(b);
+    const k = liscio(-0.012, 0.008, lungo + (n - 0.5) * 0.02) * (1 - liscio(0.058, 0.074, lungo)); t.lerp(verde, k * 0.8 * liscio(0.012, 0.04, lungo + (n - 0.5) * 0.03)); t.lerp(viola, k * 0.75 * (1 - liscio(0.004, 0.036, lungo + (n - 0.5) * 0.03)));
+    t.multiplyScalar(0.82 + 0.34 * n); }, 30000, 0.0042), { b, appeso } = corpo(g, f, ossa, 0.55);
+  appeso("testa", (k) => {
+    for (const s of [-1, 1]) { occhio(k, f.fuori(0.114, 0.276) - 0.0015, [0.114, 0.276], 0.006, "#e8641c", "tonda", s, 0.12); const c = palla(k, 0.0048, materialeAnimali("#f3ede4"), 0.1405, 0.2718, s * 0.0028); c.scale.set(1.45, 0.62, 0.8); c.rotation.z = -0.35; }
+    const corno = lucido("#3b3a40", 0.45); metti(k, tubo(new THREE.CatmullRomCurve3([v3(0.134, 0.2675, 0), v3(0.148, 0.2665, 0), v3(0.158, 0.2625, 0), v3(0.1625, 0.2565, 0)]), (t) => 0.0056 * (1 - t) ** 0.6 + 0.0006, 20, 12), corno); metti(k, tubo(new THREE.CatmullRomCurve3([v3(0.132, 0.2625, 0), v3(0.146, 0.2622, 0), v3(0.1575, 0.2588, 0)]), (t) => 0.0042 * (1 - t) ** 0.6 + 0.0005, 14, 10), corno);
+  });
+  // ali chiuse: file di penne stese sul fianco, quelle davanti sopra quelle dietro
+  const fianco = (s: number) => (x: number, y: number, su: number) => { const q = [[0.075, 0.034], [0.045, 0.058], [0, 0.064], [-0.05, 0.057], [-0.1, 0.036], [-0.15, 0.019], [-0.2, 0.012]], i = Math.max(0, Math.min(5, q.findIndex(([v]) => v <= x) - 1)), t = Math.max(0, Math.min(1, (q[i][0] - x) / (q[i][0] - q[i + 1][0]))), largo = q[i][1] + (q[i + 1][1] - q[i][1]) * (t * t * (3 - 2 * t) * 0.4 + t * 0.6), v = (y - 0.152) / 0.068; return v3(x, y, s * (largo * Math.sqrt(Math.max(0.12, 1 - v * v * 0.85)) + su)); };
+  const fila = (n: number, fai: (t: number, i: number) => Penna): Penna[] => Array.from({ length: n }, (_, i) => fai(n > 1 ? i / (n - 1) : 0, i));
+  const scure = tinta(0.36), chiuse: Penna[] = [
+    ...fila(6, (t) => ({ a: -0.02 - t * 0.01, b: 0.134 + t * 0.018, verso: Math.PI - 0.06 + t * 0.03, l: 0.155 - t * 0.03, w: 0.0085, su: 0.0005 + t * 0.0012, c: scure })),
+    ...fila(9, (t) => ({ a: 0.0 - 0.012 * Math.sin(t * 3), b: 0.118 + t * 0.075, verso: Math.PI + 0.02 + (t - 0.4) * 0.28, l: 0.088 + 0.012 * t, w: 0.0098, su: 0.003 + t * 0.001, c: chiaro, punta: nero, da: 0.72 })),
+    ...fila(9, (t) => ({ a: 0.012 - 0.008 * Math.sin(t * 3), b: 0.116 + t * 0.077, verso: Math.PI + (t - 0.4) * 0.28, l: 0.06, w: 0.0098, su: 0.0048 + t * 0.001, c: chiaro, punta: nero, da: 0.74 })),
+    ...[0, 1, 2, 3].flatMap((r) => fila(8 - (r > 1 ? 1 : 0), (t) => ({ a: 0.022 + r * 0.013 - 0.006 * Math.sin(t * 3), b: 0.119 + r * 0.004 + t * (0.072 - r * 0.008), verso: Math.PI + (t - 0.4) * 0.35, l: 0.04 - r * 0.005, w: 0.0092 - r * 0.0009, su: 0.0064 + r * 0.0009 + t * 0.0008, c: chiaro }))),
+    ...[0, 1].flatMap((r) => fila(9 - r * 2, (t) => ({ a: 0.066 + r * 0.007 - 0.022 * (2 * t - 1) ** 2, b: 0.13 + r * 0.004 + t * (0.055 - r * 0.008), verso: Math.PI + (t - 0.4) * 0.6, l: 0.022, w: 0.0058, su: 0.0095 - r * 0.0005, c: tinta(1.06 - r * 0.05) })))];
+  const coda = appeso("corpo", (k) => { penne(k, fila(12, (t) => ({ a: 0, b: 0, verso: Math.PI + (t - 0.5) * (vola ? 1.5 : 0.3), l: 0.118, w: 0.0115, su: 0.004 * Math.sin(t * Math.PI), c: tinta(0.85), punta: nero, da: 0.76 })), (a, c, su) => v3(-0.1 + a, 0.145 + a * 0.12 + su - c * c * 1.5, c)); });
+  // ali aperte: braccio e mano, con le remiganti a ventaglio
+  const ali = [-1, 1].map((s) => { const k = appeso("corpo", (q) => { if (!vola) penne(q, chiuse, fianco(s), 7 + s); }); if (!vola) return null;
+    const dentro = gruppo(k, "ala", { x: 0.045, y: 0.178, z: s * 0.036 }), fuori = gruppo(dentro, "polso", { x: 0.02, z: s * 0.13 }), piano = (a: number, c: number, su: number) => v3(a, su - a * a * 1.2, s * c), osso = materialeAnimali(chiaro);
+    penne(dentro, [...fila(11, (t) => ({ a: -0.01 + t * 0.02, b: -0.01 + t * 0.14, verso: Math.PI - t * 0.12, l: 0.125 - t * 0.008, w: 0.0115, su: t * 0.0015, c: tinta(1.05), punta: nero, da: 0.8 })), ...[0, 1, 2].flatMap((r) => fila(11, (t) => ({ a: 0.0 + r * 0.004 + t * 0.02, b: -0.01 + t * 0.14, verso: Math.PI - t * 0.08, l: 0.08 - r * 0.022, w: 0.0105, su: 0.003 + r * 0.0022 + t * 0.001, c: chiaro, ...(r ? {} : { punta: nero, da: 0.76 }) })))], piano, 9);
+    penne(fuori, [...fila(10, (t) => ({ a: -0.002 - t * 0.004, b: t * 0.07, verso: Math.PI - 0.12 - t * 1.28, l: 0.12 + 0.045 * Math.sin(t * 2.4), w: 0.0115 - t * 0.002, su: t * 0.0015, c: tinta(0.75), punta: scure, da: 0.55 })), ...[0, 1].flatMap((r) => fila(8, (t) => ({ a: 0.001, b: t * 0.066, verso: Math.PI - 0.1 - t * 1.05, l: 0.062 - r * 0.024, w: 0.0095, su: 0.003 + r * 0.0022 + t * 0.001, c: chiaro })))], piano, 11);
+    metti(dentro, tubo(new THREE.CatmullRomCurve3([v3(-0.012, -0.002, -s * 0.02), v3(-0.002, 0, s * 0.05), v3(0.02, 0, s * 0.13)]), (t) => 0.013 - t * 0.0065, 16, 12), osso); metti(fuori, tubo(new THREE.CatmullRomCurve3([v3(0, 0, 0), v3(0.002, 0, s * 0.04), v3(-0.006, 0, s * 0.078)]), (t) => 0.0066 - t * 0.004, 12, 10), osso);
+    return { dentro, fuori, s }; });
+  // zampe: tarso a squame, tre dita davanti e una dietro, con le unghie
+  const pelleZampa = materialeAnimali(rosa), unghia = lucido("#2c2628", 0.4);
+  for (const [n, s] of [["D", 1], ["S", -1]] as const) {
+    appeso("gamba" + n, (k) => { metti(k, tubo(new THREE.CatmullRomCurve3([v3(CAV[0] + 0.003, 0.077, s * CAV[2]), v3(CAV[0], CAV[1], s * CAV[2]), v3(-0.006, 0.038, s * 0.0335), v3(PIE[0], PIE[1], s * PIE[2])]), (t) => 0.0044 - 0.0006 * Math.sin(t * Math.PI) + 0.0001 * Math.sin(t * 95), 60, 10), pelleZampa); });
+    appeso("piede" + n, (k) => { palla(k, 0.0056, pelleZampa, PIE[0], 0.0075, s * PIE[2]); for (const [a, l] of [[0, 0.036], [0.55, 0.03], [-0.55, 0.03], [Math.PI, 0.018]]) { const d = v3(Math.cos(a), 0, Math.sin(a)), q = (t: number, y: number) => v3(PIE[0], y, s * PIE[2]).addScaledVector(d, l * t); metti(k, tubo(new THREE.CatmullRomCurve3([q(0, 0.0075), q(0.35, 0.0065), q(0.7, 0.0042), q(1, 0.0036)]), (t) => 0.0034 - 0.001 * t + 0.00015 * Math.sin(t * 38), 30, 8), pelleZampa); metti(k, tubo(new THREE.CatmullRomCurve3([q(0.97, 0.0042), q(1.13, 0.0042), q(1.26, 0.0008)]), (t) => 0.0021 * (1 - t) + 0.0003, 8, 8), unghia); } });
+  }
+  // i piedi restano dove appoggiano: la zampa si piega di conseguenza
+  const L1 = Math.hypot(CAV[0] - ANCA[0], CAV[1] - ANCA[1]), L2 = Math.hypot(PIE[0] - CAV[0], PIE[1] - CAV[1]), R1 = Math.atan2(CAV[1] - ANCA[1], CAV[0] - ANCA[0]), R2 = Math.atan2(PIE[1] - CAV[1], PIE[0] - CAV[0]);
+  const zampa = (n: string, x: number, y: number, dita = 0) => { const r = b.corpo.rotation.z, dy = ANCA[1] - 0.14, hx = b.corpo.position.x - Math.sin(r) * dy, hy = b.corpo.position.y + Math.cos(r) * dy, d = Math.min(L1 + L2 - 1e-4, Math.hypot(x - hx, y - hy)), v = Math.atan2(y - hy, x - hx), a = v - Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))), ax = hx + Math.cos(a) * L1, ay = hy + Math.sin(a) * L1, c = Math.atan2(y - ay, x - ax); b["coscia" + n].position.set(hx, hy, ANCA[2] * (n === "D" ? 1 : -1)); b["coscia" + n].rotation.z = a - R1; b["gamba" + n].rotation.z = c - R2 - (a - R1); b["piede" + n].rotation.z = -(c - R2) + dita; };
+  const occhi: THREE.Object3D[] = []; g.traverse((k) => { if (k.name === "occhio") occhi.push(k); });
+  const v = vel ?? { fermo: 0, becca: 0, cammina: 0.2, vola: 3 }[azione], va = avanza(g, o, v), scatto = (i: number, k: number) => rng(i * 7 + k + fase * 13 + 1)() * 2 - 1, PASSO = 0.07;
+  const guarda = (q: number, ogni: number, k: number) => { const i = Math.floor(q / ogni), u = liscio(0, 4, q - i * ogni); return scatto(i, k) * (1 - u) + scatto(i + 1, k) * u; }; // a scatti, come gli uccelli
+  g.userData.muovi = (f0: number) => {
+    const q = f0 + fase, giro = guarda(q, 23, 1), capoGiu = guarda(q, 23, 2); b.corpo.position.set(0, 0.14 + 0.0008 * Math.sin(q * 0.16), 0); b.corpo.rotation.z = 0; let collo = 0, collo2 = 0, testa = 0, yaw = giro * 0.75;
+    for (const e of occhi) e.scale.y = q % 67 < 3 ? 0.04 : 1;
+    if (vola) {
+      const w = q * 0.84, giu = Math.sin(w), piega = Math.max(0, Math.cos(w)); // piega: mentre risale l'ala si chiude un po'
+      for (const a of ali) if (a) { a.dentro.rotation.set(-a.s * (0.2 + 0.85 * giu), a.s * 0.22 * piega, 0, "YXZ"); a.fuori.rotation.set(-a.s * (0.05 + 0.5 * Math.sin(w - 0.9)), a.s * 0.75 * piega, 0, "YXZ"); }
+      b.corpo.position.y = 0.14 - 0.012 * Math.sin(w - 0.5); b.corpo.rotation.z = 0.12; collo = -0.75; collo2 = -0.1; testa = 0.72; yaw = 0; coda.rotation.z = 0.05 * Math.sin(w);
+      for (const n of ["D", "S"]) { const c = b["coscia" + n]; c.position.set(-0.01, 0.12 + b.corpo.position.y - 0.14, ANCA[2] * (n === "D" ? 1 : -1)); c.rotation.z = -0.9; b["gamba" + n].rotation.z = -1.35; b["piede" + n].rotation.z = -0.7; }
+      va(f0);
+    } else if (azione === "cammina") {
+      const giri = (v || 0.2) / (PASSO / 0.6), w = ((q / 30) * giri), u = (w * 2) % 1, h = u < 0.6 ? 0.5 - u / 0.6 : liscio(0.6, 1, u) - 0.5; // la testa resta ferma nel mondo, poi scatta avanti
+      b.corpo.position.y = 0.137 + 0.0025 * Math.cos(w * 4 * Math.PI); b.corpo.rotation.z = -0.05 + 0.02 * Math.sin(w * 4 * Math.PI); collo = -h * 0.42 - 0.04; testa = h * 0.42 + 0.09; yaw = giro * 0.15;
+      for (const [n, d] of [["D", 0], ["S", 0.5]] as const) { const p = (w + d) % 1, t = (p - 0.6) / 0.4; if (p < 0.6) zampa(n, PIE[0] + PASSO * (0.5 - p / 0.6), PIE[1]); else zampa(n, PIE[0] + PASSO * (liscio(0, 1, t) - 0.5), PIE[1] + 0.022 * Math.sin(t * Math.PI), -0.7 * Math.sin(t * Math.PI)); }
+      va(f0);
+    } else {
+      const c = q % 84, giu = azione === "becca" ? liscio(16, 23, c) * (1 - liscio(60, 68, c)) : 0, colpo = giu * Math.max(0, Math.sin((c - 20) * 0.62)) ** 2;
+      b.corpo.rotation.z = -0.66 * giu - 0.11 * colpo + 0.03 * capoGiu * (1 - giu); collo = -0.8 * giu - 0.14 * colpo - 0.08 * capoGiu * (1 - giu); collo2 = -0.55 * giu; testa = 0.55 * giu + 0.16 * capoGiu * (1 - giu); yaw *= 1 - giu; for (const n of ["D", "S"]) zampa(n, PIE[0], PIE[1]);
+    }
+    b.collo.rotation.set(0, yaw * 0.25, collo, "YZX"); b.collo2.rotation.set(0, yaw * 0.35, collo2, "YZX"); b.testa.rotation.set(0, yaw * 0.7, testa, "YZX");
+  };
+  g.userData.muovi(0); return g;
 };

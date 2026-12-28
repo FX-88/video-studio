@@ -1,3 +1,4 @@
+import json
 import os, sys, tempfile, unittest
 from pathlib import Path
 
@@ -37,6 +38,15 @@ class Stato(unittest.TestCase):
         self.assertEqual(stato.ricorda(singolo, "The solar storm of 1859")["argomento"], "The solar storm of 1859")
         self.assertEqual(stato.ricorda(singolo)["argomento"], "The solar storm of 1859")
         self.assertEqual(quanti(), prima + 1)
+        elenco = json.loads(stato.registro().read_text(encoding="utf-8"))
+        with self.assertRaises(SystemExit):
+            stato.dimentica("i")  # più di uno: non toglie nulla
+        self.assertEqual(stato.dimentica("parole che non ci sono")["liberati"], [])
+        self.assertEqual(json.loads(stato.registro().read_text(encoding="utf-8")), elenco)
+        self.assertEqual(stato.dimentica("SOLAR")["liberati"], ["The solar storm of 1859"])
+        self.assertEqual(json.loads((stato.registro().parent / "topics-backup.json").read_text(encoding="utf-8")), elenco)
+        self.assertEqual(stato.dimentica("all")["restano"], 0)
+        self.assertEqual(len(json.loads((stato.registro().parent / "topics-backup.json").read_text(encoding="utf-8"))), len(elenco))
 
     def test_stesso_argomento_non_sovrascrive(self):
         self.assertNotEqual(self.c, stato.nuovo("Perché il cielo è blu", "9:16", 60, "", self.base))

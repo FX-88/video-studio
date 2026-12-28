@@ -1,12 +1,14 @@
 ---
 name: ideas-save
-description: Salva un'idea per un video nel foglio Google delle idee dell'utente, o ne aggiorna lo stato. Usala per "salva questa idea" o "segna come fatta". Non per trovare idee nuove.
-argument-hint: "[idea] [formato]"
+description: Salva un'idea per un video nel foglio Google delle idee dell'utente, o ne aggiorna lo stato; con --forget rende di nuovo disponibili gli argomenti già usati. Usala per "salva questa idea", "segna come fatta" o "libera questo argomento". Non per trovare idee nuove.
+argument-hint: "[idea] [formato] | --forget [argomento|all]"
 ---
 
 # /ideas-save
 
 Idea: `$ARGUMENTS`. Leggi `foglio_idee` in `${CLAUDE_PLUGIN_DATA}/profile.md`.
+
+**Con `--forget` segui solo "Liberare un argomento", qui sotto:** non serve Google.
 
 - **Se è `nessuno`**, chiedi il link del foglio, oppure proponi di crearne uno nuovo, "video-studio ideas". Nella prima riga servono queste colonne: `Date`, `Idea`, `Format`, `Status`, `Link`. Dopo il primo salvataggio riuscito proponi di ricordarlo: `echo '{"foglio_idee": "LINK"}' | VS profilo salva`.
 - **Se il connettore Google Sheets non c'è** (cercalo anche tra gli strumenti da caricare), dillo e scrivi la riga pronta da incollare. Non fingere di averla salvata.
@@ -18,6 +20,14 @@ Idea: `$ARGUMENTS`. Leggi `foglio_idee` in `${CLAUDE_PLUGIN_DATA}/profile.md`.
 5. Rileggi la riga scritta e mostrala come conferma.
 
 **Celle come testo.** Sheets legge `9:16` come un orario. Quando crei il foglio dai alle colonne A-E il formato `TEXT`, poi scrivi; in un foglio dell'utente scrivi `'9:16`, con l'apostrofo davanti. Se rileggendo trovi un orario, correggilo.
+
+## Liberare un argomento
+
+`/ideas-save --forget "pigeons"` ne libera uno, `--forget all` tutti, `--forget` da solo mostra l'elenco (`VS stato argomenti`) e chiede quale.
+
+1. `VS stato dimentica "PAROLE"` o `VS stato dimentica all`. Se le parole indicano più argomenti lo script si ferma e li elenca: chiedi quale. Se `liberati` è vuoto, mostra l'elenco e chiedi.
+2. Di' quali argomenti sono di nuovo liberi e che i video già fatti restano dove sono. Il vecchio elenco è in `${CLAUDE_PLUGIN_DATA}/topics-backup.json`.
+3. Se c'è `foglio_idee`, le righe `done` di quegli argomenti li bloccano ancora: elencale e **chiedi** se riportarle a `to do`. Non cancellare righe.
 
 ## Video fatto
 

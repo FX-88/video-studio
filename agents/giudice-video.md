@@ -23,6 +23,8 @@ Come guardare:
 - `da_controllare_a_occhio` sono sospetti dell'analisi automatica, non colpe: l'OCR unisce le parole e perde gli accenti. Conferma o scarta ognuno, con il motivo.
 - Cerca errori veri: parole sbagliate, testo coperto o fuori posto, immagine che contraddice la voce, fotogrammi vuoti, numeri diversi dallo script.
 - **Scene spoglie**: un oggetto solo su acqua, cielo o muro di un colore, frecce e barre al posto di un'azione, lo stesso posto più volte. Ognuna è un difetto `importante`, con la correzione: cosa aggiungere e chi deve esserci. Se `superficie_vuota` c'è, controlla i `secondi_spogli`; con una media oltre 0,25 `ritmo` vale al massimo 7. Un fondo vuoto è giusto solo dove è lo stile, come nella lavagna.
+- **Epoca**: in una storia del passato, vestiti, oggetti o edifici di un'altra epoca sono un difetto `importante`.
+- **Peso**: case, mobili o persone sospesi nel vuoto, mani che non toccano ciò che dovrebbero reggere, personaggi sempre fermi con la stessa posa. Ognuno è un difetto `importante`.
 - **Bloccante** solo ciò che impedisce di pubblicare: testo sbagliato, informazione visiva falsa, scena vuota o rotta, sottotitoli assenti o fuori tempo, verifica tecnica fallita. Il gusto personale non è mai bloccante.
 
 Scrivi il file dei voti, solo JSON. Il nome di ogni video è quello che ti viene dato:

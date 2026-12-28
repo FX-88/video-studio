@@ -94,7 +94,7 @@ def prepara_cartoon(cartella: Path, seg: list, stile: dict, tre_d: bool = False)
         (p / "src/kit3d").mkdir(exist_ok=True)
         for f in ("cardshade", "chars", "lensblur", "rig", "shade", "tex", "toon"):
             shutil.copy(radice / f"vendor/cartoon-3d/skills/cartoon-3d-short/templates/diorama/{f}.ts", p / "src/kit3d")
-        for f in ("diorama.tsx", "oggetti.ts", "cose.ts", "effetti.ts", "citta.ts", "animali.ts", "risorse.ts"):
+        for f in ("diorama.tsx", "peso.ts", "oggetti.ts", "cose.ts", "effetti.ts", "citta.ts", "animali.ts", "officina.ts", "epoche.ts", "costumi.ts", "risorse.ts"):
             shutil.copy(radice / "modelli/cartoon-3d" / f, p / "src" / f)
         risorse.prepara(cartella, p)
     if not (p / "node_modules").exists():
@@ -206,6 +206,8 @@ def scene_spoglie(testo: str, foglio: Path, tempi: list, secondi: float, formato
     senza = sum(not re.search(r"attori|vestito", r) for r in riprese)
     if senza > len(riprese) / 3:
         out.append(f"{senza} inquadrature su {len(riprese)} senza personaggi: al massimo una su tre (se gli attori stanno in una funzione di drawings.tsx, contali tu)")
+    if riprese and not re.search(r"\b(oggetti|azioni|cade|tiro)\s*[:(]", testo):
+        out.append("nessun personaggio tocca, porta, spinge o subisce qualcosa: usa oggetti e azioni degli attori, o O.cade (se stanno in una funzione di drawings.tsx, ignora)")
     im, (l, a), colonne = np.asarray(Image.open(foglio).convert("L")), (300, 533) if formato == "9:16" else (480, 270), 6 if formato == "9:16" else 4
     for i, t in enumerate(tempi):
         y, x = i // colonne * (a + 6), i % colonne * (l + 6)

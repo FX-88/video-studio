@@ -70,6 +70,8 @@ So as not to make the same video twice, the plugin remembers topics in two place
 | local | `topics.json`, in the plugin's data folder on that computer | every command that finishes a video, by itself |
 | shared | your ideas sheet on Google Sheets, the same on all your computers | the same commands, if the sheet is in the profile and the connector works |
 
+To make a topic available again: `/ideas-save --forget "pigeons"` for one, `/ideas-save --forget all` for all. The videos stay where they are.
+
 `/ideas-find` and `/full-generation` read both. Without Google, or if it does not answer, the local one is enough. To create the sheet use `/setup --google` or `/ideas-save`; how it is made is in [google.md](google.md#preparing-the-ideas-sheet).
 
 ## Who draws the scenes
@@ -150,7 +152,7 @@ The `A` styles do not make the video: they write the prompts for an external vid
 
 ![Two scenes in cartoon 3D: before, with the plugin's objects, with the HD assets](examples/cartoon-3d-hd.jpg)
 
-The cartoon 3D style has a set of ready-made objects, always included: hands with fingers, carved frames, windows that really open in the wall, doors, columns, furniture, houses, sea with waves and foam, sky with clouds, beach, rocks, pier, boats, seagulls, mountains, hills, meadows, flowers, fallen logs, and palms, firs, trees and bushes with every single leaf. There are also about 100 common objects: horses, dogs and cats that walk, old and modern buildings, a full train, planks, poles and nails to build with, computers, phones, microchips, lab glassware, atoms, planets, swords, helmets, a tank, castles, temples, cars, a steam engine, ships, books, clocks; and effects such as fire, smoke, steam, explosions, rain, snow, fog and lightning. Claude uses them instead of building everything from simple shapes ("step 1" in the picture).
+The cartoon 3D style has a set of ready-made objects, always included: hands with fingers, carved frames, windows that really open in the wall, doors, columns, furniture, houses, sea with waves and foam, sky with clouds, beach, rocks, pier, boats, seagulls, mountains, hills, meadows, flowers, fallen logs, and palms, firs, trees and bushes with every single leaf. Characters have weight: they take real steps, their whole body reacts to what they feel, and they can hold, carry, push, jump and fall. They can wear 29 costumes, such as a knight's armour, a Roman legionary, a pharaoh, a samurai, a pirate or an astronaut, with swords and shields in their hands. There are also about 160 common objects from different periods, from cave paintings to drones, with tools and industrial materials such as steel, rust and concrete: horses, dogs and cats that walk, pigeons that walk, peck and fly, old and modern buildings, a full train, planks, poles and nails to build with, computers, phones, microchips, lab glassware, atoms, planets, swords, helmets, a tank, castles, temples, cars, a steam engine, ships, books, clocks; and effects such as fire, smoke, steam, explosions, rain, snow, fog and lightning. Claude uses them instead of building everything from simple shapes ("step 1" in the picture).
 
 `/setup --hd-assets on` adds more ("step 2"):
 
@@ -232,7 +234,7 @@ How the app works is explained in [Claude's documentation](https://code.claude.c
 | Skill | What it does |
 |---|---|
 | `/ideas-find` | finds topics, backed by real YouTube data |
-| `/ideas-save` | saves an idea in your Google sheet or updates its status |
+| `/ideas-save` | saves an idea in your Google sheet or updates its status; `--forget` makes used topics available again |
 | `/ideas-council` | five advisers and a verdict on a hard decision |
 | `/script-short` | script for a vertical video, with research and sources |
 | `/script-long` | script for a horizontal video of several minutes |
@@ -450,6 +452,8 @@ Per non fare due volte lo stesso video, il plugin ricorda gli argomenti in due p
 | locale | `topics.json`, nella cartella dati del plugin su quel computer | ogni comando che finisce un video, da solo |
 | condivisa | il tuo foglio delle idee su Google Sheets, uguale su tutti i tuoi computer | gli stessi comandi, se il foglio è nel profilo e il connettore funziona |
 
+Per rendere di nuovo disponibile un argomento: `/ideas-save --forget "pigeons"` per uno, `/ideas-save --forget all` per tutti. I video restano dove sono.
+
 `/ideas-find` e `/full-generation` le leggono entrambe. Senza Google, o se non risponde, basta quella locale. Per creare il foglio usa `/setup --google` o `/ideas-save`; com'è fatto lo trovi in [google.md](google.md#preparare-il-foglio-delle-idee).
 
 ## Chi disegna le scene
@@ -530,7 +534,7 @@ Gli stili `A` non creano il video: scrivono i prompt per un generatore video est
 
 ![Due scene in cartoon 3D: prima, con gli oggetti del plugin, con le risorse HD](examples/cartoon-3d-hd.jpg)
 
-Lo stile cartoon 3D ha una serie di oggetti pronti, sempre inclusi: mani con le dita, cornici scolpite, finestre che si aprono davvero nel muro, porte, colonne, mobili, case, mare con onde e schiuma, cielo con nuvole, spiaggia, scogli, molo, barche, gabbiani, montagne, colline, prati, fiori, tronchi, e palme, abeti, alberi e cespugli con le foglie una per una. Ci sono poi circa 100 oggetti comuni: cavalli, cani e gatti che camminano, palazzi antichi e moderni, un treno completo, assi, pali e chiodi per costruire, computer, telefoni, microchip, vetreria da laboratorio, atomi, pianeti, spade, elmi, un carro armato, castelli, templi, automobili, una locomotiva, navi, libri, orologi; ed effetti come fuoco, fumo, vapore, esplosioni, pioggia, neve, nebbia e fulmini. Claude usa questi invece di costruire tutto con forme semplici ("step 1" nell'immagine).
+Lo stile cartoon 3D ha una serie di oggetti pronti, sempre inclusi: mani con le dita, cornici scolpite, finestre che si aprono davvero nel muro, porte, colonne, mobili, case, mare con onde e schiuma, cielo con nuvole, spiaggia, scogli, molo, barche, gabbiani, montagne, colline, prati, fiori, tronchi, e palme, abeti, alberi e cespugli con le foglie una per una. I personaggi hanno un peso: fanno passi veri, tutto il corpo reagisce a ciò che provano, e possono tenere, portare, spingere, saltare e cadere. Possono indossare 29 costumi, come l'armatura di un cavaliere, il legionario, il faraone, il samurai, il pirata o l'astronauta, con spade e scudi in mano. Ci sono poi circa 160 oggetti comuni di epoche diverse, dalle pitture rupestri ai droni, con attrezzi e materiali industriali come acciaio, ruggine e cemento: cavalli, cani e gatti che camminano, piccioni che camminano, beccano e volano, palazzi antichi e moderni, un treno completo, assi, pali e chiodi per costruire, computer, telefoni, microchip, vetreria da laboratorio, atomi, pianeti, spade, elmi, un carro armato, castelli, templi, automobili, una locomotiva, navi, libri, orologi; ed effetti come fuoco, fumo, vapore, esplosioni, pioggia, neve, nebbia e fulmini. Claude usa questi invece di costruire tutto con forme semplici ("step 1" nell'immagine).
 
 `/setup --hd-assets on` ne aggiunge altri ("step 2"):
 
@@ -612,7 +616,7 @@ In tutto 43: 42 comandi e una skill interna.
 | Skill | Cosa fa |
 |---|---|
 | `/ideas-find` | trova argomenti, con dati reali di YouTube |
-| `/ideas-save` | salva un'idea nel tuo foglio Google o ne aggiorna lo stato |
+| `/ideas-save` | salva un'idea nel tuo foglio Google o ne aggiorna lo stato; con `--forget` libera gli argomenti già usati |
 | `/ideas-council` | cinque consiglieri e un verdetto su una decisione difficile |
 | `/script-short` | script per un video verticale, con ricerca e fonti |
 | `/script-long` | script per un video orizzontale di più minuti |

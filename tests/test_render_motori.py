@@ -32,14 +32,27 @@ class Motori(unittest.TestCase):
 
     def test_gli_oggetti_3d_descritti_esistono(self):
         qui = RADICE / "modelli/cartoon-3d"
-        esistono = set(re.findall(r"^export const (\w+)", "".join((qui / f).read_text(encoding="utf-8") for f in ("oggetti.ts", "cose.ts", "effetti.ts", "citta.ts", "animali.ts")), re.M))
+        esistono = set(re.findall(r"^export const (\w+)", "".join((qui / f).read_text(encoding="utf-8") for f in ("oggetti.ts", "cose.ts", "effetti.ts", "citta.ts", "animali.ts", "officina.ts", "epoche.ts")), re.M))
         elenco = (RADICE / "modelli/cartoon-3d.md").read_text(encoding="utf-8").split("## Oggetti pronti")[1].split("## Risorse HD")[0]
         voci = {n for r in elenco.splitlines() if r.lstrip().startswith("- **") for n in re.findall(r"`(?:O\.)?([a-z]\w+)(?=\(|`)", r)}
-        voci -= {"x", "y", "z", "ry", "scala", "schermo", "disegno", "vel", "seme", "luce", "gruppo", "dettaglio", "stile", "da", "quando", "tramonto", "sella", "andatura", "posa"}
-        self.assertGreater(len(voci), 90)
+        voci -= {"x", "y", "z", "ry", "scala", "schermo", "disegno", "vel", "seme", "luce", "gruppo", "dettaglio", "tubo", "colore", "stile", "da", "quando", "tramonto", "sella", "andatura", "posa"}
+        self.assertGreater(len(voci), 150)
         self.assertEqual(voci - esistono, set())
         copiati = (RADICE / "scripts/render.py").read_text(encoding="utf-8")
         self.assertEqual([f.name for f in qui.glob("*.ts*") if f'"{f.name}"' not in copiati], [])
+
+    def test_i_costumi_descritti_esistono(self):
+        esistono = set(re.findall(r"^  (\w+): \{ base:", (RADICE / "modelli/cartoon-3d/costumi.ts").read_text(encoding="utf-8"), re.M))
+        elenco = (RADICE / "modelli/cartoon-3d.md").read_text(encoding="utf-8").split("## Costumi")[1].split("Un popolo o un mestiere")[0]
+        voci = {re.sub(r"\(.*", "", v).strip() for r in elenco.splitlines() if r.startswith("- **") for v in re.sub(r"\([^)]*\)", "", r.split("**:")[1]).strip(" .").split(",")}
+        self.assertEqual(voci, esistono)
+
+    def test_le_espressioni_descritte_sono_quelle_del_motore(self):
+        toon = (RADICE / "vendor/cartoon-3d/skills/cartoon-3d-short/templates/diorama/toon.ts").read_text(encoding="utf-8")
+        ci_sono = set(re.findall(r'"(\w+)"', toon.split("type ExprV2 =")[1].split("export type Expr =")[0]))
+        blocco = (RADICE / "modelli/cartoon-3d.md").read_text(encoding="utf-8").split("- **`volti`**")[1].split("- **`gesti`**")[0]
+        voci = [re.sub(r" \(.*", "", v).strip() for r in re.sub(r"\([^)]*\)", "", blocco).splitlines()[1:] if ":" in r for v in r.split(":")[1].split(",")]
+        self.assertEqual(sorted(voci), sorted(ci_sono))
 
     def test_segnala_le_scene_3d_spoglie(self):
         import numpy as np
@@ -49,9 +62,11 @@ class Motori(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "foglio.png"
             Image.fromarray(np.hstack([pieno, np.zeros((533, 6), np.uint8), piatto])).save(f)
-            con, senza = "{ da: 0, disegna: (d) => <Diorama attori={[]} /> },", "{ da: where - 6, disegna: (d) => <Diorama /> },"
+            con, senza = "{ da: 0, disegna: (d) => <Diorama attori={[{ oggetti: [] }]} /> },", "{ da: where - 6, disegna: (d) => <Diorama /> },"
             self.assertEqual(render.scene_spoglie(con * 5 + senza * 2, f, [0], 14, "9:16"), [])
             p = " ".join(render.scene_spoglie(con + senza * 2, f, [0, 7], 14, "9:16"))
+            self.assertIn("nessun personaggio tocca", " ".join(render.scene_spoglie(senza, f, [0], 2, "9:16")))
+        self.assertNotIn("nessun personaggio tocca", p)
         for atteso in ("3 inquadrature in 14 s", "2 inquadrature su 3 senza personaggi", "a 7.0 s il 100%"):
             self.assertIn(atteso, p)
 

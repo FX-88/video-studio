@@ -2,7 +2,7 @@
 //   <Diorama n={1} durata={durata} luce="tramonto" costruisci={(m) => {...}} attori={[...]} camera={[{ f: 0, pos: [0, 2.6, 6], guarda: [0, .9, 0] }, ...]} />
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame } from "remotion";
+import { AbsoluteFill, cancelRender, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
@@ -10,18 +10,22 @@ import { BlendFunction, BloomEffect, BrightnessContrastEffect, HueSaturationEffe
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { FPS, H, parole, VERTICALE, W } from "./base";
-import { Card } from "./kit3d/chars";
+import { Card, SU } from "./kit3d/chars";
 import { LensBlur } from "./kit3d/lensblur";
 import { type Beat, rigPose, type Word } from "./kit3d/rig";
 import { CHAR } from "./kit3d/shade";
+import { type Panno, type Vestito, vesti } from "./costumi";
+import { type Azione, camminata, conEmozioni, fatica, type Gambe, moto, muoviTenuta, nelDisegno, type Presa, prese, raggiungi, sospesi, type Tenuta } from "./peso";
 import { carica, luceVera, stato } from "./risorse";
-import { bodyFront, type Expr, frontRig, type FrontOpts, type Outfit, Pen } from "./kit3d/toon";
+import { bodyFront, type Expr, frontRig, type FrontOpts, INK, type Outfit, Pen } from "./kit3d/toon";
 
 type P2 = [number, number];
 type P3 = [number, number, number];
 /** Un personaggio. I fotogrammi sono quelli dell'inquadratura, che riparte da 0. */
 export type Attore = {
-  vestito: Outfit; x: number; z: number; scala?: number;
+  vestito: Vestito; x: number; z: number; scala?: number;
+  /** altezza di ciò su cui sta: gradino, palco, carro */
+  y?: number;
   /** trapunta o borchie sulla giacca; senza, giacca liscia */
   stoffa?: "quilt" | "studs";
   gesti?: Beat[];                              // { f, R?, L?, lean?, look?, head?, ... }
@@ -29,6 +33,8 @@ export type Attore = {
   parla?: [number, number][];                  // intervalli in cui muove la bocca, a tempo con la voce
   cammina?: { da: number; al: number; x: number; z: number };  // arriva a (x, z), camminando
   posa?: Partial<FrontOpts>;                   // oggetto in mano e altro, sopra lo scheletro
+  azioni?: Azione[];                           // salta, spinta, cade: con gravità e rimbalzo
+  oggetti?: Presa[];                           // oggetti della scena che tiene, porta o spinge, per nome
 };
 export type Ripresa = { f: number; pos: P3; guarda: P3; fov?: number; fuoco?: P3 };
 type Luce = { sole: P3; colore: string; forza: number; cielo: string; terra: string; riempi: number; sfondo: string; carta: P3 };
@@ -72,13 +78,27 @@ const giornale = (p: Pen, o: Outfit, [xr, y]: P2, [xl]: P2) => {
   for (const x of [xl, xr]) p.dot(x, y, 6.5 * u);
 };
 
+type Disegno = FrontOpts & { gambe?: Gambe; panno?: Panno };
+/** Ombra morbida sotto i piedi: è ciò che incolla la figura al terreno. */
+let MACCHIA: THREE.Texture | null = null;
+const macchia = () => { if (MACCHIA) return MACCHIA; const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!, s = g.createRadialGradient(64, 64, 4, 64, 64, 64); s.addColorStop(0, "rgba(20,12,24,.75)"); s.addColorStop(0.45, "rgba(20,12,24,.4)"); s.addColorStop(1, "rgba(20,12,24,0)"); g.fillStyle = s; g.fillRect(0, 0, 128, 128); return (MACCHIA = new THREE.CanvasTexture(c)); };
 /** Come Card, ma con la giacca liscia quando non è indicata una stoffa, e con un giornale che si regge a due mani. */
 class Carta extends Card {
-  liscia: boolean;
-  constructor(m: THREE.Object3D, o: Outfit, stoffa?: "quilt" | "studs") { super(m, o, stoffa ?? "quilt"); this.liscia = !stoffa; }
-  draw(opzioni: FrontOpts) {
+  liscia: boolean; ombra: THREE.Mesh; pugni: THREE.Mesh[];
+  constructor(m: THREE.Object3D, o: Vestito, stoffa?: "quilt" | "studs") {
+    super(m, o, stoffa ?? "quilt"); this.liscia = !stoffa; this.mesh.rotation.order = "YXZ"; this.mesh.userData.carta = true;
+    this.ombra = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.85).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: macchia(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.add(this.ombra);
+    this.pugni = [0, 1].map(() => { const p = new THREE.Mesh(new THREE.SphereGeometry(5.8 * frontRig(o).u * SU, 18, 14), new THREE.MeshBasicMaterial({ color: INK })); p.visible = false; m.add(p); return p; });
+  }
+  /** In piedi a (x, y, z), con il balzo, l'inclinazione in avanti e la caduta di lato. */
+  metti(x: number, y: number, z: number, cam: THREE.Camera, scala: number, m: { y: number; inclina: number; ruota: number }) {
+    this.place(x, z, cam, scala); const a = (m.ruota * Math.PI) / 180;
+    this.mesh.position.y = y + m.y + Math.abs(Math.sin(a)) * 0.35 * scala; this.mesh.rotation.x = (m.inclina * Math.PI) / 180; this.mesh.rotation.z = a; this.mesh.updateMatrixWorld(true);
+    const k = 1 / (1 + m.y * 2.2); this.ombra.position.set(x - Math.sin(a) * 0.75 * scala, y + 0.012, z + 0.04); this.ombra.rotation.y = this.mesh.rotation.y; this.ombra.scale.set(scala * (0.75 + 0.25 * k + Math.abs(Math.sin(a)) * 0.9), 1, scala); (this.ombra.material as THREE.MeshBasicMaterial).opacity = k;
+  }
+  draw(opzioni: Disegno) {
     const legge = opzioni.prop === "newspaper";
-    if (!this.liscia && !legge) return super.draw(opzioni); // con il giornale la giacca è comunque liscia: la stoffa finirebbe sulla carta
+    if (!this.liscia && !legge && !(this.o as Vestito).costume && !(this.o as Vestito).mantello) { if (JSON.stringify(opzioni) !== this.key) vesti(new Pen(this.cv.getContext("2d")!), this.o, { ...opzioni, gambe: opzioni.gambe }); return super.draw(opzioni); } // con il giornale la giacca è comunque liscia: la stoffa finirebbe sulla carta
     const chiave = JSON.stringify(opzioni);
     if (chiave === this.key) return;
     this.key = chiave;
@@ -86,7 +106,7 @@ class Carta extends Card {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height);
     g.setTransform(k, 0, 0, k, 0, this.cv.height - 1000 * k);
     const mani = maniGiornale(this.o, opzioni.hipX, opzioni.lean);
-    bodyFront(new Pen(g), this.o, legge ? { ...opzioni, prop: null, ...mani } : opzioni);
+    const penna = new Pen(g), dopo = vesti(penna, this.o, opzioni); bodyFront(penna, this.o, legge ? { ...opzioni, prop: null, ...mani } : opzioni); dopo();
     if (legge) giornale(new Pen(g), this.o, mani.handR!, mani.handL!);
     g.setTransform(1, 0, 0, 1, 0, 0);
     // Margine di carta bianca e bordo tagliato, come nell'originale.
@@ -112,18 +132,23 @@ type Proprieta = {
   luce?: keyof typeof LUCI | Luce; anima?: (f: number, mondo: THREE.Group) => void;
   /** 0 = tutto a fuoco, 15 = modellino visto da vicino */
   sfocatura?: number;
+  /** la camera trema per un urto: esplosione, crollo, oggetto pesante che cade. forza 0-1 */
+  scosse?: { f: number; forza?: number }[];
 };
 
-const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisci, attori = [], camera: riprese, luce = "giorno", anima, sfocatura = 11, inizio }) => {
+const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisci, attori = [], camera: riprese, luce = "giorno", anima, sfocatura = 11, scosse = [], inizio }) => {
   const f = useCurrentFrame(), { camera, gl, scene } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const L = typeof luce === "string" ? LUCI[luce] : luce;
-  const { mondo, carte } = useMemo(() => {
+  const { mondo, carte, tenute } = useMemo(() => {
     const m = new THREE.Group(), sole = new THREE.DirectionalLight(L.colore, L.forza);
     sole.position.set(...L.sole).multiplyScalar(2); sole.castShadow = true; sole.shadow.mapSize.set(4096, 4096); sole.shadow.bias = -0.0005; sole.shadow.normalBias = 0.03; sole.shadow.radius = 5;
     Object.assign(sole.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
     m.add(sole, sole.target, new THREE.HemisphereLight(L.cielo, L.terra, L.riempi));
     costruisci(m);
-    return { mondo: m, carte: attori.map((a) => new Carta(m, a.vestito, a.stoffa)) };
+    m.updateMatrixWorld(true);
+    const tenute = attori.map((a) => (a.oggetti ?? []).map((p): Tenuta => { const o = m.getObjectByName(p.nome); if (!o) throw new Error(`segmento ${n}: nessun oggetto si chiama "${p.nome}" (dagli un name)`); return { o, p, riposo: o.getWorldPosition(new THREE.Vector3()) }; }));
+    if ((getInputProps() as { prova?: boolean }).prova) for (const s of sospesi(m, attori.map((a) => ({ x: a.x, y: a.y ?? 0, z: a.z, va: a.cammina, tiene: a.oggetti?.map((p) => p.nome) })))) console.error(`segmento ${n}: ${s}`);
+    return { mondo: m, tenute, carte: attori.map((a) => new Carta(m, a.vestito, a.stoffa)) };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const fx = useMemo(() => ({
     lente: new LensBlur({ maxCoC: 30, nearScale: 1.4 }),
@@ -148,7 +173,8 @@ const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisc
 
   const i = riprese.filter((r) => r.f <= f).length - 1, a = riprese[i], b = riprese[i + 1] ?? a;
   const k = b === a ? 0 : morbido((f - a.f) / (b.f - a.f));
-  cam.position.set(...fra(a.pos, b.pos, k)); cam.lookAt(...fra(a.guarda, b.guarda, k));
+  const urto: P3 = [0, 0, 0]; for (const { f: s, forza = 0.5 } of scosse) if (f >= s) { const q = f - s, v = 0.09 * forza * Math.exp(-q / 7); urto[0] += v * Math.sin(q * 2.3 + 0.6); urto[1] += v * Math.cos(q * 2.9); }
+  cam.position.set(...fra(a.pos, b.pos, k)); cam.lookAt(...fra(a.guarda, b.guarda, k)); cam.position.add(new THREE.Vector3(...urto));
   cam.fov = (a.fov ?? 40) + ((b.fov ?? 40) - (a.fov ?? 40)) * k; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const punto = new THREE.Vector3(...fra(a.fuoco ?? a.guarda, b.fuoco ?? b.guarda, k));
   fx.lente.focus = Math.max(0.3, punto.sub(cam.position).dot(cam.getWorldDirection(new THREE.Vector3()))); fx.lente.cInf = sfocatura;
@@ -158,18 +184,45 @@ const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisc
   scene.background = useMemo(() => new THREE.Color(L.sfondo), [L]);
   CHAR.uCharTint.value.set(...L.carta); CHAR.uCharShade.value = 0.88;
 
+  anima?.(f, mondo); // prima gli oggetti, poi le mani che li seguono
   attori.forEach((t, j) => {
     const suono: Word[] = parole(n).map((p): Word => [Math.round(p.start * FPS) - inizio, Math.max(3, Math.round((p.end - p.start) * FPS)), p.text.length > 6 ? 0.8 : 0.4])
       .filter(([w]) => w >= 0 && w < durata && (t.parla ?? []).some(([x, y]) => w >= x && w < y));
-    const { fo } = rigPose(f, t.vestito, t.gesti ?? [], suono, t.volti ?? [[0, "neutral"]], j + 1);
-    const c = t.cammina, q = c ? Math.max(0, Math.min(1, (f - c.da) / (c.al - c.da))) : 0, inCammino = !!c && f >= c.da && f < c.al;
-    const x = c ? t.x + (c.x - t.x) * q : t.x, z = c ? t.z + (c.z - t.z) * q : t.z;
-    const passo: Partial<FrontOpts> = inCammino ? { mode: "stroll", phase: (f - c.da) / 16, facing: c.x >= t.x ? 1 : -1, turn: 0.8, handR: undefined, handL: undefined, hipX: 0, sink: 0 } : {};
-    const inMano = t.posa?.prop || t.posa?.arm ? { handR: undefined, handL: undefined } : {}; // oggetti e bracci del kit seguono pose loro
-    carte[j].draw({ ...fo, seed: j + 3, ...inMano, ...t.posa, ...passo });
-    carte[j].place(x, z, cam, t.scala ?? 1);
+    const scala = t.scala ?? 1, volti = t.volti ?? [[0, "neutral"]], guarda = [...(t.gesti ?? [])].reverse().find((b) => b.look && b.f <= f)?.look, verso = guarda ? Math.sign(guarda) : t.x > 0 ? -1 : 1, seme = j + 3;
+    const { fo } = rigPose(f, t.vestito, conEmozioni(volti, t.gesti ?? [], verso), suono, volti, j + 1), m = moto(f, volti, t.azioni ?? [], verso), carta = carte[j], R = frontRig(t.vestito, seme);
+    const peso = Math.max(0, ...tenute[j].map(({ p }) => (p.modo === "tiene" || !p.modo || f < (p.da ?? 0) || f > (p.al ?? 1e9) ? 0 : fatica(p.peso)))), c = t.cammina;
+    const destra = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), lato = c ? new THREE.Vector3(c.x - t.x, 0, c.z - t.z).normalize().dot(destra.setY(0).normalize()) : 0;
+    const w = c ? camminata(c, t.x, t.z, f, lato, scala, peso) : null, inCammino = !!w && w.vel > 0;
+    const x = (w?.x ?? t.x) + m.x, z = w?.z ?? t.z, y = t.y ?? 0;
+    const o: Disegno = { ...fo, seed: seme, gambe: m.gambe ?? w?.gambe ?? { D: [0, 0, 0], S: [0, 0, 0], ginocchio: 0 } };
+    o.lean = (fo.lean ?? 0) + m.lean + (w?.lean ?? 0); o.sink = Math.max(-6, (fo.sink ?? 0) + m.sink + (w?.sink ?? 0)); o.shoulder = fo.shoulder ?? 0; o.headTilt = (fo.headTilt ?? 0) + m.testa;
+    const segui = ([a, b]: P2): P2 => { const r = (((o.lean ?? 0) - (fo.lean ?? 0)) * Math.PI) / 180, dx = a - 300, dy = b - R.hipY; return [300 + dx * Math.cos(r) - dy * Math.sin(r) + m.mani[0], R.hipY + dx * Math.sin(r) + dy * Math.cos(r) + (o.sink ?? 0) - (fo.sink ?? 0) + m.mani[1]]; };
+    o.handR = segui(fo.handR!); o.handL = segui(fo.handL!);
+    if (inCammino) { // le braccia oscillano contro le gambe
+      const q = w.vel, s = Math.sin(6.2832 * w.giri), giu = (l: number, a: number): P2 => { const [hx, hy] = segui(R.rest(l)); return [hx + a * 30 * R.u * lato + l * 4 * R.u, hy - Math.abs(a) * 9 * R.u]; }, mischia = (a: P2, b: P2): P2 => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
+      o.handR = mischia(o.handR, giu(1, -s)); o.handL = mischia(o.handL, giu(-1, s)); o.hipX = (fo.hipX ?? 0) * (1 - q); o.facing = lato >= 0 ? 1 : -1; o.turn = 0.8 * q * Math.min(1, Math.abs(lato) * 1.6);
+    }
+    if (m.trema) o.hipX = (o.hipX ?? 0) + m.trema * 2.4 * R.u * Math.sin(f * 2.5);
+    if (t.posa?.prop || t.posa?.arm) { o.handR = o.handL = undefined; } // oggetti e bracci del kit seguono pose loro
+    carta.metti(x, y, z, cam, scala, m); carta.pugni.forEach((p) => { p.visible = false; });
+    for (const tenuta of tenute[j]) {
+      const { k, carico } = muoviTenuta(tenuta, f, { x, y: y + m.y, z, prima: c && tenuta.p.da ? (({ x: a, z: b }) => [a, b] as P2)(camminata(c, t.x, t.z, tenuta.p.da, lato, scala, peso)) : [t.x, t.z] }, cam, w ? -(w.sink * SU) * 0.8 : 0);
+      if (k <= 0) continue;
+      const chi = new THREE.Vector3(x, y, z), [sx, dx] = prese(tenuta.o, cam, chi, tenuta.p.modo), due = tenuta.p.mani === "due" || (!tenuta.p.mani && (tenuta.p.modo === "porta" || tenuta.p.modo === "spinge" || sx.distanceTo(dx) > 0.02)), pd = nelDisegno(carta.mesh, dx, cam), ps = nelDisegno(carta.mesh, sx, cam);
+      const mani: { lato: number; p: P2; w: THREE.Vector3 }[] = due ? [{ lato: 1, p: pd, w: dx }, { lato: -1, p: ps, w: sx }] : (tenuta.p.mani ?? (pd[0] > 300 ? "R" : "L")) === "R" ? [{ lato: 1, p: ps, w: sx }] : [{ lato: -1, p: pd, w: dx }];
+      const giu = raggiungi(t.vestito, seme, mani, o.hipX ?? 0, o.sink ?? 0), spinge = tenuta.p.modo === "spinge" ? Math.sign(mani[0].p[0] - 300) * 9 : 0;
+      o.sink = (o.sink ?? 0) + (giu.sink - (o.sink ?? 0)) * k + carico * 20; o.shoulder = (o.shoulder ?? 0) - carico * 14; o.lean = (o.lean ?? 0) + ((spinge ? Math.max(-17, Math.min(17, giu.lean * 0.4 + spinge * (0.6 + carico))) : giu.lean) - (due ? 0 : mani[0].lato * carico * 9)) * k; if (carico > 0.6) o.hipX = (o.hipX ?? 0) + (carico - 0.6) * 4 * Math.sin(f * 2.1);
+      if (k > 0.98 && !giu.arriva && (getInputProps() as { prova?: boolean }).prova) console.error(`segmento ${n}: le mani non arrivano a "${tenuta.p.nome}" (fotogramma ${f} dell'inquadratura): avvicina il personaggio o l'oggetto`);
+      for (const h of mani) { const q = h.lato > 0 ? o.handR : o.handL, da: P2 = q ?? R.rest(h.lato), v: P2 = [da[0] + (h.p[0] - da[0]) * k, da[1] + (h.p[1] - da[1]) * k]; if (h.lato > 0) o.handR = v; else o.handL = v; if (k > 0.9 && giu.arriva) { const g = carta.pugni[h.lato > 0 ? 0 : 1]; g.visible = true; g.scale.setScalar(scala); g.position.copy(h.w).addScaledVector(cam.position.clone().sub(h.w).normalize(), 0.035); } }
+    }
+    if (t.vestito.costume || t.vestito.mantello) { // la stoffa insegue il corpo: media dei fotogrammi passati, più il peso che la riporta in verticale
+      const dove = (q: number) => { const n = moto(q, volti, t.azioni ?? [], verso), v = c ? camminata(c, t.x, t.z, q, lato, scala, peso) : null, p = new THREE.Vector3((v?.x ?? t.x) + n.x, 0, v?.z ?? t.z); return [p.dot(destra), n.y, (n.ruota * Math.PI) / 180]; }, ora = dove(f), S = [0, 0, 0]; let tot = 0;
+      for (let i = 1; i <= 14; i++) { const k = Math.exp(-i / 4.5), p = dove(Math.max(0, f - i)); tot += k; for (let q = 0; q < 3; q++) S[q] += k * p[q]; }
+      const px = SU * scala, dx = (S[0] / tot - ora[0]) / px, dy = (S[1] / tot - ora[1]) / px, giro = ora[2] - S[2] / tot, a = ora[2] - ((o.lean ?? 0) * Math.PI) / 180, L = 380, stringi = (v: number, m: number) => m * Math.tanh(v / m);
+      o.panno = { x: stringi(dx * 1.15, 95) - Math.sin(a) * L * (Math.abs(ora[2]) > 0.6 ? 0.16 : 0.5) - giro * L * 0.35, y: Math.max(-85, Math.min(10, -dy * 0.8)) + (Math.cos(a) - 1) * L * 0.16, onda: 2.5 + Math.min(11, Math.abs(dx) * 0.14 + Math.abs(dy) * 0.1), f };
+    }
+    carta.draw({ ...o, ...t.posa });
   });
-  anima?.(f, mondo);
   return <><primitive object={mondo} dispose={null} />{finitura}</>;
 };
 

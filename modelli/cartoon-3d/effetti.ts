@@ -124,7 +124,7 @@ export const esplosione = (dove: Dove, { da = 10, r = 1.2, ...o }: Posto & { da?
 /** Torcia accesa, impugnatura in basso, lunga 0.7. */
 export const torcia = (dove: Dove, { fumo: conFumo = true, ...o }: Posto & { fumo?: boolean } = {}) => {
   const g = G(dove, "torcia", o); metti(g, tubo(new THREE.CatmullRomCurve3([v3(0.006, 0, 0), v3(-0.006, 0.25, 0), v3(0.004, 0.5, 0)]), (t) => 0.015 + 0.006 * t, 24, 12), corteccia("#7a5a3c", [1, 2])); const s = intonaco("#5a4636", [3, 3]); tornito(g, [[0.018, 0.42], [0.036, 0.46], [0.045, 0.54], [0.04, 0.63], [0.02, 0.67], [0.001, 0.675]], s); for (let i = 0; i < 6; i++) { const a = metti(g, new THREE.TorusGeometry(0.03 + 0.014 * Math.sin((i + 0.6) * 0.55), 0.008, 8, 26).rotateX(Math.PI / 2 + (i % 2 ? 0.25 : -0.22)), s, 0, 0.455 + i * 0.034, 0); void a; }
-  fuoco(g, { y: 0.56, r: 0.05, h: 0.42, luce: 1.3, faville: 14, fumo: conFumo }); return g;
+  fuoco(g, { y: 0.56, r: 0.05, h: 0.42, luce: 1.3, faville: 14, fumo: conFumo }); const p = new THREE.Object3D(); p.name = "presa"; p.position.y = 0.2; g.add(p); return g;
 };
 /** Camino di mattoni con il fuoco acceso, per interni: z è il muro a cui si appoggia, largo circa 1.8. */
 export const camino = (dove: Dove, { acceso = true, ...o }: Posto & { acceso?: boolean } = {}) => {

@@ -24,7 +24,7 @@ try {
   const tred = fs.existsSync(path.join(progetto, "src/diorama.tsx")); // il 3D usa la scheda grafica su Mac, il calcolo software altrove
   const comuni = {
     ...(tred ? { chromiumOptions: { gl: process.platform === "darwin" ? "angle" : "swangle" }, timeoutInMilliseconds: 120000 } : {}),
-    serveUrl, inputProps: { puliti: opzione === "--clean" }, browserExecutable: findChromeExecutable(), chromeMode: "chrome-for-testing", logLevel: "error",
+    serveUrl, inputProps: { puliti: opzione === "--clean", prova: azione === "prova" }, browserExecutable: findChromeExecutable(), chromeMode: "chrome-for-testing", logLevel: "error",
     onBrowserLog: (l) => l.type === "error" && problemi.push(l.text.slice(0, 300)),
   };
   const composition = await selectComposition({ ...comuni, id: `seg-${n}` });

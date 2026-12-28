@@ -8,6 +8,10 @@ import { sassi } from "./citta";
 export * from "./effetti"; // fumo, fuoco, pioggia
 export * from "./citta"; // palazzi, strade, treni, costruzioni, dettagli del terreno
 export * from "./animali";
+export * from "./officina"; // materiali industriali, nastro, scope, attrezzi, fabbrica
+export * from "./epoche"; // oggetti dalla preistoria a oggi, terrazza
+export { costume, type Vestito } from "./costumi"; // armature, tuniche, divise
+export { cade, tiro } from "./peso"; // oggetti con la gravità
 export * from "./cose"; // tecnologia, scienza, storia, veicoli, oggetti di ogni giorno
 
 type Dove = THREE.Object3D;
