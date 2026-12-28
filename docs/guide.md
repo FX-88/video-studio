@@ -150,7 +150,7 @@ The `A` styles do not make the video: they write the prompts for an external vid
 
 ![Two scenes in cartoon 3D: before, with the plugin's objects, with the HD assets](examples/cartoon-3d-hd.jpg)
 
-The cartoon 3D style has a set of ready-made objects, always included: hands with fingers, carved frames, windows that really open in the wall, doors, columns, furniture, houses. Claude uses them instead of building everything from simple shapes ("step 1" in the picture).
+The cartoon 3D style has a set of ready-made objects, always included: hands with fingers, carved frames, windows that really open in the wall, doors, columns, furniture, houses, sea with waves and foam, sky with clouds, beach, rocks, pier, boats, seagulls, mountains, hills, meadows, flowers, fallen logs, and palms, firs, trees and bushes with every single leaf. There are also about 100 common objects: horses, dogs and cats that walk, old and modern buildings, a full train, planks, poles and nails to build with, computers, phones, microchips, lab glassware, atoms, planets, swords, helmets, a tank, castles, temples, cars, a steam engine, ships, books, clocks; and effects such as fire, smoke, steam, explosions, rain, snow, fog and lightning. Claude uses them instead of building everything from simple shapes ("step 1" in the picture).
 
 `/setup --hd-assets on` adds more ("step 2"):
 
@@ -530,7 +530,7 @@ Gli stili `A` non creano il video: scrivono i prompt per un generatore video est
 
 ![Due scene in cartoon 3D: prima, con gli oggetti del plugin, con le risorse HD](examples/cartoon-3d-hd.jpg)
 
-Lo stile cartoon 3D ha una serie di oggetti pronti, sempre inclusi: mani con le dita, cornici scolpite, finestre che si aprono davvero nel muro, porte, colonne, mobili, case. Claude usa questi invece di costruire tutto con forme semplici ("step 1" nell'immagine).
+Lo stile cartoon 3D ha una serie di oggetti pronti, sempre inclusi: mani con le dita, cornici scolpite, finestre che si aprono davvero nel muro, porte, colonne, mobili, case, mare con onde e schiuma, cielo con nuvole, spiaggia, scogli, molo, barche, gabbiani, montagne, colline, prati, fiori, tronchi, e palme, abeti, alberi e cespugli con le foglie una per una. Ci sono poi circa 100 oggetti comuni: cavalli, cani e gatti che camminano, palazzi antichi e moderni, un treno completo, assi, pali e chiodi per costruire, computer, telefoni, microchip, vetreria da laboratorio, atomi, pianeti, spade, elmi, un carro armato, castelli, templi, automobili, una locomotiva, navi, libri, orologi; ed effetti come fuoco, fumo, vapore, esplosioni, pioggia, neve, nebbia e fulmini. Claude usa questi invece di costruire tutto con forme semplici ("step 1" nell'immagine).
 
 `/setup --hd-assets on` ne aggiunge altri ("step 2"):
 

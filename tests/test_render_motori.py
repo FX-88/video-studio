@@ -30,6 +30,31 @@ class Motori(unittest.TestCase):
         una = {"lingua": "de", "cues": [{"start": 0, "end": 1, "text": "Geschwindigkeitsbegrenzung", "words": [p[0]]}]}
         self.assertEqual(render.righe_corte(una, "9:16"), una["cues"])
 
+    def test_gli_oggetti_3d_descritti_esistono(self):
+        qui = RADICE / "modelli/cartoon-3d"
+        esistono = set(re.findall(r"^export const (\w+)", "".join((qui / f).read_text(encoding="utf-8") for f in ("oggetti.ts", "cose.ts", "effetti.ts", "citta.ts", "animali.ts")), re.M))
+        elenco = (RADICE / "modelli/cartoon-3d.md").read_text(encoding="utf-8").split("## Oggetti pronti")[1].split("## Risorse HD")[0]
+        voci = {n for r in elenco.splitlines() if r.lstrip().startswith("- **") for n in re.findall(r"`(?:O\.)?([a-z]\w+)(?=\(|`)", r)}
+        voci -= {"x", "y", "z", "ry", "scala", "schermo", "disegno", "vel", "seme", "luce", "gruppo", "dettaglio", "stile", "da", "quando", "tramonto", "sella", "andatura", "posa"}
+        self.assertGreater(len(voci), 90)
+        self.assertEqual(voci - esistono, set())
+        copiati = (RADICE / "scripts/render.py").read_text(encoding="utf-8")
+        self.assertEqual([f.name for f in qui.glob("*.ts*") if f'"{f.name}"' not in copiati], [])
+
+    def test_segnala_le_scene_3d_spoglie(self):
+        import numpy as np
+        from PIL import Image
+        pieno = np.random.default_rng(1).integers(0, 255, (533, 300), np.uint8)
+        piatto = np.full((533, 300), 90, np.uint8)
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "foglio.png"
+            Image.fromarray(np.hstack([pieno, np.zeros((533, 6), np.uint8), piatto])).save(f)
+            con, senza = "{ da: 0, disegna: (d) => <Diorama attori={[]} /> },", "{ da: where - 6, disegna: (d) => <Diorama /> },"
+            self.assertEqual(render.scene_spoglie(con * 5 + senza * 2, f, [0], 14, "9:16"), [])
+            p = " ".join(render.scene_spoglie(con + senza * 2, f, [0, 7], 14, "9:16"))
+        for atteso in ("3 inquadrature in 14 s", "2 inquadrature su 3 senza personaggi", "a 7.0 s il 100%"):
+            self.assertIn(atteso, p)
+
     def test_trova_i_fotogrammi_rotti_ma_non_gli_stacchi(self):
         import numpy as np
         y, x = np.mgrid[0:64, 0:64]

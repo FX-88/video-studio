@@ -51,7 +51,7 @@ Finitura (alone, vignettatura, grana, ombra sotto i testi) è automatica; si reg
 - Nuova inquadratura ogni 3-5 secondi. Aggancia comparse e contatori a `quando(...)`, non a secondi scritti a mano.
 - Tutto dipende solo dal tempo: mai `Math.random()` o `Date.now()`; usa `createRng` di `/core/runtime/motion.js`.
 - I testi passano da `testo()` o `st.drawText()`, altrimenti il controllo automatico non li vede. Pochi, grandi, nella lingua del video (`lingua` in `style.json`), con i suoi separatori dei numeri: 1.000 in italiano, 1,000 in inglese.
-- I sottotitoli li disegna già `base.js`: in 9:16 lascia libera la fascia tra y 1300 e 1450, in 16:9 tra 870 e 990. In 9:16 sotto y 1450 metti solo sfondo: lì le app mostrano nome, didascalia e pulsanti. Tieni il resto dentro `st.safe`.
+- I sottotitoli li disegna già `base.js`: in 9:16 lascia libera la fascia tra y 1300 e 1450, in 16:9 tra 870 e 990. In 9:16 sotto y 1450 metti solo sfondo, ricco e mai di un colore solo: lì le app mostrano nome, didascalia e pulsanti. Tieni il resto dentro `st.safe`.
 - Giunture: o stesso sfondo, o stacco netto voluto. Le dissolvenze si fanno dentro una scena, non tra due segmenti.
 - Il primo secondo deve funzionare senza audio: l'immagine mostra il soggetto e il primo testo dice la promessa dello script in massimo 6 parole, non un luogo o una data. In 9:16 fai coincidere ultima e prima inquadratura, con `fermo: true`, così il video si ripete senza salti.
 

@@ -9,7 +9,7 @@ argument-hint: "[argomento o cartella] [--format 9:16|16:9] [--duration N] [--la
 Per `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`. Formato, durata e lingua: dal comando, altrimenti dal profilo.
 
 1. **Motore.** La prima volta avvisa che scarica circa 370 MB, poi `VS stili cartoon-3d`.
-2. **Script.** Se manca `script.txt`, in `video-projects/AAAA-MM-GG-titolo/` (se nella cartella corrente c'è già `lavori/`, lì): `video-studio:script-short` o `video-studio:script-long`, come **una sola storia vera e sorprendente**, con un oggetto al centro e una causa fisica. Fatti verificati, con le fonti in `sources.md`. Mostralo e chiedi l'ok.
+2. **Script.** Se manca `script.txt`, in `video-projects/AAAA-MM-GG-titolo/` (se nella cartella corrente c'è già `lavori/`, lì): `video-studio:script-short` o `video-studio:script-long`, come **una sola storia vera e sorprendente**, con un oggetto al centro e una causa fisica: almeno due terzi delle frasi mostrano qualcuno che fa qualcosa in un luogo, in almeno 4 luoghi o momenti diversi; la spiegazione sta in una o due frasi, e si vede in un'azione. Fatti verificati, con le fonti in `sources.md`. Mostralo e chiedi l'ok.
 3. **Voce.** `VS voce --text CARTELLA/script.txt --out CARTELLA [--lang XX]`.
 4. **Scene.** `VS segmenti CARTELLA --format F --engine cartoon-3d`, poi segui `${CLAUDE_PLUGIN_ROOT}/modelli/cartoon-3d.md` fino a `/edit-join`. Oltre i 30 secondi, o con `--model`, affidale a un agente `video-studio:stickman-builder` con motore `cartoon-3d`; con `--model` passagli quel `model`.
 5. **Controllo.** Guarda `previews/final-check.jpg`. Se l'utente vuole un voto: `/video-judge`. Per copertina, testi e consegna: `/thumb-prompt`, `/seo-package`, `/deliver`.

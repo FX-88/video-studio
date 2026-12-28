@@ -38,10 +38,10 @@ class Lingue(unittest.TestCase):
         profilo.percorso().unlink()
 
     def test_segno_isolato_del_francese(self):
-        b = voce.battute("C'est vrai ? [pausa 0.5] Oui !")
+        b = voce.battute("C'est vrai ? [pause 0.5] Oui !")
         self.assertEqual([x["token"] for x in b], [["C'est", "vrai ?"], ["Oui !"]])
         self.assertEqual(b[0]["extra"], {1: .5})
-        self.assertTrue(voce.silenzio_dopo("vrai ?", "neutro"))
+        self.assertTrue(voce.silenzio_dopo("vrai ?", "neutral"))
 
     def test_sottotitoli_inglesi_non_finiscono_con_un_articolo(self):
         w = [{"text": t, "start": i, "end": i + .9} for i, t in enumerate("Venus spins so slowly that the day never seems to end.".split())]

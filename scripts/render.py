@@ -10,7 +10,9 @@ Con "motore" in style.json cambia chi disegna: "whiteboard" (scene/seg-NN.py, ve
 """
 import argparse
 import json
+import math
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -92,7 +94,7 @@ def prepara_cartoon(cartella: Path, seg: list, stile: dict, tre_d: bool = False)
         (p / "src/kit3d").mkdir(exist_ok=True)
         for f in ("cardshade", "chars", "lensblur", "rig", "shade", "tex", "toon"):
             shutil.copy(radice / f"vendor/cartoon-3d/skills/cartoon-3d-short/templates/diorama/{f}.ts", p / "src/kit3d")
-        for f in ("diorama.tsx", "oggetti.ts", "risorse.ts"):
+        for f in ("diorama.tsx", "oggetti.ts", "cose.ts", "effetti.ts", "citta.ts", "animali.ts", "risorse.ts"):
             shutil.copy(radice / "modelli/cartoon-3d" / f, p / "src" / f)
         risorse.prepara(cartella, p)
     if not (p / "node_modules").exists():
@@ -125,6 +127,10 @@ def prova(cartella: Path, s: dict, formato: str, nome: str | None = None) -> tup
         foglio = sotto(cartella, "previews") / f"seg-{s['numero']:02d}.jpg"
         foglio.parent.mkdir(exist_ok=True)
         problemi, tempi = altro_motore(cartella, s, formato, nome, "prova", foglio)
+        if nome == "cartoon-3d" and tempi:
+            if not any('"../oggetti"' in f.read_text(encoding="utf-8") for f in (cartella / "scene").glob("*.tsx")):
+                problemi = problemi + ["nessuna scena usa la libreria: importa ../oggetti (muri, arredi, cielo, mare, costa)"]
+            problemi = problemi + scene_spoglie((cartella / f"scene/seg-{s['numero']:02d}.tsx").read_text(encoding="utf-8"), foglio, tempi, s["fotogrammi"] / FPS, formato)
         return s["numero"], problemi, f"{foglio} (tempi: {', '.join(f'{t:.2f}' for t in tempi)})"
     n, scena = s["numero"], cartella / f"scene/seg-{s['numero']:02d}.html"
     durata = s["fotogrammi"] / FPS
@@ -179,6 +185,33 @@ def finale(cartella: Path, s: dict, formato: str, puliti: bool = False, nome: st
     else:
         shutil.move(tmp, out)
     return n, problemi, round(time.time() - inizio, 1)
+
+
+VUOTO = 0.4  # nel video della Gioconda, pieno di dettagli, nessun fotogramma supera 0,3; in uno giudicato spoglio la metà supera 0,4
+
+
+def vuoto(q) -> float:
+    """Parte del fotogramma (grigio, largo 300 px in verticale o 480 in orizzontale) senza nulla dentro: riquadri quasi di un colore solo."""
+    a, l = q.shape[0] // 33, q.shape[1] // 33
+    return float((q[:a * 33, :l * 33].astype(float).reshape(a, 33, l, 33).std(axis=(1, 3)) < 4).mean())
+
+
+def scene_spoglie(testo: str, foglio: Path, tempi: list, secondi: float, formato: str) -> list:
+    """Cosa manca a un segmento cartoon-3d per essere ricco: inquadrature, personaggi, ambiente."""
+    import numpy as np
+    from PIL import Image
+    out, riprese = [], re.split(r"\bda:[^{}]*?,\s*disegna", testo)[1:]
+    if len(riprese) < secondi / 2.5:
+        out.append(f"{len(riprese)} inquadrature in {secondi:.0f} s: ne servono almeno {math.ceil(secondi / 2.5)}, meglio {math.ceil(secondi / 2)}")
+    senza = sum(not re.search(r"attori|vestito", r) for r in riprese)
+    if senza > len(riprese) / 3:
+        out.append(f"{senza} inquadrature su {len(riprese)} senza personaggi: al massimo una su tre (se gli attori stanno in una funzione di drawings.tsx, contali tu)")
+    im, (l, a), colonne = np.asarray(Image.open(foglio).convert("L")), (300, 533) if formato == "9:16" else (480, 270), 6 if formato == "9:16" else 4
+    for i, t in enumerate(tempi):
+        y, x = i // colonne * (a + 6), i % colonne * (l + 6)
+        if (v := vuoto(im[y:y + a, x:x + l])) > VUOTO:
+            out.append(f"a {t:.1f} s il {v:.0%} dell'immagine è vuoto: avvicina la camera e riempi sfondo, terreno e primo piano")
+    return out
 
 
 def fotogrammi_strani(video: Path) -> list:

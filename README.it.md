@@ -355,7 +355,7 @@ Il costo è quello che Claude Code riporta ai prezzi di listino dell'API: con un
 
 ## Voce
 
-La voce inglese è Andrew e quella italiana è Diego (edge-tts, gratuite, richiedono internet); le altre lingue hanno la loro. Lo script la dirige con toni tra parentesi quadre, ad esempio `[curioso]` o `[rivelazione]`, e ogni segno di punteggiatura ha una pausa misurata. L'audio originale non viene elaborato: cambi di altezza ed eco la rendevano robotica.
+La voce inglese è Andrew e quella italiana è Diego (edge-tts, gratuite, richiedono internet); le altre lingue hanno la loro. Lo script la dirige con toni tra parentesi quadre, ad esempio `[curious]` o `[reveal]`, in inglese in ogni lingua, e ogni segno di punteggiatura ha una pausa misurata. L'audio originale non viene elaborato: cambi di altezza ed eco la rendevano robotica.
 
 ## Giudice video
 
@@ -403,9 +403,9 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - TikTok con una chiave Apify.
 - Una serie A/B di più puntate e un video stickman più lungo di un minuto: completati un video cartoon di 63 secondi e uno a lavagna di 22, con tutti i controlli tecnici superati. `/full-generation --style stickman-cartoon` non è mai stato eseguito dall'inizio alla fine.
 - `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.
-- Cartoon 3D: due video verticali completi, di 60 e 44 secondi, con tutti i controlli tecnici superati; il secondo, fatto con tutto il processo, ha preso 77/100. Quel processo era stato chiesto a parole: l'opzione `--style cartoon-3d` è stata aggiunta dopo e non è ancora stata eseguita. Mai provato in 16:9.
-- I nuovi oggetti pronti del cartoon 3D e `--hd-assets`: provati su due scene mute, 15 secondi in tutto, preparate per il confronto. Nessun video completo è ancora stato fatto così, e dei 42 MB ne sono stati scaricati solo 13,6.
-- Le regole degli script e i sottotitoli verticali più alti della versione 0.13: provati solo scrivendo script e con i test automatici. Nessun video è ancora stato fatto così.
+- Cartoon 3D: tre video verticali completi, da 44 a 60 secondi, con tutti i controlli tecnici superati. L'ultimo, fatto con `/full-generation --style cartoon-3d`, è uscito spoglio: dalla versione 0.14 la prova segnala poche inquadrature, pochi personaggi e sfondi vuoti. Il controllo è tarato sui video già fatti; nessun video nuovo è ancora stato fatto così. Mai provato in 16:9.
+- I nuovi oggetti pronti del cartoon 3D e `--hd-assets`: provati su due scene mute, 15 secondi in tutto, preparate per il confronto. Nessun video completo è ancora stato fatto così, e dei 42 MB ne sono stati scaricati solo 13,6. I paesaggi, gli oggetti comuni e gli effetti della versione 0.14 sono stati visti solo in immagini ferme.
+- Le regole degli script e i sottotitoli verticali più alti della versione 0.13: provati in un video completo, in stile cartoon 3D. Gli altri stili non sono ancora stati visti con i sottotitoli nuovi.
 - Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.
 - Linux su un PC vero, su processori Intel o AMD e su Debian. In un container Ubuntu 24.04 ARM si sono installati il plugin e i tre stili facoltativi, i test automatici sono passati ed è stato creato un video di 6 secondi con voce e musica. Lì non sono stati provati `/setup` e gli altri comandi dentro Claude, i video negli stili stickman, cutout e cartoon 3D e il giudice video.
 - `/full-generation` da un'[attività programmata](docs/guide.md#programmare-un-video).

@@ -108,8 +108,8 @@ Sostituisce la fase 4. Un solo motore, isolato dagli altri stili: niente `style-
 
 **Solo `cartoon-3d`**, che racconta storie:
 - **Argomento** (fase 1): una storia vera e sorprendente, con più luoghi e più personaggi e un oggetto al centro. Dillo a `ideas-find`. Se l'argomento dato non è una storia, cerca quella vera che lo racconta meglio.
-- **Script** (fase 2): ogni autore racconta **una sola storia vera** dal suo angolo, con una causa fisica e fatti verificati.
-- **Scene** (punto 3), da scrivere all'agente: il primo secondo mostra un personaggio o un'azione, non un tavolo vuoto; le inquadrature variano.
+- **Script** (fase 2): ogni autore racconta **una sola storia vera** dal suo angolo, con una causa fisica e fatti verificati. Almeno due terzi delle frasi mostrano qualcuno che fa qualcosa in un luogo, in almeno 4 luoghi o momenti diversi; la spiegazione sta in una o due frasi, e si vede in un'azione.
+- **Scene** (punto 3), da scrivere all'agente: il primo secondo mostra un personaggio o un'azione, non un tavolo vuoto; un'inquadratura ogni 2 secondi circa, con personaggi in almeno due su tre e ambienti pieni.
 
 Nel resoconto finale scrivi lo stile al posto del confronto tra due video.
 

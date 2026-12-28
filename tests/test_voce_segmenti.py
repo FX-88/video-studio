@@ -34,8 +34,10 @@ class Voce(unittest.TestCase):
         self.assertTrue(all(2 <= len(t.split()) <= 5 and t.split()[-1] != "della" for t in testi), testi)
 
     def test_regia_non_finisce_nei_token(self):
-        b = voce.battute("[curioso] E se fosse vero? [pausa 0.5] [grave] È così.")
-        self.assertEqual([(x["tono"], x["token"][-1], x["extra"]) for x in b], [("curioso", "vero?", {3: .5}), ("grave", "così.", {})])
+        b = voce.battute("[curious] E se fosse vero? [pause 0.5] [serious] È così.")
+        self.assertEqual([(x["tono"], x["token"][-1], x["extra"]) for x in b], [("curious", "vero?", {3: .5}), ("serious", "così.", {})])
+        self.assertEqual(voce.battute("[curioso] E se fosse vero? [pausa 0.5] [grave] È così."), b)  # script fino alla 0.13
+        self.assertEqual(set(voce.VECCHI_TONI.values()), set(voce.TONI))
         with self.assertRaises(ValueError):
             voce.battute("[arrabbiatissimo] No.")
 
@@ -44,7 +46,7 @@ class Voce(unittest.TestCase):
         t = np.arange(voce.SR * 3) / voce.SR
         y = np.where((t < 1) | ((t > 1.1) & (t < 2)) | (t > 2.9), np.sin(2 * np.pi * 200 * t) * .5, 0.0)
         w = [{"text": "uno,", "start": 0, "end": 1}, {"text": "due.", "start": 1.1, "end": 2}, {"text": "tre", "start": 2.9, "end": 3}]
-        z, n = voce.respira(y, w, "neutro", {})
+        z, n = voce.respira(y, w, "neutral", {})
         self.assertAlmostEqual(n[1]["start"] - n[0]["end"], .27, delta=.02)  # virgola allungata
         self.assertAlmostEqual(n[2]["start"] - n[1]["end"], .62, delta=.02)  # punto accorciato
         self.assertAlmostEqual(np.count_nonzero(np.abs(z) > .01), np.count_nonzero(np.abs(y) > .01), delta=60)

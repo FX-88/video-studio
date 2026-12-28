@@ -9,7 +9,7 @@ Senza --lang vale quella del profilo. La voce del profilo si usa solo per la lin
 
 --pronunciation: {"NASA": "Nasa"} cambia solo ciò che legge la voce, mai i sottotitoli.
 
-Regia: nel testo, [tono] vale dalla frase che segue fino al prossimo tono, [pausa 0.8] aggiunge silenzio in quel punto.
+Regia: nel testo, [tono] vale dalla frase che segue fino al prossimo tono, [pause 0.8] aggiunge silenzio in quel punto.
 Le indicazioni non vengono lette e non compaiono nei sottotitoli. Toni: vedi TONI.
 """
 import argparse
@@ -30,9 +30,12 @@ from comune import coda, esci, esegui, leggi_json, scrivi_json
 FINE_FRASE = re.compile(r"[.!?…][\"'»”’)]*$")
 # velocità %, volume %, durata delle pause (1 = normale). Niente altezza né effetti: rovinano la qualità della voce.
 TONI = {
-    "neutro": (0, 0, 1.0), "curioso": (2, 0, 1.0), "energico": (6, 5, .85), "incalzante": (9, 3, .75), "ironico": (1, 0, 1.1),
-    "misterioso": (-7, -8, 1.25), "rivelazione": (-8, 2, 1.3), "grave": (-6, 0, 1.2), "intimo": (-4, -12, 1.15),
+    "neutral": (0, 0, 1.0), "curious": (2, 0, 1.0), "energetic": (6, 5, .85), "urgent": (9, 3, .75), "ironic": (1, 0, 1.1),
+    "mysterious": (-7, -8, 1.25), "reveal": (-8, 2, 1.3), "serious": (-6, 0, 1.2), "intimate": (-4, -12, 1.15),
 }
+# Nomi negli script scritti fino alla versione 0.13.
+VECCHI_TONI = {"neutro": "neutral", "curioso": "curious", "energico": "energetic", "incalzante": "urgent", "ironico": "ironic",
+               "misterioso": "mysterious", "rivelazione": "reveal", "grave": "serious", "intimo": "intimate"}
 # secondi di silenzio reale dopo ogni segno
 SILENZI = [(re.compile(r"(\.\.\.|…)[\"'»”’)]*$"), .85), (re.compile(r"\?[\"'»”’)]*$"), .70), (re.compile(r"![\"'»”’)]*$"), .60), (re.compile(r"\.[\"'»”’)]*$"), .62),
            (re.compile(r"[:;][\"'»”’)]*$"), .42), (re.compile(r"[–—]$"), .36), (re.compile(r",[\"'»”’)]*$"), .27)]
@@ -110,7 +113,7 @@ def srt(cue: list) -> str:
 
 def battute(testo: str) -> list:
     """Blocchi di testo con lo stesso tono: letti insieme, così la voce conserva il filo del discorso."""
-    out, tono = [], "neutro"
+    out, tono = [], "neutral"
     for pezzo in re.split(r"(\[[^\]]*\])", testo):
         m = REGIA.fullmatch(pezzo)
         if not m:
@@ -123,14 +126,14 @@ def battute(testo: str) -> list:
             if token:
                 out.append({"token": token, "tono": tono, "extra": {}})
             continue
-        nome = m[1].strip().lower()
-        pausa = re.fullmatch(r"pausa (\d+(?:\.\d+)?)", nome)
+        nome = VECCHI_TONI.get(m[1].strip().lower(), m[1].strip().lower())
+        pausa = re.fullmatch(r"paus[ae] (\d+(?:\.\d+)?)", nome)
         if pausa and out:
             out[-1]["extra"][len(out[-1]["token"]) - 1] = float(pausa[1])
         elif nome in TONI:
             tono = nome
         else:
-            raise ValueError(f"indicazione sconosciuta [{m[1]}]: usa {', '.join(TONI)} oppure pausa SECONDI dopo una frase")
+            raise ValueError(f"indicazione sconosciuta [{m[1]}]: usa {', '.join(TONI)} oppure pause SECONDI dopo una frase")
     return out
 
 

@@ -190,7 +190,15 @@ def video_misura(a):
     segnalati = [{"controllo": c["check"], "nota": c.get("note", ""), "casi": [{k: v for k, v in e.items() if k in ("t", "word", "line", "suggestion", "evidence", "text", "what")} for e in c["events"][:6] if isinstance(e, dict)]}
                  for c in fatti["checks"] if c["state"] == "flagged"]
     tecnica = leggi_json(f) if (f := sotto(lavoro, "checks.json")).exists() else {}
-    r = {"video": str(video), "durata": durata, "inquadrature": len(fatti["shots"]), "durata_media_inquadratura": round(durata / max(1, len(fatti["shots"])), 1),
+    spoglio = {}
+    if stile.get("motore") == "cartoon-3d":  # le altre tecniche hanno sfondi vuoti per scelta, come la lavagna
+        import numpy as np
+        from render import VUOTO, vuoto
+        l, h = (300, 533) if verticale else (480, 270)
+        grezzi = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"fps=1,scale={l}:{h},format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+        v = [vuoto(q) for q in np.frombuffer(grezzi, np.uint8).reshape(-1, h, l)]
+        spoglio = {"superficie_vuota": {"media": round(sum(v) / len(v), 2), "secondi_spogli": [t for t, x in enumerate(v) if x > VUOTO]}}
+    r = {"video": str(video), "durata": durata, **spoglio, "inquadrature": len(fatti["shots"]), "durata_media_inquadratura": round(durata / max(1, len(fatti["shots"])), 1),
          "verifica_tecnica_fallita": [k for k, v in tecnica.items() if not v["ok"]], "da_controllare_a_occhio": segnalati,
          "non_misurato": [c["check"] for c in fatti["checks"] if c["state"] == "not_run"], "fogli": sorted(str(p) for p in out.glob("*.jpg")), "script": str(lavoro / "script.txt"), "sottotitoli": str(lavoro / "captions.srt")}
     scrivi_json(sotto(out, "measurements.json"), r)

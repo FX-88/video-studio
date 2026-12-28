@@ -21,22 +21,22 @@ La voce legge ciò che è scritto: l'emozione nasce prima dal testo, poi dal ton
 
 | Tono | Quando |
 |---|---|
-| `[curioso]` | domande, aperture |
-| `[energico]` | partenze, cambi di marcia |
-| `[incalzante]` | azione, sequenze rapide |
-| `[ironico]` | battute, contraddizioni |
-| `[misterioso]` | prima di svelare qualcosa |
-| `[rivelazione]` | il dato o la frase che conta |
-| `[grave]` | fatti seri, numeri enormi |
-| `[intimo]` | quasi un segreto, chiusure |
-| `[neutro]` | spiegazioni |
+| `[curious]` | domande, aperture |
+| `[energetic]` | partenze, cambi di marcia |
+| `[urgent]` | azione, sequenze rapide |
+| `[ironic]` | battute, contraddizioni |
+| `[mysterious]` | prima di svelare qualcosa |
+| `[reveal]` | il dato o la frase che conta |
+| `[serious]` | fatti seri, numeri enormi |
+| `[intimate]` | quasi un segreto, chiusure |
+| `[neutral]` | spiegazioni |
 
-- `[pausa 0.5]` dopo una frase aggiunge mezzo secondo di silenzio.
-- Un tono ogni 1-3 frasi. Cambiarlo a ogni frase, o a metà frase più di una o due volte, spezza la voce. `[rivelazione]` al massimo 3 volte al minuto.
-- Le indicazioni restano in italiano in ogni lingua, non si sentono e non finiscono nei sottotitoli.
+- `[pause 0.5]` dopo una frase aggiunge mezzo secondo di silenzio.
+- Un tono ogni 1-3 frasi. Cambiarlo a ogni frase, o a metà frase più di una o due volte, spezza la voce. `[reveal]` al massimo 3 volte al minuto.
+- Le indicazioni si scrivono in inglese in ogni lingua, non si sentono e non finiscono nei sottotitoli. Quelle italiane degli script vecchi funzionano ancora.
 
 ```
-[curioso] E se appoggiassimo l'Everest sul fondo? [rivelazione] La cima resterebbe sommersa.
+[curious] E se appoggiassimo l'Everest sul fondo? [reveal] La cima resterebbe sommersa.
 ```
 
 ## 2. Pronuncia

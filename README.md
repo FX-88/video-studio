@@ -357,7 +357,7 @@ The cost is what Claude Code reports at API list prices: with a subscription it 
 
 ## Voice
 
-The Italian voice is Diego and the English one is Andrew (edge-tts, free, needs the internet); every language has its own. The script directs it with tones in square brackets, for example `[curioso]` (curious) or `[rivelazione]` (reveal): the tones keep their Italian names in every language. Each punctuation mark has a measured pause. The original audio is not processed: pitch changes and echo made it sound robotic.
+The Italian voice is Diego and the English one is Andrew (edge-tts, free, needs the internet); every language has its own. The script directs it with tones in square brackets, for example `[curious]` or `[reveal]`; the tone names are in English in every language. Each punctuation mark has a measured pause. The original audio is not processed: pitch changes and echo made it sound robotic.
 
 ## Video judge
 
@@ -405,9 +405,9 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 - TikTok with an Apify key.
 - An A/B series with several episodes, and a stickman video longer than a minute: a 63-second cartoon video and a 22-second whiteboard one were completed, with all technical checks passed. `/full-generation --style stickman-cartoon` has never been run from start to finish.
 - `/cutout-video`: one complete 31-second vertical video, with all technical checks passed but no judge's score. In 16:9 only a sample scene.
-- Cartoon 3D: two complete vertical videos, 60 and 44 seconds, with all technical checks passed; the second one, made with the whole process, scored 77/100. That process was requested in words: the `--style cartoon-3d` option was added afterwards and has not been run yet. Never tried in 16:9.
-- The new ready-made cartoon 3D objects and `--hd-assets`: tried on two silent scenes, 15 seconds in all, prepared for the comparison. No complete video has been made with them yet, and only 13.6 of the 42 MB were downloaded.
-- The script rules and the higher vertical subtitles of version 0.13: tried only by writing scripts and with automatic tests. No video has been made with them yet.
+- Cartoon 3D: three complete vertical videos, from 44 to 60 seconds, with all technical checks passed. The last one, made with `/full-generation --style cartoon-3d`, came out bare: since version 0.14 the preview reports too few shots, too few characters and empty backgrounds. That check was calibrated on existing videos; no new video has been made with it yet. Never tried in 16:9.
+- The new ready-made cartoon 3D objects and `--hd-assets`: tried on two silent scenes, 15 seconds in all, prepared for the comparison. No complete video has been made with them yet, and only 13.6 of the 42 MB were downloaded. The landscapes, common objects and effects of version 0.14 have only been seen in still images.
+- The script rules and the higher vertical subtitles of version 0.13: tried in one complete video, in the cartoon 3D style. The other styles have not been seen with the new subtitles.
 - Complete videos in Spanish, French, German and Portuguese: only the voice was tested.
 - Linux on a real PC, on Intel or AMD processors and on Debian. In an Ubuntu 24.04 ARM container the plugin and all three optional styles installed, the automatic tests passed and a 6-second video was made with voice and music. Not tried there: `/setup` and the other commands inside Claude, videos in the stickman, cutout and cartoon 3D styles, the video judge.
 - `/full-generation` from a [scheduled task](docs/guide.md#scheduling-a-video).
