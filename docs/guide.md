@@ -30,7 +30,7 @@ flowchart LR
 | Phase | What happens | Commands for this step only |
 |---|---|---|
 | Topic | taken from the command, your ideas sheet or a search | `/ideas-find` |
-| Script | 3 scripts from different angles, sources included; judges pick one, then it is refined | `/script-short`, `/script-long`, `/script-judge`, `/script-refine` |
+| Script | one promise fixed at the start, 3 scripts that keep it in different ways, sources included; judges pick one, then it is refined ([how](#how-a-script-is-judged)) | `/script-short`, `/script-long`, `/script-judge`, `/script-refine` |
 | Voice | one audio file plus the exact time of every word | `/audio-voice` |
 | Video | the audio is cut at pauses; each segment is drawn, checked on a sheet of frames, then rendered. Two versions in different styles | `/video-segments`, `/edit-join` |
 | Judge | automatic measurements plus a judge that did not make the video | `/video-judge` |
@@ -38,6 +38,24 @@ flowchart LR
 | Delivery | everything in a dated folder, and on Google Drive if connected | `/deliver` |
 
 If it is interrupted, `/full-generation --resume` continues from the last completed phase.
+
+### How a script is judged
+
+The same rules apply to every topic: curiosities, tutorials, stories, opinions, comparisons.
+
+- **The promise.** Before writing, one sentence says what will make people stop scrolling. Every script opens with it and answers it at the end.
+- **The opening** depends on what the video does: a fact that is already surprising is said at once; a "why" starts with the question and an unexpected piece of the answer; a tutorial starts with the result or the mistake; a true story starts with the moment everything changes.
+- **The 3-second test.** Hearing only the first 3 seconds: is the subject clear? Is there a question left open? Does it start without dates, places or greetings? Does the script really answer? A single "no" and the opening is rewritten, whatever the score.
+
+| Score | Points |
+|---|---|
+| Opening | 25 |
+| Attention to the end | 20 |
+| Promise kept | 15 |
+| Clarity | 15 |
+| Accuracy | 10 |
+| Can be drawn | 10 |
+| Originality | 5 |
 
 ### Long videos
 
@@ -245,7 +263,7 @@ How the app works is explained in [Claude's documentation](https://code.claude.c
 
 | Skill | What it does |
 |---|---|
-| `/thumb-prompt` | thumbnail text to paste into any image generator, plus a reference frame |
+| `/thumb-prompt` | English prompt and thumbnail text to paste into any image generator, plus a frame of the video as reference. You create the image |
 | `/thumb-canva` | editable thumbnail in Canva, only if it is on |
 | `/seo-package` | title, description, chapters, tags, social captions |
 | `/seo-keywords` | keywords and the videos already using them |
@@ -392,7 +410,7 @@ flowchart LR
 | Fase | Cosa succede | Comandi per il singolo passo |
 |---|---|---|
 | Argomento | preso dal comando, dal foglio idee o da una ricerca | `/ideas-find` |
-| Script | 3 script da angoli diversi, con le fonti; i giudici ne scelgono uno, che viene rifinito | `/script-short`, `/script-long`, `/script-judge`, `/script-refine` |
+| Script | una promessa fissata all'inizio, 3 script che la mantengono per strade diverse, con le fonti; i giudici ne scelgono uno, che viene rifinito ([come](#come-si-giudica-uno-script)) | `/script-short`, `/script-long`, `/script-judge`, `/script-refine` |
 | Voce | un file audio e il tempo esatto di ogni parola | `/audio-voice` |
 | Video | l'audio si taglia nelle pause; ogni segmento viene disegnato, controllato su un foglio di fotogrammi e poi renderizzato. Due versioni in stili diversi | `/video-segments`, `/edit-join` |
 | Giudizio | misure automatiche e un giudice che non ha fatto il video | `/video-judge` |
@@ -400,6 +418,24 @@ flowchart LR
 | Consegna | tutto in una cartella con la data, e su Google Drive se è collegato | `/deliver` |
 
 Se si interrompe, `/full-generation --resume` riparte dall'ultima fase completata.
+
+### Come si giudica uno script
+
+Le regole valgono per ogni argomento: curiosità, tutorial, storie, opinioni, confronti.
+
+- **La promessa.** Prima di scrivere, una frase dice cosa farà fermare chi scorre. Ogni script si apre con quella e alla fine le risponde.
+- **L'apertura** dipende da ciò che il video fa: un fatto già sorprendente si dice subito; un "perché" parte dalla domanda e da un pezzo di risposta inatteso; un tutorial dal risultato o dall'errore; una storia vera dal momento in cui tutto cambia.
+- **La prova dei 3 secondi.** Sentendo solo i primi 3 secondi: si capisce il soggetto? Resta una domanda aperta? Comincia senza date, luoghi o saluti? Lo script risponde davvero? Basta un "no" e l'apertura si riscrive, qualunque sia il punteggio.
+
+| Voce | Punti |
+|---|---|
+| Apertura | 25 |
+| Attenzione fino alla fine | 20 |
+| Promessa mantenuta | 15 |
+| Chiarezza | 15 |
+| Accuratezza | 10 |
+| Si può disegnare | 10 |
+| Originalità | 5 |
 
 ### Video lunghi
 
@@ -607,7 +643,7 @@ In tutto 43: 42 comandi e una skill interna.
 
 | Skill | Cosa fa |
 |---|---|
-| `/thumb-prompt` | testo della copertina da incollare in qualsiasi generatore di immagini, più un fotogramma di riferimento |
+| `/thumb-prompt` | prompt in inglese e testo della copertina da incollare in qualsiasi generatore di immagini, più un fotogramma del video come riferimento. L'immagine la crei tu |
 | `/thumb-canva` | copertina modificabile in Canva, solo se è acceso |
 | `/seo-package` | titolo, descrizione, capitoli, tag, didascalie social |
 | `/seo-keywords` | parole chiave e i video che già le usano |

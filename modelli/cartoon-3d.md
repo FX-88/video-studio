@@ -80,5 +80,5 @@ Per un oggetto nuovo leggi la parte che serve in `${CLAUDE_PLUGIN_ROOT}/vendor/t
 - L'ambiente ha tre piani: qualcosa vicino e sfocato, i personaggi, uno sfondo. Terreno e fondale coprono tutta l'inquadratura: guarda gli angoli nel foglio.
 - Inquadratura nuova ogni 3-5 s, alternando campo largo dall'alto (camera a 2,5-3 m) e primo piano (1,6 m). La camera si muove sempre un poco.
 - Nessuno resta fermo: ogni inquadratura ha un cambio di espressione e un gesto, prima gli occhi (`look`) e poi il corpo.
-- Personaggi interi e volti sopra la fascia dei sottotitoli. Testi a schermo pochi, in SVG con `Tela` e `FONT` di `../kit/style`, `sfondo="none"`, nella `lingua` di `style.json`.
+- Personaggi interi e volti sopra la fascia dei sottotitoli (in 9:16 da y 1300 in giù, `BASSO`): sotto c'è solo terreno. Testi a schermo pochi, in SVG con `Tela` e `FONT` di `../kit/style`, `sfondo="none"`, nella `lingua` di `style.json`.
 - Personaggi, storia e battute sempre tuoi: gli esempi originali mostrano la tecnica.

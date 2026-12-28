@@ -60,7 +60,7 @@ class Ritagli:
         self.k = self.h / kit.H
         meta = self.w / self.k / 2
         self.sx, self.dx = CENTRO - meta, CENTRO + meta  # bordi visibili della tavola
-        self.basso = 776 if formato == "9:16" else 860    # sotto ci sono i sottotitoli
+        self.basso = 735 if formato == "9:16" else 860    # sotto ci sono i sottotitoli
         self.durata = seg["fotogrammi"] / FPS
         self._seg, self._parole, self.lista = seg, parole, []
 
@@ -143,11 +143,12 @@ class Ritagli:
         misura = lambda: [kit.te(c, p).x_advance for p in parole]
         kit.font(c, size)
         largo = sum(misura()) + spazio * size * (len(parole) - 1)
-        if largo > self.w - 120:
-            size *= (self.w - 120) / largo
+        massimo = self.w - (240 if alto else 120)  # in verticale a destra ci sono i pulsanti delle app
+        if largo > massimo:
+            size *= massimo / largo
             kit.font(c, size)
         lati = misura()
-        x, y = (self.w - sum(lati) - spazio * size * (len(parole) - 1)) / 2, 1510 if alto else 960
+        x, y = (self.w - sum(lati) - spazio * size * (len(parole) - 1)) / 2, 1400 if alto else 960
         for n, (p, l) in enumerate(zip(parole, lati)):
             c.move_to(x, y); c.text_path(p)
             c.set_source_rgb(0, 0, 0); c.set_line_width(size * .2); c.set_line_join(1); c.stroke_preserve()

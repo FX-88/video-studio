@@ -25,7 +25,7 @@ def scena(R):
 ```
 
 - **Tutti i tempi sono secondi del segmento**, anche dentro `g`, `e`, `talk` e nelle scritte. Aggancia tutto a `R.quando(...)`.
-- **La tavola è sempre 1920x1080**, terra a y 1035. In **9:16 si vede solo la fascia x 656-1264**, ingrandita: un personaggio al centro, oppure due a x 800 e 1120 con scala circa 0,95. In 16:9 si vede tutto. Scritte e volti sopra y 776 (9:16) o 860 (16:9): sotto ci sono i sottotitoli, che disegna il motore.
+- **La tavola è sempre 1920x1080**, terra a y 1035. In **9:16 si vede solo la fascia x 656-1264**, ingrandita: un personaggio al centro, oppure due a x 800 e 1120 con scala circa 0,95. In 16:9 si vede tutto. Scritte e volti sopra y 735 (9:16) o 860 (16:9): sotto ci sono i sottotitoli, che disegna il motore.
 - `R.inquadratura(da, sfondo, personaggi, sopra, davanti, centro=960, zoom=(1.02, 1.14), stacco=False, **opzioni)`. `centro` sposta l'ambiente, per mostrarne un'altra parte in verticale. `stacco=True` toglie il breve buio tra due inquadrature.
 - **Ambienti**: `apt`, `night`, `office`, `street`, `stage`, `dinner`, `plain` (colori `a=`, `b=`), `roof`, `town`, `camp`, `sunset`; `mood`: dusk, night, day, gold, dove l'ambiente lo ammette. Oppure una funzione tua `(c, t)`.
 - **Personaggi**: `C(nome, x, scala, pose, expr, flip, g, e, talk)`. Pose: idle, hips, cross, point, shrug, think, wave, up, sad, hold, present. Espressioni: neutral, happy, worried, angry, sly, think, sad, shock.

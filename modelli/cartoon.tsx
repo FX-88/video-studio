@@ -10,7 +10,7 @@ export const FPS = 30;
 export const VERTICALE = dati.stile.formato === "9:16";
 export const [W, H] = VERTICALE ? [1080, 1920] : [1920, 1080];
 /** Sotto questa riga ci sono i sottotitoli. */
-export const BASSO = VERTICALE ? 1380 : 860;
+export const BASSO = VERTICALE ? 1300 : 860;
 
 type Parola = { text: string; start: number; end: number };
 type Segmento = { numero: number; durata: number; parole: Parola[]; sottotitoli: { start: number; end: number; words: Parola[] }[] };
@@ -41,9 +41,9 @@ const Sottotitoli: React.FC<{ n: number }> = ({ n }) => {
   if (!cue || (getInputProps() as { puliti?: boolean }).puliti) return null;
   const attiva = cue.words.filter((w) => t >= w.start).length - 1;
   const lettere = cue.words.reduce((a, w) => a + w.text.length + 1, 0);
-  const size = Math.min(VERTICALE ? 74 : 60, ((W - 120) / lettere) * 1.45); // il Montserrat 900 maiuscolo è largo circa 0,69 em
+  const size = Math.min(VERTICALE ? 74 : 60, ((W - (VERTICALE ? 240 : 120)) / lettere) * 1.45); // il Montserrat 900 maiuscolo è largo circa 0,69 em
   return (
-    <div style={{ position: "absolute", top: VERTICALE ? 1440 : 905, width: "100%", textAlign: "center", whiteSpace: "nowrap", fontFamily: FONT.caption, fontWeight: 900, fontSize: size, WebkitTextStroke: `${size * 0.16}px #000`, paintOrder: "stroke fill" }}>
+    <div style={{ position: "absolute", top: VERTICALE ? 1330 : 905, width: "100%", textAlign: "center", whiteSpace: "nowrap", fontFamily: FONT.caption, fontWeight: 900, fontSize: size, WebkitTextStroke: `${size * 0.16}px #000`, paintOrder: "stroke fill" }}>
       {cue.words.map((w, i) => (
         <span key={i} style={{ margin: "0 0.14em", color: i === attiva ? C.capYellow : "white" }}>{w.text.toUpperCase()}</span>
       ))}

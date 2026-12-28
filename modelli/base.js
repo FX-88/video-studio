@@ -50,8 +50,8 @@ function sottotitoli(T) {
   const cue = seg.sottotitoli.find((x) => T >= x.start && T < x.end);
   if (!cue) return;
   const o = STILE.sottotitoli || {};
-  const y = o.y ?? (st.isPortrait ? 1500 : 930);
-  const max = st.safe.w - 60;
+  const y = o.y ?? (st.isPortrait ? 1380 : 930); // in verticale stanno sopra nome, didascalia e pulsanti delle app
+  const max = st.isPortrait ? 840 : st.safe.w - 60;
   let size = o.size ?? (st.isPortrait ? 62 : 50);
   const misura = () => {
     c.font = `800 ${size}px ${FONT}`;

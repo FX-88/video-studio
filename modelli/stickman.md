@@ -36,7 +36,7 @@ def scena(L):                          # tavola 1280x720 (16:9) o 720x1280 (9:16
 - Corpi, animali, nuvole, vestiti: `morbida=True`, con pochi punti, altrimenti sembrano fatti di spigoli. Linee dritte solo per ciò che è dritto davvero.
 - Rosso solo per ciò che conta, grigio per i dettagli. Testi di 1-4 parole, altezza da 40 in su in 16:9 e da 48 in 9:16.
 - Almeno uno `sposta` utile per video (allineare, confrontare, portare un oggetto al suo posto), mai per riempire. Dopo lo spostamento usa un nome di gruppo nuovo.
-- Riempi la tavola: soggetto principale alto almeno metà dello spazio utile. In 9:16 disponi in verticale. Sotto y 620 (16:9) o 1040 (9:16) ci sono i sottotitoli.
+- Riempi la tavola: soggetto principale alto almeno metà dello spazio utile. In 9:16 disponi in verticale. Sotto y 620 (16:9) o 870 (9:16) ci sono i sottotitoli; più giù, in 9:16, le app coprono il video.
 
 ## Cartoon: `scene/seg-NN.tsx`
 

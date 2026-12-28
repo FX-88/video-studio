@@ -26,6 +26,13 @@ class Lavagna(unittest.TestCase):
         with self.assertRaises(ValueError):
             lavagna.glifo("水")
 
+    def test_in_verticale_i_sottotitoli_stanno_fuori_dai_pulsanti_delle_app(self):
+        p = lavagna.Pittore(lavagna.Lavagna(SEG, PAROLE, "9:16"), [])
+        for testo in ("Perché?", "WWWWW MMMMM WWWWW MMMMM"):
+            fascia, (x, y) = p._fascia(testo)
+            x0, y0, x1, y1 = fascia.getbbox()
+            self.assertTrue(120 <= x + x0 and x + x1 <= 960 and 870 * 1.5 < y + y0 and y + y1 < 1450, (x0, y + y0, x1, y + y1))
+
     def test_una_penna_sola_e_tempi_della_voce(self):
         L = self.nuova()
         L.omino("tizio", 300, 500, 300, .9, "saluta", "felice")

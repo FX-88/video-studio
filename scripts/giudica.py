@@ -21,9 +21,10 @@ import voce
 from comune import esci, esegui, leggi_json, probe, scrivi_json, sotto
 
 RUBRICHE = {
-    "script": {"gancio": 25, "attenzione": 25, "chiarezza": 15, "accuratezza": 15, "resa_visiva": 10, "originalita": 10},
+    "script": {"gancio": 25, "attenzione": 20, "promessa": 15, "chiarezza": 15, "accuratezza": 10, "resa_visiva": 10, "originalita": 5},
     "video": {"impatto_iniziale": 25, "spiegazione_visiva": 25, "leggibilita": 20, "coerenza": 15, "ritmo": 15},
 }
+APERTURA, GANCIO_DEBOLE = ("soggetto", "attesa", "subito", "mantenuta"), 10  # le quattro domande di modelli/script.md; con un no il gancio non supera 10
 SEGNAPOSTO = re.compile(r"\[(?:NEEDS|TODO|DA |FONTE)[^\]]*\]|\{\{[^}]*\}\}|XX+", re.I)
 
 
@@ -62,7 +63,7 @@ def script_prepara(a):
         bl = blocchi_script(testo, fonti, durata, a.durata, primi)
         chiave[lettera] = str(c.resolve())
         esiti[lettera] = {"durata": durata, "primi_3_secondi": primi, "bloccanti": bl}
-        (a.out / f"{lettera}.md").write_text(f"# Script {lettera}\n\nDurata misurata: {durata:.1f} s\n\n{voce.REGIA.sub('', testo).strip()}\n\n## Fonti\n\n{fonti}\n", encoding="utf-8")
+        (a.out / f"{lettera}.md").write_text(f"# Script {lettera}\n\nDurata misurata: {durata:.1f} s\nPrimi 3 secondi: {primi}\n\n{voce.REGIA.sub('', testo).strip()}\n\n## Fonti\n\n{fonti}\n", encoding="utf-8")
     lettere = [x for x in chiave if not esiti[x]["bloccanti"]]
     scrivi_json(sotto(a.out, "key.json"), chiave)
     scrivi_json(sotto(a.out, "script-checks.json"), esiti)
@@ -87,10 +88,31 @@ def leggi_voti(cartella: Path, tipo: str) -> list:
                     esci(f"{f.name}, {nome}, {k}: {punti} non è tra 0 e {massimo}")
                 if not prova:
                     esci(f"{f.name}, {nome}, {k}: manca la prova")
+            if tipo == "script" and (no := no_apertura(r, f"{f.name}, {nome}")) and r["voti"]["gancio"]["punti"] > GANCIO_DEBOLE:
+                esci(f"{f.name}, {nome}: apertura con un no ({', '.join(no)}), il gancio vale al massimo {GANCIO_DEBOLE}")
         voti.append({n: sum(r["voti"][k]["punti"] for k in rubrica) for n, r in v.items()})
     if not voti:
         esci(f"nessun file scores-*.json in {cartella}")
     return voti
+
+
+def no_apertura(r: dict, dove: str) -> list:
+    """Le domande della prova dell'apertura a cui il giudice ha risposto no."""
+    a = r.get("apertura", {})
+    if any(not isinstance(a.get(k), bool) for k in APERTURA) or not str(a.get("domanda", "")).strip():
+        esci(f"{dove}: in \"apertura\" servono {', '.join(APERTURA)} con true o false, e \"domanda\"")
+    return [k for k in APERTURA if not a[k]]
+
+
+def aperture_da_rifare(cartella: Path) -> dict:
+    """Per ogni script, i no ricevuti da almeno un giudice: rifare una frase costa poco, un'apertura debole rovina il video."""
+    out = {}
+    for f in file_voti(cartella):
+        for n, r in leggi_json(f).items():
+            for k in no_apertura(r, f"{f.name}, {n}"):
+                if k not in out.setdefault(n, []):
+                    out[n].append(k)
+    return out
 
 
 def decidi(voti: list, blocchi: dict) -> dict:
@@ -116,6 +138,7 @@ def decidi(voti: list, blocchi: dict) -> dict:
 def script_decidi(a):
     controlli = leggi_json(sotto(a.cartella, "script-checks.json"))
     r = decidi(leggi_voti(a.cartella, "script"), {k: v["bloccanti"] for k, v in controlli.items() if v["bloccanti"]})
+    r["apertura_da_rifare"] = aperture_da_rifare(a.cartella)
     if r["vincitore"]:
         r["cartella_vincitore"] = leggi_json(sotto(a.cartella, "key.json"))[r["vincitore"]]
     scrivi_json(sotto(a.cartella, "result.json"), r)

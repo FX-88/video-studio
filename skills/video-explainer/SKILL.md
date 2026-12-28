@@ -10,7 +10,7 @@ argument-hint: "[argomento o cartella con script.txt] [--lang it|en|es|fr|de|pt]
 
 **Lingua** di script, voce e testi a schermo: `--lang`, altrimenti quella del profilo.
 
-1. Se non c'è uno script, scrivilo: 35-45 parole, una sola idea, gancio nella prima frase, regia della voce come in `/audio-voice`. Ogni dato ha una fonte in `sources.md`.
+1. Se non c'è uno script, scrivilo: 35-45 parole, una sola idea, apertura e finale secondo `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`, regia della voce come in `/audio-voice`. Ogni dato ha una fonte in `sources.md`.
 2. `VS voce --text CARTELLA/script.txt --out CARTELLA [--lang XX]`. Se supera i 20 secondi, accorcia oppure passa a `/video-segments`.
 3. `VS segmenti CARTELLA --format 9:16 --whole` (o `16:9`).
 4. Scrivi `scene/drawings.js` e `scene/seg-01.html` seguendo le sezioni 2, 3 e Suono di `/video-segments`.

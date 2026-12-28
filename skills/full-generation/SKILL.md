@@ -42,13 +42,14 @@ Se l'argomento dato dall'utente risulta già fatto (`VS stato argomenti` o fogli
 
 ## Fase 2: script
 
-1. Tre agenti `video-studio:script-writer` in parallelo, stesso argomento, cartelle `C/script/1`, `2`, `3`:
-   - 1 **curiosità**: un fatto sorprendente da spiegare;
-   - 2 **controcorrente**: un'idea comune da smontare con prove;
-   - 3 **storia**: un caso concreto, con tensione e soluzione.
-2. Skill `video-studio:script-judge` su tutte le cartelle, giudizio in `C/script-review`. Agli agenti giudici non dire gli angoli.
-3. Skill `video-studio:script-refine` sul vincitore. Copia il risultato in `C`: `script.txt`, `script-final.md`, `sources.md`, `pronunciation.json` se serve.
-4. Senza `--auto`: mostra lo script finale, il motivo della scelta e la durata, e chiedi conferma. Una modifica si applica qui, prima della voce.
+1. Scrivi il patto in `C/script/brief.md`, come nel punto 1 di `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`. Se l'argomento è un'idea precisa, la promessa è quella: non allargarla.
+2. Tre agenti `video-studio:script-writer` in parallelo, stesso argomento e stesso patto, cartelle `C/script/1`, `2`, `3`. Cambia solo la strada:
+   - 1 **diretto**: la risposta, il fatto o il metodo, un passo dopo l'altro;
+   - 2 **controcorrente**: ciò che quasi tutti credono o sbagliano, smontato con prove;
+   - 3 **caso concreto**: una persona, un episodio o un esperimento, con tensione e soluzione.
+3. Skill `video-studio:script-judge` su tutte le cartelle, giudizio in `C/script-review`. Agli agenti giudici non dire gli angoli.
+4. Skill `video-studio:script-refine` sul vincitore. Poi controlla tu, in `script-final.md`: quattro sì nella prova dell'apertura e nessuna modifica richiesta lasciata `non fatta` senza un buon motivo. Altrimenti rilancia `script-refine` una volta. Copia il risultato in `C`: `script.txt`, `script-final.md`, `sources.md`, `pronunciation.json` se serve.
+5. Senza `--auto`: mostra lo script finale, il motivo della scelta e la durata, e chiedi conferma. Una modifica si applica qui, prima della voce.
 
 ## Fase 3: voce
 
@@ -87,7 +88,7 @@ Ricorda che il video si può rifinire a mano con i segmenti separati nella carte
 
 ## `--economy`
 
-- 2 script (curiosità e controcorrente) e un solo giudice.
+- 2 script (diretto e controcorrente) e un solo giudice.
 - Un solo video completo. Un agente `video-builder` prepara un **provino** del segmento 1 in ciascuno dei due stili, in `C/sample-2d` e `C/sample-3d`. Guarda i due fogli, scegli lo stile migliore con una riga di motivo in `log.md`, poi un `video-builder` completa solo quello in `C/video`, riusando il suo provino.
 - `video-judge` con un solo giudice e massimo 1 giro di correzioni.
 

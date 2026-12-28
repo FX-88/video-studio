@@ -12,12 +12,12 @@ from pathlib import Path
 
 from comune import FPS, esci, esegui, leggi_json, probe, sotto
 
-CAMPI = ["ITALIAN PROMPT", "ENGLISH PROMPT", "THUMBNAIL TEXT", "TEXT POSITION, FONT AND COLOR", "COLORS", "WHAT TO AVOID"]
+CAMPI = ["PROMPT", "THUMBNAIL TEXT", "TEXT POSITION, FONT AND COLOR", "COLORS", "WHAT TO AVOID"]
 CONCETTO = re.compile(r"^CONCEPT (\d+)( \(RECOMMENDED\))? - FORMAT (16:9, 1920x1080|9:16, 1080x1920)$", re.M)
 VOCI_SEO = ["TITLE", "ALTERNATIVE TITLES", "YOUTUBE DESCRIPTION", "CHAPTERS", "HASHTAGS", "MAIN KEYWORD", "SECONDARY KEYWORDS", "YOUTUBE TAGS",
             "TIKTOK CAPTION", "INSTAGRAM CAPTION", "LINKEDIN POST", "SOURCES", "REMINDER"]
-# Voci dei file scritti fino alla versione 0.8.
-VECCHIE = {"PROMPT ITALIANO": "ITALIAN PROMPT", "PROMPT INGLESE": "ENGLISH PROMPT", "TESTO SULLA COPERTINA": "THUMBNAIL TEXT", "POSIZIONE, FONT E COLORE DEL TESTO": "TEXT POSITION, FONT AND COLOR",
+# Voci dei file scritti fino alla versione 0.8. Fino alla 0.12 i prompt erano due, italiano e inglese: vale quello inglese.
+VECCHIE = {"PROMPT INGLESE": "PROMPT", "TESTO SULLA COPERTINA": "THUMBNAIL TEXT", "POSIZIONE, FONT E COLORE DEL TESTO": "TEXT POSITION, FONT AND COLOR",
            "COLORI": "COLORS", "COSA EVITARE": "WHAT TO AVOID", "TITOLO": "TITLE", "TITOLI ALTERNATIVI": "ALTERNATIVE TITLES", "DESCRIZIONE YOUTUBE": "YOUTUBE DESCRIPTION", "CAPITOLI": "CHAPTERS",
            "HASHTAG": "HASHTAGS", "KEYWORD PRINCIPALE": "MAIN KEYWORD", "KEYWORD SECONDARIE": "SECONDARY KEYWORDS", "TAG YOUTUBE": "YOUTUBE TAGS", "DIDASCALIA TIKTOK": "TIKTOK CAPTION",
            "DIDASCALIA INSTAGRAM": "INSTAGRAM CAPTION", "POST LINKEDIN": "LINKEDIN POST", "FONTI": "SOURCES", "PROMEMORIA": "REMINDER"}
@@ -33,6 +33,7 @@ def video_di(lavoro: Path) -> Path:
 
 def attuale(testo: str) -> str:
     """Il testo con le voci di oggi, anche se il file è stato scritto con quelle vecchie in italiano."""
+    testo = re.sub(r"^(?:ITALIAN PROMPT|PROMPT ITALIANO)\n.*?^(?:ENGLISH PROMPT|PROMPT INGLESE)$", "PROMPT", testo, flags=re.M | re.S)
     testo = re.sub(r"^CONCETTO (\d+)(?: \((CONSIGLIATO)\))? - FORMATO ", lambda m: f"CONCEPT {m[1]}{' (RECOMMENDED)' if m[2] else ''} - FORMAT ", testo, flags=re.M)
     return re.sub(r"^(" + "|".join(map(re.escape, VECCHIE)) + r")(?= \(|:|$)", lambda m: VECCHIE[m[1]], testo, flags=re.M)
 
@@ -73,11 +74,10 @@ def controlla_copertina(testo: str, formati: list) -> list:
             errori.append(f"{nome}: il testo supera 4 parole")
         if len(re.findall(r"#[0-9A-Fa-f]{6}\b", s.get("COLORS", ""))) < 2:
             errori.append(f"{nome}: servono almeno 2 codici colore HEX")
-        for lingua, frase in (("ITALIAN PROMPT", r"senza (?:alcuna )?(?:scritt|test)"), ("ENGLISH PROMPT", r"\bno (?:text|lettering|words)|without (?:any )?text")):
-            if len(s.get(lingua, "").split()) < 40:
-                errori.append(f"{nome}: {lingua} troppo breve per funzionare da solo")
-            if not re.search(frase, s.get(lingua, ""), re.I):
-                errori.append(f"{nome}: {lingua} non dice che l'immagine è senza scritte")
+        if len(s.get("PROMPT", "").split()) < 40:
+            errori.append(f"{nome}: PROMPT troppo breve per funzionare da solo")
+        if not re.search(r"\bno (?:text|lettering|words)|without (?:any )?text", s.get("PROMPT", ""), re.I):
+            errori.append(f"{nome}: PROMPT non dice che l'immagine è senza scritte (\"no text\")")
     return errori
 
 

@@ -14,20 +14,19 @@ Cartella: `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLU
 
 ```
 CONCEPT 1 (RECOMMENDED) - FORMAT 16:9, 1920x1080
-ITALIAN PROMPT
-ENGLISH PROMPT
+PROMPT
 THUMBNAIL TEXT
 TEXT POSITION, FONT AND COLOR
 COLORS
 WHAT TO AVOID
 ```
 
-   L'altro formato è `FORMAT 9:16, 1080x1920`. `(RECOMMENDED)` va su un solo concetto, in tutti i suoi formati. In fondo, una riga `WHY:` con il motivo. A parte `ITALIAN PROMPT` e `THUMBNAIL TEXT`, scrivi tutto in inglese.
+   L'altro formato è `FORMAT 9:16, 1080x1920`. `(RECOMMENDED)` va su un solo concetto, in tutti i suoi formati. In fondo, una riga `WHY:` con il motivo. A parte `THUMBNAIL TEXT`, scrivi tutto in inglese.
 4. `VS testi copertina CARTELLA`, correggi finché dice `OK`, poi stampa in chat il file intero in un blocco di codice.
 
 Regole:
 - Ogni prompt funziona da solo, incollato senza spiegazioni: soggetto, azione, espressione, sfondo, inquadratura, luce, stile, colori, spazio vuoto per il testo.
-- L'immagine è **senza scritte**, e il prompt lo dice in italiano ("senza scritte") e in inglese ("no text"). Le parole si aggiungono dopo.
+- L'immagine è **senza scritte**, e il prompt lo dice ("no text"). Le parole si aggiungono dopo.
 - `THUMBNAIL TEXT` è nella lingua del video (`lingua` in `style.json`).
 - Un soggetto dominante, forte contrasto, leggibile a 160 pixel di larghezza. Testo di massimo 4 parole, che completa il titolo e non lo ripete.
 - Il 9:16 ha una composizione propria, con soggetto e testo lontani dai bordi alto e basso.

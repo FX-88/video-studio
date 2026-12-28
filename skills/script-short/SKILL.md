@@ -11,8 +11,9 @@ Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
 **Lingua:** quella indicata con `--lang`, altrimenti `lingua` del profilo (italiano, inglese, spagnolo, francese, tedesco, portoghese). Tutto ciò che sente o legge il pubblico è in quella lingua, scritto direttamente e non tradotto; le fonti possono essere in qualsiasi lingua. Con l'utente parla nella sua. Passa `--lang` a ogni comando `voce`.
 
 1. Leggi `${CLAUDE_PLUGIN_DATA}/profile.md`. Se non esiste, proponi `/setup` e fermati. Non chiedere nulla che il profilo contiene già: nicchia, pubblico, obiettivo e durata vengono da lì.
-2. Leggi `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/sub-skills/shorts.md` e i riferimenti che indica, in `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/references/`. Segui la sua struttura: gancio in 1-3 secondi, cambio visivo almeno ogni 3 secondi, finale che si ricollega all'inizio.
+2. Leggi `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/sub-skills/shorts.md` e i riferimenti che indica, in `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/references/`. Segui la sua struttura: gancio in 1-3 secondi, cambio visivo almeno ogni 3 secondi, finale che si ricollega all'inizio. Poi leggi `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`, che prevale: patto, apertura, corpo.
 3. Fai la ricerca. Ogni dato o affermazione verificabile va in `sources.md` con link. Preferisci fonti primarie; se due fonti non concordano, scrivilo. Senza fonte, l'affermazione esce dallo script.
+4. Prima di consegnare rifai la prova dell'apertura: quattro sì, altrimenti riscrivila.
 
 **Adattamenti, prevalgono sull'originale:**
 - Video animato, nessun presentatore: niente `[CAMERA CHANGE]`, solo cambi di scena.
@@ -23,5 +24,6 @@ Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
 
 **Consegna** nella cartella del lavoro (se non indicata, `video-projects/AAAA-MM-GG-titolo-breve/` nella cartella corrente, o in `lavori/` se c'è già):
 - `script.txt`: le parole da leggere, con la regia della voce tra parentesi quadre come spiegato in `/audio-voice`;
-- `script.md`: gancio, tabella tempo / immagine / testo, durata misurata;
+- `brief.md`: il patto;
+- `script.md`: gancio, primo testo a schermo, tabella tempo / immagine / testo, durata misurata;
 - `sources.md`: tabella affermazione / fonte.

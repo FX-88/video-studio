@@ -1,4 +1,4 @@
-import os, re, sys, tempfile, unittest
+import json, os, re, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -24,11 +24,28 @@ class Giudizi(unittest.TestCase):
         self.assertEqual(giudica.decidi([{"A": 95, "B": 60}, {"A": 95, "B": 60}], {"A": ["schermo nero"]})["vincitore"], "B")
 
 
+class Apertura(unittest.TestCase):
+    def cartella(self, gancio, **no):
+        c = Path(tempfile.mkdtemp())
+        voti = {k: {"punti": min(5, m), "prova": "frase"} for k, m in giudica.RUBRICHE["script"].items()}
+        voti["gancio"]["punti"] = gancio
+        r = {"apertura": {**dict.fromkeys(giudica.APERTURA, True), "domanda": "perché?", **no}, "voti": voti}
+        (c / "scores-1.json").write_text(json.dumps({"A": r}))
+        return c
+
+    def test_un_no_limita_il_gancio_e_chiede_di_rifare_l_apertura(self):
+        self.assertEqual(sum(giudica.RUBRICHE["script"].values()), 100)
+        buona, debole = self.cartella(25), self.cartella(10, soggetto=False)
+        giudica.leggi_voti(buona, "script"); giudica.leggi_voti(debole, "script")
+        self.assertEqual((giudica.aperture_da_rifare(buona), giudica.aperture_da_rifare(debole)), ({}, {"A": ["soggetto"]}))
+        for c in (self.cartella(20, soggetto=False), self.cartella(20, attesa="si"), self.cartella(20, domanda="")):
+            with self.assertRaises(SystemExit):
+                giudica.leggi_voti(c, "script")
+
+
 PROMPT = " ".join(["parola"] * 45)
 COPERTINA = "".join(f"""CONCEPT {n}{' (RECOMMENDED)' if n == 1 else ''} - FORMAT 16:9, 1920x1080
-ITALIAN PROMPT
-{PROMPT} senza scritte
-ENGLISH PROMPT
+PROMPT
 {PROMPT} no text
 THUMBNAIL TEXT
 Mai visto
@@ -102,6 +119,8 @@ class Consegna(unittest.TestCase):
         self.assertIn("CONCETTO 1 (CONSIGLIATO)", vecchio(COPERTINA))
         self.assertIn("KEYWORD PRINCIPALE", vecchio(SEO))
         self.assertEqual(testi.controlla_copertina(vecchio(COPERTINA), ["16:9"]), [])
+        for it, en in (("ITALIAN PROMPT", "ENGLISH PROMPT"), ("PROMPT ITALIANO", "PROMPT INGLESE")):  # due lingue, fino alla 0.12
+            self.assertEqual(testi.controlla_copertina(COPERTINA.replace("\nPROMPT\n", f"\n{it}\nbreve\n{en}\n"), ["16:9"]), [])
         self.assertEqual(testi.controlla_seo(vecchio(SEO), "16:9", 100), testi.controlla_seo(SEO, "16:9", 100))
 
     def test_consegna_un_lavoro_con_i_vecchi_nomi(self):

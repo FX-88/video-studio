@@ -39,7 +39,7 @@ def locali(voci: list, da: float, al: float) -> list:
     return out
 
 
-def righe_corte(cap: dict, formato: str, massimo: int = 24) -> list:
+def righe_corte(cap: dict, formato: str, massimo: int = 22) -> list:
     """I sottotitoli del formato. In 9:16 una riga lunga si divide: rimpicciolita per starci tutta, su un telefono non si legge."""
     if formato != "9:16":
         return cap["cues"]

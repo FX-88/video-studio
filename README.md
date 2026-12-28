@@ -407,6 +407,7 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 - `/cutout-video`: one complete 31-second vertical video, with all technical checks passed but no judge's score. In 16:9 only a sample scene.
 - Cartoon 3D: two complete vertical videos, 60 and 44 seconds, with all technical checks passed; the second one, made with the whole process, scored 77/100. That process was requested in words: the `--style cartoon-3d` option was added afterwards and has not been run yet. Never tried in 16:9.
 - The new ready-made cartoon 3D objects and `--hd-assets`: tried on two silent scenes, 15 seconds in all, prepared for the comparison. No complete video has been made with them yet, and only 13.6 of the 42 MB were downloaded.
+- The script rules and the higher vertical subtitles of version 0.13: tried only by writing scripts and with automatic tests. No video has been made with them yet.
 - Complete videos in Spanish, French, German and Portuguese: only the voice was tested.
 - Linux on a real PC, on Intel or AMD processors and on Debian. In an Ubuntu 24.04 ARM container the plugin and all three optional styles installed, the automatic tests passed and a 6-second video was made with voice and music. Not tried there: `/setup` and the other commands inside Claude, videos in the stickman, cutout and cartoon 3D styles, the video judge.
 - `/full-generation` from a [scheduled task](docs/guide.md#scheduling-a-video).

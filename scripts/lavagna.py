@@ -125,7 +125,7 @@ class Lavagna:
 
     def __init__(self, seg: dict, parole: list, formato: str):
         self.W, self.H = (720, 1280) if formato == "9:16" else (1280, 720)
-        self.basso = 1040 if formato == "9:16" else 620  # sotto ci sono i sottotitoli
+        self.basso = 870 if formato == "9:16" else 620  # sotto ci sono i sottotitoli
         self.durata = seg["fotogrammi"] / FPS
         self._seg, self._parole, self.tratti, self.pagine, self.mosse, self.avvisi = seg, parole, [], [], [], []
         self._testi = []
@@ -294,12 +294,16 @@ class Pittore:
             for _ in range(8):  # una frase lunga si restringe finché sta nella larghezza
                 try:
                     kit.draw_b9_caption(ImageDraw.Draw(velo), pulito, self.dim[0] / 2, h * .4, h, 3, stroke_width=h * .085, glyphs=extra)
-                    break
+                    x0, _, x1, _ = velo.getbbox()
+                    if alto or x1 - x0 <= 840 * 3:  # in verticale a destra ci sono i pulsanti delle app
+                        break
+                    velo = Image.new("RGBA", velo.size)
                 except ValueError:
-                    h *= .9
+                    pass
+                h *= .9
             else:
                 raise ValueError(f"sottotitolo troppo lungo: {testo}")
-            self.fasce[testo] = velo.reduce(3), (0, round((self.dim[1] - 130) if alto else 1575))
+            self.fasce[testo] = velo.reduce(3), (0, round((self.dim[1] - 130) if alto else 1340))
         return self.fasce[testo]
 
 
