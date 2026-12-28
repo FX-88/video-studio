@@ -63,6 +63,8 @@ def raccogli(lavori: list) -> dict:
         file.update({f"data/{formato}/{n}": l / n for n in DATI})
         for c in [*l.glob("copertina-*x*.png"), *l.glob("thumbnail-*x*.png")]:  # copertine di Canva, se ci sono; tra un nome vecchio e uno nuovo vale il nuovo
             file[c.name.replace("copertina-", "thumbnail-")] = c
+    if (lavori[0] / "credits.md").exists():  # fonti delle immagini scaricate con risorse
+        file["credits.md"] = lavori[0] / "credits.md"
     file.update({n: sotto(lavori[0], n) for n in FISSI})
     mancano = [str(f) for f in file.values() if not f.exists()]
     if mancano:

@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configura il plugin video-studio, cioè installa le dipendenze, raccoglie nicchia, pubblico, voce e preferenze da un documento Google o con domande, e controlla che tutto funzioni. Non serve per creare video.
-argument-hint: "[link al documento] | --template | --refresh | --check | --canva on|off | --edits on|off | --google | --lang it|en|es|fr|de|pt"
+argument-hint: "[link al documento] | --template | --refresh | --check | --canva on|off | --edits on|off | --hd-assets on|off | --google | --lang it|en|es|fr|de|pt"
 disable-model-invocation: true
 ---
 
@@ -32,6 +32,8 @@ Regole sempre valide:
   - **Token**: lo salva l'utente, mai tu. Dagli questo comando da lanciare nel **suo** terminale; chiede il token senza mostrarlo, e non resta nella cronologia: `security add-generic-password -U -a "$USER" -s video-studio-edits -w`. Se lo incolla in chat, non usarlo: digli di rigenerarlo in Edits.
   - Non registrare il server con `claude mcp add`: non serve, e scriverebbe il token in chiaro in un file.
   Fine.
+- `--hd-assets on`: materiali, modelli e luci più dettagliati per lo stile cartoon 3D, spenti di norma. Servono solo a quello stile. `VS risorse peso` dice quanti MB mancano: riferiscilo con la fonte (Poly Haven, CC0), di' che per ogni video si potranno scaricare anche immagini di pubblico dominio da Wikimedia Commons, e **chiedi conferma**. Poi `VS risorse installa` e `echo '{"hd_assets":"si"}' | VS profilo salva`. Fine.
+- `--hd-assets off`: `echo '{"hd_assets":"no"}' | VS profilo salva`. I file scaricati restano in `${CLAUDE_PLUGIN_DATA}/hd-assets`: di' quanto pesano e chiedi se eliminarli. Fine.
 - `--google`: verifica i servizi Google e guida solo su ciò che manca. Le istruzioni per l'utente sono in `${CLAUDE_PLUGIN_ROOT}/docs/google.md`: leggile e segui quelle.
   1. **Drive, Docs, Sheets** sono connettori di claude.ai. Cerca i loro strumenti, anche tra quelli da caricare, e prova ognuno con una **lettura** innocua: ultimo file di Drive, documento e foglio del profilo se ci sono. Uno strumento presente ma mai provato non è "funzionante". Se Sheets funziona e `foglio_idee` è `nessuno`, spiega che il foglio evita di ripetere gli argomenti su tutti i computer e chiedi se crearlo, come in `/ideas-save`.
   2. **YouTube** usa un accesso separato: `VS youtube accesso`. Se `client` è `false`, accompagna l'utente un passo alla volta. Il file lo scarica e lo sposta lui; non fartelo incollare in chat e non aprirlo. Poi `VS youtube collega`: si apre il browser e l'accesso lo fa l'utente. È di sola lettura.
@@ -60,6 +62,6 @@ Regole sempre valide:
 JSON
 ```
 
-Campi ammessi: nicchia, pubblico, tono, obiettivo, iscritti, lingua, voce, formato, durata_9x16, durata_16x9, canva, edits, colori, font, logo, brand_kit, argomenti_da_evitare, foglio_idee, cartella_drive, servizi_a_pagamento, documento.
+Campi ammessi: nicchia, pubblico, tono, obiettivo, iscritti, lingua, voce, formato, durata_9x16, durata_16x9, canva, edits, hd_assets, colori, font, logo, brand_kit, argomenti_da_evitare, foglio_idee, cartella_drive, servizi_a_pagamento, documento.
 
 8. Chiudi con `VS controlla` e una riga: pronto, oppure cosa manca.

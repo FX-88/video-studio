@@ -26,6 +26,7 @@ PREDEFINITI = {
     "durata_16x9": "5 minuti",
     "canva": "no",
     "edits": "no",
+    "hd_assets": "no",
     "colori": "nessuno", "font": "nessuno", "logo": "nessuno", "brand_kit": "nessuno",
     "argomenti_da_evitare": "nessuno",
     "foglio_idee": "nessuno",
@@ -33,7 +34,7 @@ PREDEFINITI = {
     "servizi_a_pagamento": "nessuno",
     "documento": "nessuno",
 }
-SCELTE = {"canva": {"si", "no"}, "edits": {"si", "no"}, "formato": {"9:16", "16:9", "entrambi"}}
+SCELTE = {"canva": {"si", "no"}, "edits": {"si", "no"}, "hd_assets": {"si", "no"}, "formato": {"9:16", "16:9", "entrambi"}}
 SEGRETO = re.compile(r"(sk-[\w-]{16,}|AIza[\w-]{20,}|gh[pousr]_\w{20,}|apify_api_\w+|-----BEGIN|(password|token|api[ _-]?key|segreto)\s*[:=]\s*\S+)", re.I)
 VOCE = re.compile(r"[a-z]{2,3}-[A-Z]{2}-\w+Neural")
 DURATA = re.compile(r"\d+([.,]\d+)?\s*(s|sec|secondi|secondo|seconds?|m|min|minuti|minuto|minutes?)\b", re.I)

@@ -20,6 +20,7 @@ from pathlib import Path
 import subprocess
 
 import lingue
+import risorse
 from comune import FORMATI, FPS, coda, esci, esegui, leggi_json, motore, probe, scrivi_json, sotto
 
 SCENE = {None: "html", "whiteboard": "py", "cartoon": "tsx", "cutout": "py", "cartoon-3d": "tsx"}
@@ -91,7 +92,9 @@ def prepara_cartoon(cartella: Path, seg: list, stile: dict, tre_d: bool = False)
         (p / "src/kit3d").mkdir(exist_ok=True)
         for f in ("cardshade", "chars", "lensblur", "rig", "shade", "tex", "toon"):
             shutil.copy(radice / f"vendor/cartoon-3d/skills/cartoon-3d-short/templates/diorama/{f}.ts", p / "src/kit3d")
-        shutil.copy(radice / "modelli/cartoon-3d/diorama.tsx", p / "src/diorama.tsx")
+        for f in ("diorama.tsx", "oggetti.ts", "risorse.ts"):
+            shutil.copy(radice / "modelli/cartoon-3d" / f, p / "src" / f)
+        risorse.prepara(cartella, p)
     if not (p / "node_modules").exists():
         (p / "node_modules").symlink_to(libs)
     scrivi_json(p / "src/data.json", {"stile": stile, "segmenti": dati_segmenti(cartella, seg, stile["formato"])})

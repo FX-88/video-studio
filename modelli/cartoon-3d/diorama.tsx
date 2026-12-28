@@ -1,18 +1,20 @@
 // Inquadratura "diorama": personaggi di carta in un modellino 3D, sopra il kit di cartoon-3d-short. render.py la copia in remotion/src/diorama.tsx.
 //   <Diorama n={1} durata={durata} luce="tramonto" costruisci={(m) => {...}} attori={[...]} camera={[{ f: 0, pos: [0, 2.6, 6], guarda: [0, .9, 0] }, ...]} />
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, BrightnessContrastEffect, HueSaturationEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from "postprocessing";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { FPS, H, parole, VERTICALE, W } from "./base";
 import { Card } from "./kit3d/chars";
 import { LensBlur } from "./kit3d/lensblur";
 import { type Beat, rigPose, type Word } from "./kit3d/rig";
 import { CHAR } from "./kit3d/shade";
+import { carica, luceVera, stato } from "./risorse";
 import { bodyFront, type Expr, frontRig, type FrontOpts, type Outfit, Pen } from "./kit3d/toon";
 
 type P2 = [number, number];
@@ -113,7 +115,7 @@ type Proprieta = {
 };
 
 const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisci, attori = [], camera: riprese, luce = "giorno", anima, sfocatura = 11, inizio }) => {
-  const f = useCurrentFrame(), { camera, scene } = useThree(), cam = camera as THREE.PerspectiveCamera;
+  const f = useCurrentFrame(), { camera, gl, scene } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const L = typeof luce === "string" ? LUCI[luce] : luce;
   const { mondo, carte } = useMemo(() => {
     const m = new THREE.Group(), sole = new THREE.DirectionalLight(L.colore, L.forza);
@@ -150,6 +152,9 @@ const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisc
   cam.fov = (a.fov ?? 40) + ((b.fov ?? 40) - (a.fov ?? 40)) * k; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const punto = new THREE.Vector3(...fra(a.fuoco ?? a.guarda, b.fuoco ?? b.guarda, k));
   fx.lente.focus = Math.max(0.3, punto.sub(cam.position).dot(cam.getWorldDirection(new THREE.Vector3()))); fx.lente.cInf = sfocatura;
+  // Qualcosa da riflettere: senza, oro e metallo sembrano plastica.
+  scene.environment = useMemo(() => luceVera(typeof luce === "string" ? luce : "giorno") ?? new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.04).texture, []); // eslint-disable-line react-hooks/exhaustive-deps
+  scene.environmentIntensity = 0.35;
   scene.background = useMemo(() => new THREE.Color(L.sfondo), [L]);
   CHAR.uCharTint.value.set(...L.carta); CHAR.uCharShade.value = 0.88;
 
@@ -171,6 +176,9 @@ const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisc
 /** inizio: il "da" dell'inquadratura, serve solo con "parla". */
 export const Diorama: React.FC<Proprieta & { inizio?: number }> = (p) => {
   if (p.camera[0]?.f !== 0 || p.camera.some((r, i) => i > 0 && r.f <= p.camera[i - 1].f)) throw new Error(`segmento ${p.n}: la prima ripresa di camera ha f: 0 e le altre seguono in ordine`);
+  const [pronto, segna] = useState(stato.pronto), [attesa] = useState(() => (stato.pronto ? null : delayRender("risorse")));
+  useEffect(() => { if (!pronto) carica.then(() => segna(true)).catch(cancelRender); else if (attesa !== null) continueRender(attesa); }, [pronto, attesa]);
+  if (!pronto) return <AbsoluteFill />;
   return (
     <AbsoluteFill>
       <ThreeCanvas width={W} height={H} shadows="soft" gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: VERTICALE ? 46 : 36, near: 0.1, far: 300 }}>

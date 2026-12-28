@@ -128,6 +128,25 @@ The `A` styles do not make the video: they write the prompts for an external vid
 | `A9` | [Voxel Sandbox](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-9-voxel-sandbox-2.gif): a world made of cubes |
 | `A10` | [Paper Stop Motion](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/a10-paper-stop-motion-rain-cloud.gif): layers of cut paper, moved step by step |
 
+### More detail in cartoon 3D
+
+![Two scenes in cartoon 3D: before, with the plugin's objects, with the HD assets](examples/cartoon-3d-hd.jpg)
+
+The cartoon 3D style has a set of ready-made objects, always included: hands with fingers, carved frames, windows that really open in the wall, doors, columns, furniture, houses. Claude uses them instead of building everything from simple shapes ("step 1" in the picture).
+
+`/setup --hd-assets on` adds more ("step 2"):
+
+| What | Where it comes from | When it is downloaded |
+|---|---|---|
+| 10 materials, 14 models, 4 lights | [Poly Haven](https://polyhaven.com), CC0 | once, 42 MB, after you confirm |
+| real pictures: paintings, views, historical documents | [Wikimedia Commons](https://commons.wikimedia.org), public domain or CC0 only | for each video, at most 6, less than 1 MB each |
+
+- It is off by default. `/setup --hd-assets off` turns it off again, and offers to delete the files.
+- The source of every picture is written in `credits.md`, which is delivered with the video. Pictures with any other licence are refused.
+- If something is missing or a site does not answer, the scene uses the plugin's objects or a drawing: the video is completed anyway.
+- The render takes a little longer: 33 seconds per 7.5-second segment instead of 30.
+- Characters stay flat paper cutouts: that is the style.
+
 ## Options
 
 | Option | Commands | Meaning |
@@ -143,6 +162,7 @@ The `A` styles do not make the video: they write the prompts for an external vid
 | `--resume` | `/full-generation` | continues an interrupted job |
 | `--canva on\|off` | `/full-generation` (this video only), `/setup` (always) | use of Canva |
 | `--edits on\|off` | `/setup` | turns `/edit-edits` on or off |
+| `--hd-assets on\|off` | `/setup` | [more detail](#more-detail-in-cartoon-3d) in the cartoon 3D style; off by default |
 | `--google` | `/setup` | tests Google services and guides you through what is missing |
 | `--template`, `--refresh`, `--check` | `/setup` | create the Google document to fill in; read it again; check without changing anything |
 | `--part N`, `--choice A\|B` | `/stickman-short` | next episode, and the option the audience chose |
@@ -319,6 +339,8 @@ You can still correct a scene or use `/edit-handoff` afterwards: `/edit-join` re
 | Scenes and styles | [explainer-video](https://github.com/doorlessai/explainer-video) |
 | Stick figures | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts), [stickman-video-director](https://github.com/doorlessai/stickman-video-director) |
 | Cutout and cartoon 3D | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill): `growkaz-cutout-tales` by Grow With Kaz, `cartoon-3d-short` by Mr omi and Fahni |
+| Notes on 3D shapes, materials, textures and lights | [threejs-skills](https://github.com/cloudai-x/threejs-skills), 4 chapters |
+| Extra cartoon 3D detail, if turned on | [Poly Haven](https://polyhaven.com), [Wikimedia Commons](https://commons.wikimedia.org) |
 | Channel, short scripts, SEO | [claude-youtube](https://github.com/AgriciDaniel/claude-youtube) |
 | Hooks and music | [video-agent-skills](https://github.com/Melvynx/video-agent-skills) |
 | Long scripts and refining | [writers-room](https://github.com/tejalogs/writers-room) |
@@ -468,6 +490,25 @@ Gli stili `A` non creano il video: scrivono i prompt per un generatore video est
 | `A9` | [Voxel Sandbox](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/style-9-voxel-sandbox-2.gif): un mondo fatto di cubi |
 | `A10` | [Paper Stop Motion](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/a10-paper-stop-motion-rain-cloud.gif): strati di carta ritagliata, mossi a scatti |
 
+### Più dettaglio nel cartoon 3D
+
+![Due scene in cartoon 3D: prima, con gli oggetti del plugin, con le risorse HD](examples/cartoon-3d-hd.jpg)
+
+Lo stile cartoon 3D ha una serie di oggetti pronti, sempre inclusi: mani con le dita, cornici scolpite, finestre che si aprono davvero nel muro, porte, colonne, mobili, case. Claude usa questi invece di costruire tutto con forme semplici ("step 1" nell'immagine).
+
+`/setup --hd-assets on` ne aggiunge altri ("step 2"):
+
+| Cosa | Da dove viene | Quando si scarica |
+|---|---|---|
+| 10 materiali, 14 modelli, 4 luci | [Poly Haven](https://polyhaven.com), CC0 | una volta, 42 MB, dopo la tua conferma |
+| immagini vere: quadri, vedute, documenti storici | [Wikimedia Commons](https://commons.wikimedia.org), solo pubblico dominio o CC0 | per ogni video, al massimo 6, meno di 1 MB l'una |
+
+- È spento di norma. `/setup --hd-assets off` lo spegne di nuovo e propone di eliminare i file.
+- La fonte di ogni immagine è scritta in `credits.md`, consegnato insieme al video. Le immagini con altre licenze vengono rifiutate.
+- Se manca qualcosa o un sito non risponde, la scena usa gli oggetti del plugin o un disegno: il video si completa lo stesso.
+- Il render dura poco di più: 33 secondi per ogni segmento da 7,5 secondi, invece di 30.
+- I personaggi restano sagome di carta piatta: è lo stile.
+
 ## Opzioni
 
 | Opzione | Comandi | Significato |
@@ -483,6 +524,7 @@ Gli stili `A` non creano il video: scrivono i prompt per un generatore video est
 | `--resume` | `/full-generation` | riprende un lavoro interrotto |
 | `--canva on\|off` | `/full-generation` (solo questo video), `/setup` (sempre) | uso di Canva |
 | `--edits on\|off` | `/setup` | accende o spegne `/edit-edits` |
+| `--hd-assets on\|off` | `/setup` | [più dettaglio](#più-dettaglio-nel-cartoon-3d) nello stile cartoon 3D; spento di norma |
 | `--google` | `/setup` | prova i servizi Google e ti guida su ciò che manca |
 | `--template`, `--refresh`, `--check` | `/setup` | crea il documento Google da compilare; lo rilegge; controlla senza modificare nulla |
 | `--part N`, `--choice A\|B` | `/stickman-short` | puntata successiva, e la scelta votata dal pubblico |
@@ -659,6 +701,8 @@ Dopo puoi ancora correggere una scena o usare `/edit-handoff`: `/edit-join` ricr
 | Scene e stili | [explainer-video](https://github.com/doorlessai/explainer-video) |
 | Omini | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts), [stickman-video-director](https://github.com/doorlessai/stickman-video-director) |
 | Cutout e cartoon 3D | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill): `growkaz-cutout-tales` di Grow With Kaz, `cartoon-3d-short` di Mr omi e Fahni |
+| Appunti su forme, materiali, texture e luci 3D | [threejs-skills](https://github.com/cloudai-x/threejs-skills), 4 capitoli |
+| Dettagli in più del cartoon 3D, se accesi | [Poly Haven](https://polyhaven.com), [Wikimedia Commons](https://commons.wikimedia.org) |
 | Canale, script brevi, SEO | [claude-youtube](https://github.com/AgriciDaniel/claude-youtube) |
 | Ganci iniziali e musica | [video-agent-skills](https://github.com/Melvynx/video-agent-skills) |
 | Script lunghi e rifinitura | [writers-room](https://github.com/tejalogs/writers-room) |

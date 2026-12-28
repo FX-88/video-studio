@@ -52,6 +52,27 @@ export const cortile = (m: THREE.Group) => {
 - **`posa`** aggiunge un oggetto in mano, `{ prop: "lantern" }`: letter, scroll, box, magnifier, lantern, newspaper (aperto, a due mani: copre il busto), phone, camera, cup, stethoscope, pocketwatch, brick, `["hammer", 0]`; oppure `arm`: fold, chest, hug, reach, fist. Con `posa` i gesti delle mani si fermano.
 - `parla: [[da, al]]` con `inizio={da dell'inquadratura}` muove la bocca a tempo con la voce: solo per una battuta riportata.
 
+## Oggetti pronti
+
+`import * as O from "../oggetti"`. **Usali al posto di sfere e scatole**, e scrivi a mano solo l'oggetto particolare della storia. Tutti prendono il gruppo dove metterli e un oggetto con `x`, `y`, `z`; restituiscono un gruppo da spostare, ruotare o animare.
+
+- **Materiali**: `legno(colore, rip)`, `assi()`, `piastrelle(a, b)`, `intonaco(colore)`, `marmo(colore)`, `oro()`, `metallo(colore)`, `vetro()`. Mai un colore piatto su una superficie grande.
+- **Interni**: `pavimento(m, materiale)`; `muro(m, { m: materiale, vani: [VANO] })` ha buchi veri, con `const VANO = { x, y, w, h, arco: true }`; poi `finestra(m, VANO)` e, **dietro il muro**, cielo e case: si vedono in profondità. `porta({ aperta: 0..1 })`, `colonna`, `modanatura(m, lunghezza, ZOCCOLO o CORNICIONE, materiale, { y, z })`.
+- **Quadri**: `quadro(m, { w, h, x, y, z, immagine })`, con x e y al centro e l'immagine ritagliata da sola; `cornice` senza tela, `stile: "semplice"` per i pannelli. `riempi(texture, w, h, [cx, cy], zoom)` ritaglia un'immagine per un piano qualsiasi.
+- **Mani**: `mano(gruppo, { posa: "stringe" | "aperta" | "indica" | "pugno", lato: -1 sinistra | 1 destra, manica: colore della giacca })`, figlie dell'oggetto tenuto, sopra il pallino della mano del personaggio (`posa.handR`, `posa.handL`).
+- **Arredi**: `tavolo`, `sedia`, `cassettone`, `libreria`, `lampada`, `vaso`, `cordone`. **Esterni**: `casa`, `cupola`, `cipresso`.
+
+Per un oggetto nuovo leggi la parte che serve in `${CLAUDE_PLUGIN_ROOT}/vendor/threejs-skills/skills/`: `threejs-geometry`, `threejs-materials`, `threejs-textures`, `threejs-lighting`. Ignora renderer, `requestAnimationFrame`, WebGPU e TSL: qui li gestisce già `Diorama`.
+
+## Risorse HD, solo se accese
+
+`VS risorse stato` dice se `accese` è vero. Se è falso, salta questa sezione. Se è vero, `import { immagine, modello, superficie } from "../risorse"`:
+
+- `superficie("marble_01", O.marmo(), { rip: [2, 2], colore: "#f0b860", luce: 1.9 })`: materiale fotografico, con la riserva se manca. `colore` e `luce` lo avvicinano ai personaggi: senza, sembra spento e scuro.
+- `modello(m, "GreenChair_01", { alto: 0.95, x, z, ry }) ?? O.sedia(m, { x, z })`: sempre con la riserva.
+- I nomi sono in `${CLAUDE_PLUGIN_ROOT}/modelli/cartoon-3d/selezione.json` e vanno scritti per intero nella scena: si caricano solo quelli.
+- **Immagini vere** per quadri, luoghi, documenti e ritratti storici: `VS risorse cerca "parole in inglese"`, poi `VS risorse immagine CARTELLA nome "File:..."` e nella scena `immagine("nome") ?? disegno`. Accetta solo pubblico dominio e CC0 e scrive la fonte in `credits.md`. Massimo 6 per video. **Guardala prima di usarla**: deve essere davvero ciò che dice il titolo e, in una storia ambientata nel passato, non mostrare cose moderne. Se Wikimedia non risponde, disegna e prosegui.
+
 ## Qualità
 
 - **Una storia con causa ed effetto fisico**, dove si vede qualcosa che si rompe, cade, arriva o cambia. L'oggetto della storia va costruito in 3D con cura (10-25 pezzi, non una scatola), i personaggi reagiscono a lui.

@@ -43,7 +43,7 @@ Tutti gli altri stili, con un'immagine ciascuno: [guarda ogni stile](docs/guide.
 | ffmpeg | completo di sottotitoli (`libass`) | montaggio; con `libvmaf` anche i controlli del giudice video |
 | Browser | Chrome, Chromium, Brave o Edge | disegna i fotogrammi, senza aprire finestre |
 
-Spazio su disco: circa 1,5 GB, più i video. Facoltativi: 310 MB per lo stile cartoon, 860 MB per tutti gli stili stickman, meno di 1 MB per lo stile cutout (serve anche `cairo`, vedi [sotto](#storie-cutout-e-cartoon-3d)), circa 370 MB per lo stile cartoon 3D. Windows non è supportato.
+Spazio su disco: circa 1,5 GB, più i video. Facoltativi: 310 MB per lo stile cartoon, 860 MB per tutti gli stili stickman, meno di 1 MB per lo stile cutout (serve anche `cairo`, vedi [sotto](#storie-cutout-e-cartoon-3d)), circa 370 MB per lo stile cartoon 3D, 42 MB per i suoi [dettagli in più](docs/guide.md#più-dettaglio-nel-cartoon-3d). Windows non è supportato.
 
 Il resto (librerie Python, motore video, giudice video) lo scarica il plugin in una sua cartella, senza toccare il sistema.
 
@@ -227,6 +227,7 @@ I due comandi qui sopra sono la via breve. Scrivono lo script, te lo mostrano, p
 - **`/cutout-video` richiede `cairo`**, un programma di disegno gratuito: `brew install cairo pkgconf` su Mac, `sudo apt install libcairo2-dev pkg-config python3-dev gcc` su Linux. Se manca, il comando lo dice e si ferma.
 - I personaggi si muovono poco: contano etichette, camera e ritmo. Per mostrare come funziona un fenomeno fisico vanno meglio gli stili predefiniti.
 - `/cartoon-3d` usa Remotion, con le stesse condizioni di licenza dello stile cartoon qui sopra.
+- **Più dettaglio:** `/setup --hd-assets on` aggiunge allo stile cartoon 3D materiali fotografici, modelli 3D e immagini vere di pubblico dominio. È spento di norma: [guarda la differenza](docs/guide.md#più-dettaglio-nel-cartoon-3d).
 
 Entrambi vengono da [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill) (`growkaz-cutout-tales` e l'aspetto diorama di `cartoon-3d-short`). Se ne usano solo i kit di disegno; il plugin aggiunge formato verticale, sottotitoli e controlli automatici.
 
@@ -403,6 +404,7 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - Una serie A/B di più puntate e un video stickman più lungo di un minuto: completati un video cartoon di 63 secondi e uno a lavagna di 22, con tutti i controlli tecnici superati. `/full-generation --style stickman-cartoon` non è mai stato eseguito dall'inizio alla fine.
 - `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.
 - Cartoon 3D: due video verticali completi, di 60 e 44 secondi, con tutti i controlli tecnici superati; il secondo, fatto con tutto il processo, ha preso 77/100. Quel processo era stato chiesto a parole: l'opzione `--style cartoon-3d` è stata aggiunta dopo e non è ancora stata eseguita. Mai provato in 16:9.
+- I nuovi oggetti pronti del cartoon 3D e `--hd-assets`: provati su due scene mute, 15 secondi in tutto, preparate per il confronto. Nessun video completo è ancora stato fatto così, e dei 42 MB ne sono stati scaricati solo 13,6.
 - Video completi in spagnolo, francese, tedesco e portoghese: provata solo la voce.
 - Linux su un PC vero, su processori Intel o AMD e su Debian. In un container Ubuntu 24.04 ARM si sono installati il plugin e i tre stili facoltativi, i test automatici sono passati ed è stato creato un video di 6 secondi con voce e musica. Lì non sono stati provati `/setup` e gli altri comandi dentro Claude, i video negli stili stickman, cutout e cartoon 3D e il giudice video.
 - `/full-generation` da un'[attività programmata](docs/guide.md#programmare-un-video).

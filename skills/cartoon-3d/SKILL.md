@@ -15,4 +15,4 @@ Per `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DA
 5. **Controllo.** Guarda `previews/final-check.jpg`. Se l'utente vuole un voto: `/video-judge`. Per copertina, testi e consegna: `/thumb-prompt`, `/seo-package`, `/deliver`.
 6. **Memoria.** `VS stato ricorda CARTELLA "argomento in una frase"`, poi "Video fatto" di `video-studio:ideas-save`: così non si ripete.
 
-Voce, musica ed effetti sono quelli gratuiti del plugin. Non scaricare modelli 3D, cieli o suoni: gli ambienti si costruiscono in codice; se l'utente li chiede, di' prima fonte, licenza e peso. Non pubblicare nulla. Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.
+Voce, musica ed effetti sono quelli gratuiti del plugin. Gli ambienti si costruiscono con gli oggetti pronti del plugin. Modelli, materiali e immagini si scaricano solo con `VS risorse`, e solo se `--hd-assets` è acceso; mai altri modelli, cieli o suoni. Se l'utente li chiede, di' prima fonte, licenza e peso. Non pubblicare nulla. Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

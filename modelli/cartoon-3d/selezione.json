@@ -1,0 +1,5 @@
+{
+  "superfici": ["herringbone_parquet", "wood_floor_worn", "wood_table_001", "painted_plaster_wall", "marble_01", "terracotta_floor_tiles", "red_brick", "rustic_stone_wall_02", "cobblestone_floor_04", "leafy_grass"],
+  "modelli": ["fancy_picture_frame_01", "marble_bust_01", "painted_wooden_chair_01", "GreenChair_01", "WoodenTable_01", "GothicCabinet_01", "vintage_oil_lamp", "ceramic_vase_01", "brass_vase_03", "wooden_bookshelf_worn", "wooden_crate_02", "wine_barrel_01", "street_lamp_01", "potted_plant_04"],
+  "luci": {"giorno": "kloofendal_48d_partly_cloudy_puresky", "tramonto": "venice_sunset", "notte": "dikhololo_night", "interno": "st_fagans_interior"}
+}
