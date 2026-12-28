@@ -16,6 +16,7 @@ Compila ciò che vuoi: solo **nicchia** e **pubblico** sono obbligatori. Scrivi 
 | Durata 16:9 (con l'unità) | | 5 minuti |
 | Canva attivo: sì, no | | te lo chiede /setup |
 | Collegamento a Edits (solo Mac): sì, no | | no |
+| Dettagli HD per il cartoon 3D (scarica 42 MB): sì, no | | no |
 | Colori | | nessuno |
 | Font | | nessuno |
 | Logo (link) | | nessuno |

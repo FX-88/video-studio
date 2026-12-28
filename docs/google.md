@@ -37,7 +37,20 @@ If Docs is not listed, connect Drive: `/setup --google` checks whether it can re
 | the link of the ideas sheet | its name | |
 | nothing about passwords or keys | | anyone who can open the document can read them |
 
-To change something later, edit the document and run `/setup --refresh`.
+### Changing the document later
+
+> [!IMPORTANT]
+> The plugin does not notice your changes by itself. After editing the document, run:
+>
+> ```text
+> /setup --refresh
+> ```
+>
+> It reads the document again, shows only what changed and saves after you say yes.
+
+- **The first time it needs the link.** Run `/setup <link>` once, so the plugin remembers which document to read. If you did the setup by answering questions, `--refresh` has nothing to read yet.
+- **Emptying a cell does not remove the value.** The old one stays. To go back to the default, write it: for example `none` in the topics to avoid.
+- **The ideas sheet is different.** It is read every time it is needed, so changes there count immediately.
 
 ### Preparing the ideas sheet
 
@@ -137,7 +150,20 @@ Lo crea `/setup --template`. Puoi anche scriverne uno tuo, persino come testo li
 | il link del foglio delle idee | il suo nome | |
 | niente password o chiavi | | chiunque apra il documento può leggerle |
 
-Per cambiare qualcosa dopo, modifica il documento e lancia `/setup --refresh`.
+### Modificare il documento dopo
+
+> [!IMPORTANT]
+> Il plugin non si accorge da solo delle modifiche. Dopo aver cambiato il documento, lancia:
+>
+> ```text
+> /setup --refresh
+> ```
+>
+> Rilegge il documento, mostra solo cosa è cambiato e salva dopo il tuo sì.
+
+- **La prima volta serve il link.** Lancia una volta `/setup <link>`, così il plugin ricorda quale documento leggere. Se hai fatto il setup rispondendo alle domande, `--refresh` non ha ancora niente da leggere.
+- **Svuotare una cella non cancella il valore.** Resta quello di prima. Per tornare al predefinito, scrivilo: ad esempio `nessuno` negli argomenti da evitare.
+- **Il foglio delle idee è diverso.** Viene letto ogni volta che serve, quindi lì le modifiche valgono subito.
 
 ### Preparare il foglio delle idee
 
