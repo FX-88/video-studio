@@ -4,18 +4,51 @@ Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin.
 
 | Idea | A cosa serve | Impegno |
 |---|---|---|
-| [Modelli 3D dell'utente, ad esempio Kenney](#modelli-3d-dellutente) | più oggetti nel cartoon 3D | piccolo |
+| [Materiali personali: modelli 3D, foto e video](#materiali-personali) | usare file propri nei video, in tutti gli stili | piccolo per iniziare, poi grande |
 | [Suoni reali con earshot](#suoni-reali) | passi, folla, porte, pioggia | medio |
 | [Pubblicare con Postiz](#pubblicare-con-postiz) | programmare i video su TikTok, Instagram e altri social | piccolo: solo una sezione nella guida |
 
-## Modelli 3D dell'utente
+## Materiali personali
 
-L'utente scarica da sé dei modelli e li mette in una cartella, ad esempio `hd-assets/custom/`; Claude sceglie quelli utili alla scena dal nome del file.
+Un solo comando, `/assets-add` con un file o una cartella, per usare nei video modelli 3D, foto e clip propri. Vale per tutti gli stili.
 
-- **Fonte tipica:** [Kenney](https://kenney.nl/assets). Il pacchetto mobili ha 140 modelli, con licenza CC0. Il sito non permette di scaricare in automatico: per questo `--hd-assets` usa Poly Haven.
-- **Cosa manca:** leggere la cartella e dirlo a Claude. Il plugin sa già aprire modelli in formato glTF.
-- **Vantaggio:** vale per qualsiasi sito, non solo Kenney. La licenza la controlla l'utente.
-- **Attenzione:** i modelli Kenney sono semplici e squadrati. Accanto agli oggetti del plugin possono sembrare meno curati: meglio per ciò che manca, come veicoli e cibo.
+**Com'è oggi:** il cartoon 3D sa aprire modelli glTF, ma solo quelli della nostra selezione, e le foto JPG che trova in `scene/images/` del lavoro. Gli altri stili non hanno un supporto pronto per le foto. Nessuno stile accetta video.
+
+**Cosa fa il comando:**
+
+1. Copia il file nella cartella dati del plugin, che resta dopo gli aggiornamenti. L'originale non si tocca.
+2. Lo prepara: converte le foto dell'iPhone, toglie la posizione GPS, alleggerisce i video, controlla che i modelli 3D si aprano.
+3. Lo guarda una volta e scrive una scheda: nome, cosa mostra, provenienza, licenza.
+4. Mostra un'anteprima.
+
+Un materiale può valere per tutti i video o per uno solo. Servono anche un elenco e un modo per toglierlo.
+
+**Regole:**
+
+- **Modelli 3D:** Claude li usa da solo quando servono alla scena.
+- **Foto e video personali:** solo se l'utente li nomina per quel video.
+- **Privacy:** i file restano sul computer, ma per descriverli Claude li vede, quindi passano da Anthropic. Il comando lo dice prima.
+- **Diritti:** li dichiara chi aggiunge il file.
+
+**In che ordine:**
+
+| Passo | Cosa | Impegno |
+|---|---|---|
+| 1 | comando, modelli 3D e foto nel cartoon 3D | piccolo |
+| 2 | foto in tutti gli altri stili, adattate a ognuno (nel cutout, un ritaglio di carta) | medio |
+| 3 | clip brevi e senza audio, trasformate in fotogrammi per usare la stessa strada delle foto | grande |
+
+I passi 2 e 3 solo se il primo viene usato davvero.
+
+**Limiti:**
+
+- Solo GLB e glTF: gli altri formati 3D vanno prima convertiti, ad esempio con Blender.
+- I personaggi 3D esterni sarebbero statue, senza le camminate e le espressioni dei nostri.
+- Un modello molto realistico può stonare accanto ai personaggi di carta.
+
+**Dove trovare modelli:** ad esempio [Kenney](https://kenney.nl/assets). Il pacchetto mobili ha 140 modelli, con licenza CC0. Il sito non permette di scaricare in automatico: li scarica l'utente. Sono semplici e squadrati, quindi meglio per ciò che manca, come veicoli e cibo.
+
+**Da provare:** resa e tempi di creazione con foto e clip. Per ora è stato solo letto il codice.
 
 ## Suoni reali
 
