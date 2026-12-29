@@ -7,6 +7,8 @@ Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin.
 | [Materiali personali: modelli 3D, foto e video](#materiali-personali) | usare file propri nei video, in tutti gli stili | piccolo per iniziare, poi grande |
 | [Suoni reali con earshot](#suoni-reali) | passi, folla, porte, pioggia | medio |
 | [Pubblicare con Postiz](#pubblicare-con-postiz) | programmare i video su TikTok, Instagram e altri social | piccolo: solo una sezione nella guida |
+| [Modelli creati apposta per ogni video](#modelli-su-misura) | oggetti molto più dettagliati, fatti da agenti dedicati | grande, consuma molto |
+| [Cambi di visuale veloci negli altri stili](#cambi-di-visuale) | più effetto visivo, chi guarda resta di più | piccolo |
 
 ## Materiali personali
 
@@ -80,3 +82,35 @@ Oggi gli effetti sono 16, tutti "grafici": fruscii, colpi, pop. Mancano i suoni 
 **Avviso da mettere nella guida:**
 
 > **Pubblicare con strumenti esterni (facoltativo).** Postiz è un progetto indipendente: non fa parte di video-studio, non è collegato a noi e non lo abbiamo provato. Installazione, chiavi, sicurezza, costi, regole dei social e contenuti pubblicati sono responsabilità tua. Guarda e ascolta ogni video prima di programmarlo.
+
+## Modelli su misura
+
+Un comando che, a script pronto, crea sul momento più agenti: ognuno costruisce **un solo oggetto** di quel video, nel modo più dettagliato e preciso possibile. Ogni video è diverso, quindi gli agenti si creano ogni volta.
+
+**Come:**
+
+1. Dallo script si ricava l'elenco degli oggetti che si vedranno.
+2. Un agente per oggetto: lo costruisce in codice, ne guarda l'immagine e lo corregge. Non fa altro.
+3. La sessione principale mette i modelli nelle scene e controlla che stiano bene insieme: stesso stile, stesse proporzioni, stessa luce.
+
+**Regole:**
+
+- **Spento di norma.** Si accende solo se lo chiede l'utente.
+- La libreria del plugin non si modifica: i modelli nuovi restano nel lavoro.
+- Prima di partire si dice quanti agenti serviranno e si chiede conferma.
+
+**Avviso da mostrare a chi lo accende:**
+
+> **Consuma molto.** Questa opzione crea un agente per ogni oggetto del video e usa molti più token di un video normale. Tienila spenta se hai limiti di consumo.
+
+**Da decidere:** conservare i modelli riusciti per riusarli nei video dopo, e spendere meno.
+
+**Da provare:** quanto migliora davvero un oggetto, quanto consuma, quanto rallentano i modelli pesanti la creazione del video. Le immagini di prova vanno create una alla volta, come i segmenti.
+
+## Cambi di visuale
+
+Il cartoon 3D ha già un'inquadratura nuova ogni 1-2 secondi. Stickman, cutout e le scene di `/video-segments` chiedono ancora una ogni 3-5 secondi.
+
+**Da fare:** abbassare il ritmo anche lì, con il controllo automatico dove manca.
+
+**Da provare:** che il ritmo resti leggibile con scritte e disegni che compaiono un po' alla volta.

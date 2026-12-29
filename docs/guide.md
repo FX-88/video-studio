@@ -166,6 +166,8 @@ The `A` styles do not make the video: they write the prompts for an external vid
 
 The cartoon 3D style has a set of ready-made objects, always included: hands with fingers, carved frames, windows that really open in the wall, doors, columns, furniture, houses, sea with waves and foam, sky with clouds, beach, rocks, pier, boats, seagulls, mountains, hills, meadows, flowers, fallen logs, and palms, firs, trees and bushes with every single leaf. Characters have weight: they take real steps, their whole body reacts to what they feel, and they can hold, carry, push, jump and fall. They have nine skin tones and can wear 34 costumes, such as a knight's armour, a Roman legionary, a Babylonian, a pharaoh, a samurai, a pirate or an astronaut, with swords and shields in their hands. There are also about 160 common objects from different periods, from cave paintings to drones, with tools and industrial materials such as steel, rust and concrete: horses, dogs and cats that walk, pigeons that walk, peck and fly, old and modern buildings, a full train, planks, poles and nails to build with, computers, phones, microchips, lab glassware, atoms, planets, swords, helmets, a tank, castles, temples, cars, a steam engine, ships, books, clocks; and effects such as fire, smoke, steam, explosions, rain, snow, fog and lightning. Claude uses them instead of building everything from simple shapes ("step 1" in the picture).
 
+Sunset and indoor scenes have the richest light: long shadows, a lit edge around the characters and, when a window is in view, sunbeams with dust. The view changes every 1-2 seconds.
+
 `/setup --hd-assets on` adds more ("step 2"):
 
 | What | Where it comes from | When it is downloaded |
@@ -560,6 +562,8 @@ Gli stili `A` non creano il video: scrivono i prompt per un generatore video est
 ![Due scene in cartoon 3D: prima, con gli oggetti del plugin, con le risorse HD](examples/cartoon-3d-hd.jpg)
 
 Lo stile cartoon 3D ha una serie di oggetti pronti, sempre inclusi: mani con le dita, cornici scolpite, finestre che si aprono davvero nel muro, porte, colonne, mobili, case, mare con onde e schiuma, cielo con nuvole, spiaggia, scogli, molo, barche, gabbiani, montagne, colline, prati, fiori, tronchi, e palme, abeti, alberi e cespugli con le foglie una per una. I personaggi hanno un peso: fanno passi veri, tutto il corpo reagisce a ciò che provano, e possono tenere, portare, spingere, saltare e cadere. Hanno nove carnagioni e possono indossare 34 costumi, come l'armatura di un cavaliere, il legionario, il babilonese, il faraone, il samurai, il pirata o l'astronauta, con spade e scudi in mano. Ci sono poi circa 160 oggetti comuni di epoche diverse, dalle pitture rupestri ai droni, con attrezzi e materiali industriali come acciaio, ruggine e cemento: cavalli, cani e gatti che camminano, piccioni che camminano, beccano e volano, palazzi antichi e moderni, un treno completo, assi, pali e chiodi per costruire, computer, telefoni, microchip, vetreria da laboratorio, atomi, pianeti, spade, elmi, un carro armato, castelli, templi, automobili, una locomotiva, navi, libri, orologi; ed effetti come fuoco, fumo, vapore, esplosioni, pioggia, neve, nebbia e fulmini. Claude usa questi invece di costruire tutto con forme semplici ("step 1" nell'immagine).
+
+Le scene al tramonto e negli interni hanno la luce più curata: ombre lunghe, un bordo illuminato attorno ai personaggi e, quando si vede una finestra, i raggi di sole con il pulviscolo. L'inquadratura cambia ogni 1-2 secondi.
 
 `/setup --hd-assets on` ne aggiunge altri ("step 2"):
 

@@ -220,7 +220,7 @@ The cartoon style uses Remotion: free for individuals and companies with up to 3
 | Command | Look | Best for | Download |
 |---|---|---|---|
 | `/cutout-video` | flat cutout characters on layered sets, with name tags, stamps and speech bubbles | lives, jobs, periods, "What if you were born as..." | less than 1 MB |
-| `/cartoon-3d` | paper characters inside a 3D miniature, with real shadows and a moving camera | true stories, inventions, historical events | about 370 MB, the first time |
+| `/cartoon-3d` | paper characters inside a 3D miniature, with real shadows, warm sunset and indoor light and a new shot every 1-2 seconds | true stories, inventions, historical events | about 370 MB, the first time |
 
 For the whole process in cartoon 3D use `/full-generation --style cartoon-3d`: it chooses a true story with several places and characters, and adds judges, thumbnail, SEO and delivery. The cutout style is not available there.
 
@@ -407,6 +407,7 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 - An A/B series with several episodes, and a stickman video longer than a minute: a 63-second cartoon video and a 22-second whiteboard one were completed, with all technical checks passed. `/full-generation --style stickman-cartoon` has never been run from start to finish.
 - `/cutout-video`: one complete 31-second vertical video, with all technical checks passed but no judge's score. In 16:9 only a sample scene.
 - Cartoon 3D: five complete vertical videos, from 32 to 60 seconds, with all technical checks passed. The third came out bare, so since version 0.14 the preview reports too few shots, too few characters and empty backgrounds; the fourth, made with that version and `/full-generation --style cartoon-3d`, was judged good enough to publish; so was the fifth, made with 1.0.0. Never tried in 16:9.
+- The sunset and indoor light and the 1-2 second shots of version 1.3.0: tried on silent test scenes and on single segments of older videos. No complete video has been generated with them, and the difference is small where a scene was not written for them.
 - `--hd-assets`: tried on two silent scenes, 15 seconds in all, prepared for the comparison, with only 13.6 of the 42 MB downloaded. No complete video has been made with it.
 - The ready-made cartoon 3D objects: about 30 of the 210 were used in a complete video. The others have only been seen in still images, and the pigeon in a silent 10-second clip.
 - The weight of the cartoon 3D characters (steps, carrying, pushing, jumping, falling, whole-body emotions): holding and carrying things worked in a complete video; walking, jumping, pushing and falling were mostly seen in silent clips. Of the 34 costumes five were used in that video, the others mostly in still images.

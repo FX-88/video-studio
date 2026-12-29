@@ -198,6 +198,7 @@ export const muro = (dove: Dove, { w = 16, h = 7, z = -2.2, spessore = 0.35, m, 
 /** Telaio, traversi, vetro e davanzale per un vano dello stesso muro. */
 export const finestra = (dove: Dove, v: Vano, { z = -2.2, m = marmo("#e9ddc0"), telaio = legno("#6b4328"), divisioni = [2, 3] }: { z?: number; m?: Mat; telaio?: Mat; divisioni?: [number, number] } = {}) => {
   const g = gruppo(dove, "finestra", { z });
+  g.userData.vano = v; // Diorama ci fa entrare il sole
   const anello = (o: number, dentro: number, prof: number, mat: Mat, zz: number) => {
     const s = contorno(new THREE.Shape(), v, o); s.holes = [contorno(new THREE.Path(), v, dentro)];
     metti(g, new THREE.ExtrudeGeometry(s, { depth: prof, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 32 }), mat, 0, 0, zz);

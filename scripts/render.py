@@ -201,8 +201,8 @@ def scene_spoglie(testo: str, foglio: Path, tempi: list, secondi: float, formato
     import numpy as np
     from PIL import Image
     out, riprese = [], re.split(r"\bda:[^{}]*?,\s*disegna", testo)[1:]
-    if len(riprese) < secondi / 2.5:
-        out.append(f"{len(riprese)} inquadrature in {secondi:.0f} s: ne servono almeno {math.ceil(secondi / 2.5)}, meglio {math.ceil(secondi / 2)}")
+    if len(riprese) < secondi / 2:
+        out.append(f"{len(riprese)} inquadrature in {secondi:.0f} s: ne servono almeno {math.ceil(secondi / 2)}, meglio {math.ceil(secondi / 1.5)}")
     senza = sum(not re.search(r"attori|vestito", r) for r in riprese)
     if senza > len(riprese) / 3:
         out.append(f"{senza} inquadrature su {len(riprese)} senza personaggi: al massimo una su tre (se gli attori stanno in una funzione di drawings.tsx, contali tu)")

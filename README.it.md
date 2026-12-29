@@ -218,7 +218,7 @@ Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendent
 | Comando | Aspetto | Adatto a | Da scaricare |
 |---|---|---|---|
 | `/cutout-video` | personaggi piatti ritagliati su ambienti a strati, con etichette, timbri e fumetti | vite, mestieri, epoche, "E se fossi nato..." | meno di 1 MB |
-| `/cartoon-3d` | personaggi di carta dentro un modellino 3D, con ombre vere e camera in movimento | storie vere, invenzioni, fatti storici | circa 370 MB, la prima volta |
+| `/cartoon-3d` | personaggi di carta dentro un modellino 3D, con ombre vere, luce calda al tramonto e negli interni e un'inquadratura nuova ogni 1-2 secondi | storie vere, invenzioni, fatti storici | circa 370 MB, la prima volta |
 
 Per tutto il processo in cartoon 3D usa `/full-generation --style cartoon-3d`: sceglie una storia vera con più luoghi e personaggi, e aggiunge giudici, copertina, SEO e consegna. Lo stile cutout lì non c'è.
 
@@ -405,6 +405,7 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - Una serie A/B di più puntate e un video stickman più lungo di un minuto: completati un video cartoon di 63 secondi e uno a lavagna di 22, con tutti i controlli tecnici superati. `/full-generation --style stickman-cartoon` non è mai stato eseguito dall'inizio alla fine.
 - `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.
 - Cartoon 3D: cinque video verticali completi, da 32 a 60 secondi, con tutti i controlli tecnici superati. Il terzo è uscito spoglio, quindi dalla versione 0.14 la prova segnala poche inquadrature, pochi personaggi e sfondi vuoti; il quarto, fatto con quella versione e `/full-generation --style cartoon-3d`, è stato giudicato pubblicabile; anche il quinto, fatto con la 1.0.0. Mai provato in 16:9.
+- La luce del tramonto e degli interni e le inquadrature di 1-2 secondi della versione 1.3.0: provate su scene mute e su singoli segmenti di video già fatti. Nessun video completo è stato generato così, e la differenza è piccola dove la scena non è pensata per loro.
 - `--hd-assets`: provato su due scene mute, 15 secondi in tutto, preparate per il confronto, scaricando solo 13,6 dei 42 MB. Nessun video completo è ancora stato fatto così.
 - Gli oggetti pronti del cartoon 3D: circa 30 su 210 sono stati usati in un video completo. Gli altri sono stati visti solo in immagini ferme, e il piccione in una clip muta di 10 secondi.
 - Il peso dei personaggi del cartoon 3D (passi, oggetti portati e spinti, salti, cadute, emozioni di tutto il corpo): tenere e portare oggetti ha funzionato in un video completo; camminate, salti, spinte e cadute sono state viste soprattutto in clip mute. Dei 34 costumi cinque sono stati usati in quel video, gli altri quasi solo in immagini ferme.

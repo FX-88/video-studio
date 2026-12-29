@@ -37,13 +37,27 @@ export type Attore = {
   oggetti?: Presa[];                           // oggetti della scena che tiene, porta o spinge, per nome
 };
 export type Ripresa = { f: number; pos: P3; guarda: P3; fov?: number; fuoco?: P3 };
-type Luce = { sole: P3; colore: string; forza: number; cielo: string; terra: string; riempi: number; sfondo: string; carta: P3 };
+type Luce = { sole: P3; colore: string; forza: number; cielo: string; terra: string; riempi: number; sfondo: string; carta: P3; ricca?: Ricca };
+/** Luce curata: controluce, luce di riempimento davanti, foschia, bordo illuminato sui personaggi. */
+type Ricca = { dietro: [P3, string, number]; davanti: number; env: number; orlo: [string, number, number, number]; foschia?: [string, number, number]; finestra?: { sole: P3; forza: number; davanti: number; riempi: number } };
 /** Il sole è una direzione: da dove arriva la luce. */
 export const LUCI: Record<"giorno" | "tramonto" | "notte" | "interno", Luce> = {
   giorno: { sole: [5, 9, 6], colore: "#fff0d8", forza: 3.2, cielo: "#cfe6ff", terra: "#a08a6a", riempi: 1.3, sfondo: "#9cc8ee", carta: [1, 0.98, 0.95] },
-  tramonto: { sole: [7, 5, 5], colore: "#ffbf80", forza: 3.6, cielo: "#ffd9c0", terra: "#8a5a48", riempi: 1.1, sfondo: "#f2a878", carta: [1, 0.93, 0.84] },
+  tramonto: { sole: [-7, 4.2, -2.6], colore: "#ffb866", forza: 6, cielo: "#9dbcff", terra: "#a5764e", riempi: 1.05, sfondo: "#f2a878", carta: [1, 0.9, 0.77],
+    ricca: { dietro: [[6, 3, 4], "#8fa8ee", 0.7], davanti: 0.9, env: 0.4, orlo: ["#ffc677", 0.85, -0.85, 0.53], foschia: ["#f4b98c", 16, 100] } },
   notte: { sole: [-5, 8, 5], colore: "#9db8ff", forza: 2.4, cielo: "#8a9ce0", terra: "#4a4870", riempi: 2, sfondo: "#34407a", carta: [0.82, 0.87, 1] },
-  interno: { sole: [4, 7, 7], colore: "#ffdcae", forza: 2.6, cielo: "#ffe9cf", terra: "#7a5a44", riempi: 1.2, sfondo: "#3a2a26", carta: [1, 0.95, 0.88] },
+  // Senza finestra il sole sta davanti, di lato; con O.finestra passa dietro ed entra da lì.
+  interno: { sole: [-5, 6, 5], colore: "#ffc98a", forza: 3.8, cielo: "#c3cdea", terra: "#6a4630", riempi: 1.05, sfondo: "#3a2a26", carta: [1, 0.92, 0.82],
+    ricca: { dietro: [[6, 3, 3], "#7f9be0", 0.5], davanti: 0.3, env: 0.28, orlo: ["#ffcf8c", 0.8, -0.7, 0.7], finestra: { sole: [-2.5, 4, -5], forza: 7.5, davanti: 0.95, riempi: 0.8 } } },
+};
+
+// ---------------- inquadrature pronte, per stacchi veloci e sempre diversi
+/** Dove sta la camera rispetto al punto guardato, e l'apertura. */
+const VISTE = { campo: [1, 1.8, 7, 42], intera: [0.3, 0.4, 4.8, 40], mezzo: [-0.4, 0.2, 3, 40], primo: [0.2, 0.1, 2.2, 36], dettaglio: [-0.5, 0.4, 1.4, 36], alto: [0.2, 3.2, 2.8, 44], basso: [-0.7, -0.75, 2.6, 46], lato: [2.5, 0.3, 2.6, 40] };
+/** camera={vista("primo", [x, 1.4, z], durata)}: guarda il punto e si avvicina piano. */
+export const vista = (tipo: keyof typeof VISTE, punto: P3, durata: number): Ripresa[] => {
+  const [dx, dy, dz, fov] = VISTE[tipo], a = (k: number): P3 => [punto[0] + dx * k, Math.max(0.2, punto[1] + dy * k), punto[2] + dz * k];
+  return [{ f: 0, pos: a(1), guarda: punto, fov }, { f: durata, pos: a(0.9), guarda: punto, fov }];
 };
 
 // ---------------- costruzione del modellino
@@ -58,6 +72,49 @@ export const metti = (dove: THREE.Object3D, forma: THREE.BufferGeometry, m: THRE
 /** Blocco dagli spigoli morbidi, appoggiato a y: è ciò che fa sembrare tutto un modellino. */
 export const blocco = (dove: THREE.Object3D, w: number, h: number, d: number, m: THREE.Material | string, x = 0, y = 0, z = 0, raggio = 0.05) =>
   metti(dove, new RoundedBoxGeometry(w, h, d, 3, Math.min(raggio, w / 2.1, h / 2.1, d / 2.1)), m, x, y + h / 2, z);
+
+// ---------------- luce curata
+/** Bordo di carta colorato dalla luce. Si aggiunge allo shader del kit, che è in vendor e non si tocca. */
+const CONTRO = { uContro: { value: new THREE.Color() }, uControK: { value: 0 }, uControDir: { value: new THREE.Vector2() } };
+const conOrlo = (m: THREE.Material) => {
+  const prima = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    prima.call(m, sh, r); Object.assign(sh.uniforms, CONTRO);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uContro; uniform float uControK; uniform vec2 uControDir;")
+      .replace("#include <opaque_fragment>", `{ vec2 cuv = 9.0 * uPx * ( uControDir.x * dFdx( vMapUv ) + uControDir.y * dFdy( vMapUv ) );
+        outgoingLight = mix( outgoingLight, uContro * 1.25, step( texture2D( map, vMapUv + cuv ).a, 0.5 ) * uControK ); }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => "card9-orlo";
+};
+
+/** Fascio di sole e pulviscolo da ogni finestra che la luce attraversa. Restituisce il pulviscolo, da far muovere. */
+const raggi = (mondo: THREE.Group, finestre: THREE.Object3D[], sole: P3) => finestre.flatMap((g) => {
+  const v = g.userData.vano as { x: number; y: number; w: number; h: number }, giro = g.getWorldQuaternion(new THREE.Quaternion());
+  const verso = new THREE.Vector3(...sole).normalize().negate();
+  if (verso.dot(new THREE.Vector3(0, 0, 1).applyQuaternion(giro)) < 0.3 || verso.y >= 0) return [];
+  const bocca = [[-1, 0.03], [1, 0.03], [1, 0.9], [-1, 0.9]].map(([a, b]) => g.localToWorld(new THREE.Vector3(v.x + (a * v.w) / 2.2, v.y + v.h * b, 0.05)));
+  const via = verso.clone().multiplyScalar(Math.min(9, g.localToWorld(new THREE.Vector3(v.x, v.y + v.h / 2, 0)).y / -verso.y));
+  const punti: number[] = [], lungo: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    const a = bocca[i], b = bocca[(i + 1) % 4], c = b.clone().add(via), d = a.clone().add(via);
+    for (const [p, t] of [[a, 0], [b, 0], [c, 1], [a, 0], [c, 1], [d, 1]] as [THREE.Vector3, number][]) { punti.push(p.x, p.y, p.z); lungo.push(t); }
+  }
+  const forma = new THREE.BufferGeometry();
+  forma.setAttribute("position", new THREE.Float32BufferAttribute(punti, 3));
+  forma.setAttribute("lungo", new THREE.Float32BufferAttribute(lungo, 1));
+  mondo.add(new THREE.Mesh(forma, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: "attribute float lungo; varying float t; varying vec3 p; void main(){ t = lungo; p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "varying float t; varying vec3 p; void main(){ float r = 0.75 + 0.25 * sin(p.x * 17.0 + p.y * 9.0) * sin(p.x * 7.0 - p.z * 3.0); gl_FragColor = vec4(1.0, 0.72, 0.42, 0.15 * (1.0 - t) * r); }",
+  })));
+  const q: number[] = [];
+  for (let i = 0; i < 260; i++) q.push(...bocca[0].clone().lerp(bocca[1], (i * 0.618) % 1).lerp(bocca[3], (i * 0.414) % 1).addScaledVector(via, (i * 0.732) % 1).toArray());
+  const grani = new THREE.BufferGeometry(); grani.setAttribute("position", new THREE.Float32BufferAttribute(q, 3));
+  const polvere = new THREE.Points(grani, new THREE.PointsMaterial({ color: "#ffe0ad", size: 0.012, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+  mondo.add(polvere);
+  return [polvere];
+});
 
 // ---------------- personaggi
 /** Le due mani che reggono il giornale aperto, ai lati del busto. */
@@ -86,7 +143,7 @@ const macchia = () => { if (MACCHIA) return MACCHIA; const c = document.createEl
 class Carta extends Card {
   liscia: boolean; ombra: THREE.Mesh; pugni: THREE.Mesh[];
   constructor(m: THREE.Object3D, o: Vestito, stoffa?: "quilt" | "studs") {
-    super(m, conPelle(o), stoffa ?? "quilt"); this.liscia = !stoffa; this.mesh.rotation.order = "YXZ"; this.mesh.userData.carta = true;
+    super(m, conPelle(o), stoffa ?? "quilt"); this.liscia = !stoffa; this.mesh.rotation.order = "YXZ"; this.mesh.userData.carta = true; conOrlo(this.mat);
     this.ombra = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.85).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: macchia(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.add(this.ombra);
     this.pugni = [0, 1].map(() => { const p = new THREE.Mesh(new THREE.SphereGeometry(5.8 * frontRig(o).u * SU, 18, 14), new THREE.MeshBasicMaterial({ color: INK })); p.visible = false; m.add(p); return p; });
   }
@@ -139,16 +196,30 @@ type Proprieta = {
 const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisci, attori = [], camera: riprese, luce = "giorno", anima, sfocatura = 11, scosse = [], inizio }) => {
   const f = useCurrentFrame(), { camera, gl, scene } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const L = typeof luce === "string" ? LUCI[luce] : luce;
-  const { mondo, carte, tenute } = useMemo(() => {
+  const ricca = L.ricca;
+  const { mondo, carte, tenute, pulviscolo } = useMemo(() => {
     const m = new THREE.Group(), sole = new THREE.DirectionalLight(L.colore, L.forza);
     sole.position.set(...L.sole).multiplyScalar(2); sole.castShadow = true; sole.shadow.mapSize.set(4096, 4096); sole.shadow.bias = -0.0005; sole.shadow.normalBias = 0.03; sole.shadow.radius = 5;
     Object.assign(sole.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
-    m.add(sole, sole.target, new THREE.HemisphereLight(L.cielo, L.terra, L.riempi));
+    const diffusa = new THREE.HemisphereLight(L.cielo, L.terra, L.riempi);
+    m.add(sole, sole.target, diffusa);
+    if ((getInputProps() as { prova?: boolean }).prova && durata > 2.55 * FPS) console.error(`segmento ${n}: un'inquadratura dura ${(durata / FPS).toFixed(1)} s: spezzala, al massimo 2.5`);
     costruisci(m);
     m.updateMatrixWorld(true);
+    const finestre: THREE.Object3D[] = []; m.traverse((o) => { if (o.userData.vano) finestre.push(o); });
+    const F = finestre.length ? ricca?.finestra : undefined;
+    if (F) { sole.position.set(...F.sole).multiplyScalar(2); sole.intensity = F.forza; diffusa.intensity = F.riempi; }
+    if (ricca) {
+      sole.shadow.radius = 3.5;
+      const [da, tinta, forza] = ricca.dietro, dietro = new THREE.DirectionalLight(tinta, forza), davanti = new THREE.DirectionalLight("#ffe2c4", F?.davanti ?? ricca.davanti);
+      dietro.position.set(...da); davanti.position.set(1.5, 2.5, 6); m.add(dietro, dietro.target, davanti, davanti.target);
+    }
+    // Cielo, arcobaleno e mare arrivano lontanissimo: la foschia li sbiadirebbe.
+    m.traverse((o) => { if (["cielo", "arcobaleno", "mare"].includes(o.name)) o.traverse((q) => { const t = (q as THREE.Mesh).material; if (t) for (const x of [t].flat()) (x as THREE.MeshBasicMaterial).fog = false; }); });
     const tenute = attori.map((a) => (a.oggetti ?? []).map((p): Tenuta => { const o = m.getObjectByName(p.nome); if (!o) throw new Error(`segmento ${n}: nessun oggetto si chiama "${p.nome}" (dagli un name)`); return { o, p, riposo: o.getWorldPosition(new THREE.Vector3()) }; }));
     if ((getInputProps() as { prova?: boolean }).prova) for (const s of sospesi(m, attori.map((a) => ({ x: a.x, y: a.y ?? 0, z: a.z, va: a.cammina, tiene: a.oggetti?.map((p) => p.nome) })))) console.error(`segmento ${n}: ${s}`);
-    return { mondo: m, tenute, carte: attori.map((a) => new Carta(m, a.vestito, a.stoffa)) };
+    const pulviscolo = F ? raggi(m, finestre, F.sole) : []; // dopo il controllo di ciò che fluttua
+    return { mondo: m, tenute, pulviscolo, carte: attori.map((a) => new Carta(m, a.vestito, a.stoffa)) };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const fx = useMemo(() => ({
     lente: new LensBlur({ maxCoC: 30, nearScale: 1.4 }),
@@ -156,13 +227,14 @@ const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisc
     toni: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), colore: new HueSaturationEffect({ saturation: 0 }),
     contrasto: new BrightnessContrastEffect({ contrast: 0.02 }), bordi: new VignetteEffect({ offset: 0.3, darkness: 0.45 }),
   }), []);
+  if (ricca) { fx.colore.saturation = 0.02; fx.contrasto.contrast = 0.07; fx.bordi.darkness = 0.56; fx.alone.intensity = 0.95; fx.alone.luminanceMaterial.threshold = 0.9; }
   useEffect(() => () => { fx.lente.dispose(); mondo.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); }, [fx, mondo]);
   // La lente sta prima di N8AO: al contrario sfoca anche i personaggi a fuoco (bible/modes/pbr.md).
   const finitura = useMemo(() => (
     <EffectComposer multisampling={4}>
       <primitive object={fx.lente.pre} dispose={null} />
       <primitive object={fx.lente.main} dispose={null} />
-      <N8AO aoRadius={0.8} distanceFalloff={0.6} intensity={2} aoSamples={16} denoiseSamples={8} denoiseRadius={8} />
+      <N8AO aoRadius={0.8} distanceFalloff={0.6} intensity={ricca ? 3.2 : 2} aoSamples={16} denoiseSamples={8} denoiseRadius={8} />
       <primitive object={fx.alone} dispose={null} />
       <primitive object={fx.toni} dispose={null} />
       <primitive object={fx.colore} dispose={null} />
@@ -180,7 +252,10 @@ const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisc
   fx.lente.focus = Math.max(0.3, punto.sub(cam.position).dot(cam.getWorldDirection(new THREE.Vector3()))); fx.lente.cInf = sfocatura;
   // Qualcosa da riflettere: senza, oro e metallo sembrano plastica.
   scene.environment = useMemo(() => luceVera(typeof luce === "string" ? luce : "giorno") ?? new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.04).texture, []); // eslint-disable-line react-hooks/exhaustive-deps
-  scene.environmentIntensity = 0.35;
+  scene.environmentIntensity = ricca?.env ?? 0.35;
+  scene.fog = useMemo(() => (ricca?.foschia ? new THREE.Fog(...ricca.foschia) : null), [ricca]);
+  CONTRO.uControK.value = ricca?.orlo[1] ?? 0; if (ricca) { CONTRO.uContro.value.set(ricca.orlo[0]); CONTRO.uControDir.value.set(ricca.orlo[2], ricca.orlo[3]); }
+  pulviscolo.forEach((p) => p.position.set(Math.sin((inizio + f) / 40) * 0.03, -f * 0.0006, 0));
   scene.background = useMemo(() => new THREE.Color(L.sfondo), [L]);
   CHAR.uCharTint.value.set(...L.carta); CHAR.uCharShade.value = 0.88;
 

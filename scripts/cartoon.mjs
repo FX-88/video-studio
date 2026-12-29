@@ -30,7 +30,8 @@ try {
   const composition = await selectComposition({ ...comuni, id: `seg-${n}` });
   let tempi = [];
   if (azione === "prova") {
-    const q = Math.max(6, Math.round(composition.durationInFrames / 45)), alto = formato === "9:16", colonne = alto ? 6 : 4;
+    // Nel 3D uno al secondo: gli stacchi sono veloci e ogni inquadratura va vista.
+    const q = Math.max(6, tred ? Math.ceil(composition.durationInFrames / 30) + 1 : Math.round(composition.durationInFrames / 45)), alto = formato === "9:16", colonne = alto ? 6 : 4;
     const f = Array.from({ length: q }, (_, i) => Math.round((i * (composition.durationInFrames - 1)) / (q - 1)));
     for (const [i, frame] of f.entries())
       await renderStill({ ...comuni, composition, frame, scale: alto ? 300 / 1080 : 0.25, imageFormat: "png", output: path.join(tmp, `p-${String(i + 1).padStart(3, "0")}.png`) });
