@@ -49,7 +49,8 @@ If Docs is not listed, connect Drive: `/setup --google` checks whether it can re
 > It reads the document again, shows only what changed and saves after you say yes.
 
 - **The first time it needs the link.** Run `/setup <link>` once, so the plugin remembers which document to read. If you did the setup by answering questions, `--refresh` has nothing to read yet.
-- **Emptying a cell does not remove the value.** The old one stays. To go back to the default, write it: for example `none` in the topics to avoid.
+- **If you empty a cell**, the plugin shows you the old value and asks whether to go back to the default. Voice, language, Canva, Edits, HD details and the ideas sheet are an exception: an empty cell leaves them as they are, because they can also be set with a command.
+- **To change niche**, edit niche and audience here and run `/setup --refresh`, or use `/setup --niche`, which also checks the ideas sheet: [how it works](guide.md#changing-niche-or-starting-over).
 - **The ideas sheet is different.** It is read every time it is needed, so changes there count immediately.
 
 ### Preparing the ideas sheet
@@ -60,7 +61,7 @@ If Docs is not listed, connect Drive: `/setup --google` checks whether it can re
 |---|---|---|---|---|
 | 2026-12-26 | Roman concrete that repairs itself | 9:16 | to do | |
 
-`Status` can be `to do`, `in progress` or `done`. Other headings, `TODO`, an empty status or the Italian words used up to version 0.9 work too. When a video is finished, its topic becomes `done`, or is added as a new row: that way it is not repeated, not even on another computer. `/full-generation` without a topic takes the first idea still to do. Without a status column it cannot know which ideas are already done, and it only skips the ones made on that computer.
+`Status` can be `to do`, `in progress`, `done` or `on hold`, for an idea to leave aside for now. Other headings, `TODO`, an empty status or the Italian words used up to version 0.9 work too. When a video is finished, its topic becomes `done`, or is added as a new row: that way it is not repeated, not even on another computer. `/full-generation` without a topic takes the first idea still to do. Without a status column it cannot know which ideas are already done, and it only skips the ones made on that computer.
 
 ## YouTube
 
@@ -162,7 +163,8 @@ Lo crea `/setup --template`. Puoi anche scriverne uno tuo, persino come testo li
 > Rilegge il documento, mostra solo cosa è cambiato e salva dopo il tuo sì.
 
 - **La prima volta serve il link.** Lancia una volta `/setup <link>`, così il plugin ricorda quale documento leggere. Se hai fatto il setup rispondendo alle domande, `--refresh` non ha ancora niente da leggere.
-- **Svuotare una cella non cancella il valore.** Resta quello di prima. Per tornare al predefinito, scrivilo: ad esempio `nessuno` negli argomenti da evitare.
+- **Se svuoti una casella**, il plugin ti mostra il vecchio valore e chiede se tornare al predefinito. Fanno eccezione voce, lingua, Canva, Edits, dettagli HD e foglio delle idee: una casella vuota li lascia come sono, perché si scelgono anche con un comando.
+- **Per cambiare nicchia**, modifica qui nicchia e pubblico e lancia `/setup --refresh`, oppure usa `/setup --niche`, che controlla anche il foglio delle idee: [come funziona](guide.md#cambiare-nicchia-o-ripartire-da-zero).
 - **Il foglio delle idee è diverso.** Viene letto ogni volta che serve, quindi lì le modifiche valgono subito.
 
 ### Preparare il foglio delle idee
@@ -173,7 +175,7 @@ Lo crea `/setup --template`. Puoi anche scriverne uno tuo, persino come testo li
 |---|---|---|---|---|
 | 2026-12-26 | Il cemento romano che si ripara da solo | 9:16 | to do | |
 
-`Status` può essere `to do` (da fare), `in progress` (in corso) o `done` (fatta). Funzionano anche intestazioni diverse, `TODO`, uno stato vuoto o le parole italiane usate fino alla versione 0.9. Quando un video è finito, il suo argomento diventa `done`, oppure si aggiunge come riga nuova: così non si ripete, nemmeno su un altro computer. `/full-generation` senza argomento prende la prima idea ancora da fare. Senza la colonna dello stato non può sapere quali idee sono già fatte, e salta solo quelle realizzate su quel computer.
+`Status` può essere `to do` (da fare), `in progress` (in corso), `done` (fatta) o `on hold` (in pausa: per ora non viene usata). Funzionano anche intestazioni diverse, `TODO`, uno stato vuoto o le parole italiane usate fino alla versione 0.9. Quando un video è finito, il suo argomento diventa `done`, oppure si aggiunge come riga nuova: così non si ripete, nemmeno su un altro computer. `/full-generation` senza argomento prende la prima idea ancora da fare. Senza la colonna dello stato non può sapere quali idee sono già fatte, e salta solo quelle realizzate su quel computer.
 
 ## YouTube
 

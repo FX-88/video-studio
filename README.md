@@ -134,7 +134,7 @@ and type:
 3. asks for your niche, audience, voice and preferences. You can also start from a Google document: `/setup --template` gives you the template, `/setup <link>` reads it;
 4. shows a summary and saves only after you confirm.
 
-Videos are in **English** unless you choose otherwise, for example with `/setup --lang es`. To check everything again without changing anything: `/setup --check`.
+Videos are in **English** unless you choose otherwise, for example with `/setup --lang es`. To check everything again without changing anything: `/setup --check`. To change niche or start over: `/setup --niche "cooking"` and `/setup --reset` ([how](docs/guide.md#changing-niche-or-starting-over)).
 
 Your profile stays on that computer and never goes to GitHub: run `/setup` again on each PC. With the same Google document it takes a few seconds.
 
@@ -398,6 +398,7 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 ## What has not been tested
 
 - `/setup` with a real Google document and `/ideas-save` as a command: tested with simulated connectors, on well and badly filled documents and sheets. The ideas sheet itself was created, written and read on a real Google account.
+- `/setup --niche` and `/setup --reset` inside Claude: the reset was tested on made-up data, the sheet's old ideas never.
 - Delivery to a real Google Drive, updating the ideas sheet by itself at the end of a video, Canva (`/thumb-canva`, `/canva-visuals`).
 - `/channel-retention` and `/setup --google` with a real account: the calculations were tested on made-up graphs and the command with a fake channel.
 - `--long-video` at full length, 8-9 minutes: tested up to 3 minutes 10.

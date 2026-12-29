@@ -132,7 +132,7 @@ e scrivi:
 3. chiede nicchia, pubblico, voce e preferenze. Puoi anche partire da un documento Google: `/setup --template` dà il modello, `/setup <link>` lo legge;
 4. mostra il riepilogo e salva solo dopo il tuo ok.
 
-I video sono in **inglese** se non scegli altro. Per farli in italiano: `/setup --lang it`. Per ricontrollare tutto senza modificare nulla: `/setup --check`.
+I video sono in **inglese** se non scegli altro. Per farli in italiano: `/setup --lang it`. Per ricontrollare tutto senza modificare nulla: `/setup --check`. Per cambiare nicchia o ripartire da zero: `/setup --niche "cucina"` e `/setup --reset` ([come](docs/guide.md#cambiare-nicchia-o-ripartire-da-zero)).
 
 Il profilo resta sul singolo computer e non va su GitHub: su ogni PC si rifà `/setup`. Con lo stesso documento Google bastano pochi secondi.
 
@@ -396,6 +396,7 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 ## Cosa non è stato provato
 
 - `/setup` con un vero documento Google e `/ideas-save` come comando: provati con connettori simulati, su documenti e fogli compilati bene e male. Il foglio delle idee è stato invece creato, scritto e letto su un vero account Google.
+- `/setup --niche` e `/setup --reset` dentro Claude: il reset è stato provato su dati inventati, le vecchie idee del foglio mai.
 - Consegna su Google Drive reale, aggiornamento automatico del foglio delle idee a fine video, Canva (`/thumb-canva`, `/canva-visuals`).
 - `/channel-retention` e `/setup --google` con un account vero: provati i calcoli su grafici inventati e il comando con un canale finto.
 - `--long-video` a durata piena, 8-9 minuti: provato fino a 3 minuti e 10.

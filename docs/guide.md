@@ -74,6 +74,18 @@ To make a topic available again: `/ideas-save --forget "pigeons"` for one, `/ide
 
 `/ideas-find` and `/full-generation` read both. Without Google, or if it does not answer, the local one is enough. To create the sheet use `/setup --google` or `/ideas-save`; how it is made is in [google.md](google.md#preparing-the-ideas-sheet).
 
+### Changing niche or starting over
+
+| Command | What changes | What stays |
+|---|---|---|
+| `/setup --niche "cooking"` | niche and audience; it asks whether tone, goal and topics to avoid are still right | language, voice, format, topics already used |
+| `/setup --reset` | profile and topics already used are cleared; document, ideas sheet and YouTube are disconnected; then the questions start again | videos, your Google files, your YouTube channel, downloaded voices, music and libraries |
+
+- **Old ideas:** with an ideas sheet, `--niche` lists the `to do` ones that no longer fit and asks whether to set them to `on hold`. Otherwise `/full-generation` would pick them first.
+- **Google document:** if you use one, write the new niche there too, or the next `/setup --refresh` will offer the old one again.
+- **Before a reset** you see what will be removed and confirm. Profile, topics and draft replies are kept in `reset-backup`, in the plugin's data folder; YouTube access is not, and is set up again with `/setup --google`.
+- The plugin handles one channel at a time.
+
 ## Who draws the scenes
 
 | Engine | Look | How to choose it |
@@ -183,6 +195,7 @@ The cartoon 3D style has a set of ready-made objects, always included: hands wit
 | `--canva on\|off` | `/full-generation` (this video only), `/setup` (always) | use of Canva |
 | `--edits on\|off` | `/setup` | turns `/edit-edits` on or off |
 | `--hd-assets on\|off` | `/setup` | [more detail](#more-detail-in-cartoon-3d) in the cartoon 3D style; off by default |
+| `--niche "..."`, `--reset` | `/setup` | [change niche, or start over](#changing-niche-or-starting-over) |
 | `--google` | `/setup` | tests Google services and guides you through what is missing |
 | `--template`, `--refresh`, `--check` | `/setup` | create the Google document to fill in; read it again; check without changing anything |
 | `--part N`, `--choice A\|B` | `/stickman-short` | next episode, and the option the audience chose |
@@ -456,6 +469,18 @@ Per rendere di nuovo disponibile un argomento: `/ideas-save --forget "pigeons"` 
 
 `/ideas-find` e `/full-generation` le leggono entrambe. Senza Google, o se non risponde, basta quella locale. Per creare il foglio usa `/setup --google` o `/ideas-save`; com'è fatto lo trovi in [google.md](google.md#preparare-il-foglio-delle-idee).
 
+### Cambiare nicchia o ripartire da zero
+
+| Comando | Cosa cambia | Cosa resta |
+|---|---|---|
+| `/setup --niche "cucina"` | nicchia e pubblico; chiede se tono, obiettivo e argomenti da evitare vanno ancora bene | lingua, voce, formato, argomenti già usati |
+| `/setup --reset` | svuota profilo e argomenti già usati; scollega documento, foglio delle idee e YouTube; poi rifà le domande | video, i tuoi file Google, il tuo canale YouTube, voci, musica e librerie scaricate |
+
+- **Idee vecchie:** se usi il foglio, `--niche` elenca quelle `to do` che non c'entrano più e chiede se metterle `on hold`. Altrimenti `/full-generation` le sceglierebbe per prime.
+- **Documento Google:** se lo usi, scrivi anche lì la nuova nicchia, o il prossimo `/setup --refresh` riproporrà la vecchia.
+- **Prima di un reset** vedi cosa viene tolto e confermi. Profilo, argomenti e bozze di risposta restano in `reset-backup`, nella cartella dati del plugin; l'accesso a YouTube no, e si rifà con `/setup --google`.
+- Il plugin gestisce un canale alla volta.
+
 ## Chi disegna le scene
 
 | Motore | Aspetto | Come si sceglie |
@@ -565,6 +590,7 @@ Lo stile cartoon 3D ha una serie di oggetti pronti, sempre inclusi: mani con le 
 | `--canva on\|off` | `/full-generation` (solo questo video), `/setup` (sempre) | uso di Canva |
 | `--edits on\|off` | `/setup` | accende o spegne `/edit-edits` |
 | `--hd-assets on\|off` | `/setup` | [più dettaglio](#più-dettaglio-nel-cartoon-3d) nello stile cartoon 3D; spento di norma |
+| `--niche "..."`, `--reset` | `/setup` | [cambia nicchia, o riparte da zero](#cambiare-nicchia-o-ripartire-da-zero) |
 | `--google` | `/setup` | prova i servizi Google e ti guida su ciò che manca |
 | `--template`, `--refresh`, `--check` | `/setup` | crea il documento Google da compilare; lo rilegge; controlla senza modificare nulla |
 | `--part N`, `--choice A\|B` | `/stickman-short` | puntata successiva, e la scelta votata dal pubblico |

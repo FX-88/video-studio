@@ -4,7 +4,9 @@
   vs DATI profilo mostra              stampa il profilo in JSON
   vs DATI profilo confronta < x.json  differenze tra x.json e il profilo salvato, senza scrivere
   vs DATI profilo salva < x.json      unisce x.json al profilo, applica i valori predefiniti e salva
+  vs DATI profilo azzera [--confirm]  riparte da zero: profilo, argomenti usati e accesso a YouTube. Senza --confirm mostra soltanto
 """
+import datetime
 import json
 import os
 import re
@@ -12,6 +14,8 @@ import sys
 from pathlib import Path
 
 import lingue
+from comune import coda, leggi_json
+from consegna import cartella_nuova
 
 OBBLIGATORI = ("nicchia", "pubblico")
 PREDEFINITI = {
@@ -34,6 +38,8 @@ PREDEFINITI = {
     "servizi_a_pagamento": "nessuno",
     "documento": "nessuno",
 }
+# Gli altri si cambiano anche con un comando o ascoltando le voci: lì una casella vuota nel documento è normale.
+SVUOTABILI = ("tono", "obiettivo", "iscritti", "formato", "durata_9x16", "durata_16x9", "colori", "font", "logo", "brand_kit", "argomenti_da_evitare", "cartella_drive", "servizi_a_pagamento")
 SCELTE = {"canva": {"si", "no"}, "edits": {"si", "no"}, "hd_assets": {"si", "no"}, "formato": {"9:16", "16:9", "entrambi"}}
 SEGRETO = re.compile(r"(sk-[\w-]{16,}|AIza[\w-]{20,}|gh[pousr]_\w{20,}|apify_api_\w+|-----BEGIN|(password|token|api[ _-]?key|segreto)\s*[:=]\s*\S+)", re.I)
 VOCE = re.compile(r"[a-z]{2,3}-[A-Z]{2}-\w+Neural")
@@ -83,8 +89,11 @@ def valida(dati: dict) -> dict:
 
 
 def confronta(nuovi: dict) -> dict:
+    """Un campo vuoto non cambia nulla da solo: se il profilo ha un valore scelto, esce con "vuoto" e decide l'utente."""
     vecchi = leggi()
-    return {k: {"prima": vecchi.get(k), "dopo": v} for k, v in valida(nuovi).items() if vecchi.get(k) != v}
+    diversi = {k: {"prima": vecchi.get(k), "dopo": v} for k, v in valida(nuovi).items() if vecchi.get(k) != v}
+    return diversi | {k: {"prima": vecchi[k], "dopo": PREDEFINITI[k], "vuoto": True} for k in SVUOTABILI
+                      if k in nuovi and not str(nuovi[k]).strip() and vecchi.get(k, PREDEFINITI[k]) != PREDEFINITI[k]}
 
 
 def salva(nuovi: dict) -> dict:
@@ -108,6 +117,27 @@ def salva(nuovi: dict) -> dict:
     return {"salvato": str(p), "profilo": completo, "valori_predefiniti_usati": predefiniti}
 
 
+def azzera(conferma: bool) -> dict:
+    """Mette da parte profilo, argomenti e commenti, ed elimina gli accessi al canale. Non tocca video, client.json, voci, musica e librerie."""
+    dati = percorso().parent
+    with coda("topics"):
+        argomenti, accessi, vecchi = dati / "topics.json", sorted((dati / "google").glob("token-*.json")), leggi()
+        da_parte = [f for f in (percorso(), argomenti, dati / "comments") if f.exists()]
+        r = {"nicchia": vecchi.get("nicchia"), "argomenti_usati": len(leggi_json(argomenti)) if argomenti.exists() else 0,
+             "scollega": [k for k in ("documento", "foglio_idee") if vecchi.get(k, "nessuno") != "nessuno"] + (["youtube"] if accessi else []),
+             "da_parte": [f.name for f in da_parte]}
+        if not conferma:
+            return {"NON AZZERATO": "manca --confirm. Mostra questo elenco all'utente e aspetta il suo ok.", **r}
+        if da_parte:
+            copia = cartella_nuova(dati / "reset-backup", datetime.date.today().isoformat())
+            for f in da_parte:
+                f.rename(copia / f.name)
+            r["copia"] = str(copia)
+        for f in accessi:
+            f.unlink()
+    return {"azzerato": True, **r}
+
+
 def main():
     azione = sys.argv[1] if len(sys.argv) > 1 else "mostra"
     try:
@@ -116,6 +146,8 @@ def main():
             r = {"esiste": bool(d), "profilo": d, "mancano": [k for k in OBBLIGATORI if not d.get(k)]}
         elif azione in ("salva", "confronta"):
             r = {"salva": salva, "confronta": confronta}[azione](json.load(sys.stdin))
+        elif azione == "azzera":
+            r = azzera("--confirm" in sys.argv[2:])
         else:
             raise ValueError(f"Azione sconosciuta: {azione}")
     except ValueError as e:

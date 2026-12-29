@@ -34,7 +34,7 @@ Argomenti: `$ARGUMENTS`
 
 ## Fase 1: argomento
 
-Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `to do` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in progress`. Le intestazioni e le parole possono essere diverse o mancare: `da fare`, "TODO" o uno stato vuoto valgono `to do`, stati come "forse" no. Salta gli argomenti in `VS stato argomenti`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
+Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la risposta dell'utente; (3) la prima idea `to do` in `foglio_idee`, se è nel profilo e il connettore c'è: mettila `in progress`. Le intestazioni e le parole possono essere diverse o mancare: `da fare`, "TODO" o uno stato vuoto valgono `to do`, stati come `on hold` o "forse" no. Salta gli argomenti in `VS stato argomenti`; (4) skill `ideas-find`: con `--auto` prendi la prima, altrimenti fai scegliere.
 
 Se l'argomento dato dall'utente risulta già fatto (`VS stato argomenti` o foglio), senza `--auto` dillo e chiedi se rifarlo; con `--auto` prosegui e scrivilo nel log.
 

@@ -1,5 +1,6 @@
-import os, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 os.environ.setdefault("VS_DATA", tempfile.mkdtemp())
@@ -34,6 +35,32 @@ class Profilo(unittest.TestCase):
     def test_i_documenti_finti_seguono_il_modello(self):
         self.assertIn("| verticale |", google_finto.DOCUMENTI["sbagliato"])
         self.assertIn("| 45 secondi |", google_finto.DOCUMENTI["buono"])
+
+    def test_una_casella_svuotata_si_vede_ma_non_cambia_da_sola(self):
+        profilo.salva({**BASE, "argomenti_da_evitare": "politica", "voce": "en-US-AvaNeural", "canva": "si"})
+        vuote = {"argomenti_da_evitare": " ", "tono": "", "voce": "", "canva": "", "nicchia": ""}
+        self.assertEqual(profilo.confronta(vuote), {"argomenti_da_evitare": {"prima": "politica", "dopo": "nessuno", "vuoto": True}})  # voce e canva si scelgono anche fuori dal documento
+        self.assertEqual(profilo.salva(vuote)["profilo"]["argomenti_da_evitare"], "politica")
+        self.assertEqual(profilo.confronta({"nicchia": "Cucina"}), {"nicchia": {"prima": "Storia", "dopo": "Cucina"}})
+
+    def test_azzera_solo_con_conferma_e_tiene_una_copia(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, {"VS_DATA": t}):
+            d = Path(t)
+            for c in ("google", "comments", "music", "hd-assets"):
+                (d / c).mkdir()
+            for f in ("google/client.json", "google/token-upload.json", "google/token-comments.json", "comments/drafts.json", "music/brano.mp3"):
+                (d / f).write_text("x", encoding="utf-8")
+            (d / "topics.json").write_text(json.dumps([{"argomento": "a"}, {"argomento": "b"}]), encoding="utf-8")
+            profilo.salva({**BASE, "foglio_idee": "https://esempio"})
+            file = lambda: {str(f.relative_to(d)) for f in d.rglob("*") if f.is_file() and f.suffix != ".lock"}
+            prima, r = file(), profilo.azzera(False)
+            self.assertEqual((r["argomenti_usati"], r["scollega"], file()), (2, ["foglio_idee", "youtube"], prima))
+            copia = Path(profilo.azzera(True)["copia"]).relative_to(d)
+            self.assertEqual(file(), {"google/client.json", "music/brano.mp3", *(f"{copia}/{n}" for n in ("profile.md", "topics.json", "comments/drafts.json"))})
+            self.assertEqual(profilo.leggi(), {})
+            self.assertNotIn("copia", profilo.azzera(True))  # niente da togliere: nessuna copia vuota
+            profilo.salva(BASE)
+            self.assertNotEqual(Path(profilo.azzera(True)["copia"]).name, copia.name)  # due reset nello stesso giorno
 
 
 if __name__ == "__main__":

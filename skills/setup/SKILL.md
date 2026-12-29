@@ -1,7 +1,7 @@
 ---
 name: setup
 description: Configura il plugin video-studio, cioè installa le dipendenze, raccoglie nicchia, pubblico, voce e preferenze da un documento Google o con domande, e controlla che tutto funzioni. Non serve per creare video.
-argument-hint: "[link al documento] | --template | --refresh | --check | --canva on|off | --edits on|off | --hd-assets on|off | --google | --lang it|en|es|fr|de|pt"
+argument-hint: "[link al documento] | --template | --refresh | --niche NICHE | --reset | --check | --canva on|off | --edits on|off | --hd-assets on|off | --google | --lang it|en|es|fr|de|pt"
 disable-model-invocation: true
 ---
 
@@ -40,7 +40,9 @@ Regole sempre valide:
   3. Mostra una tabella: servizio, a cosa serve, stato (funziona, manca, errore), cosa fare. Controlla che il canale letto sia quello giusto. Caricamento e commenti chiedono un permesso a parte, solo quando si usano la prima volta: non attivarli qui. Fine.
 - `--lang XX`: `echo '{"lingua":"XX"}' | VS profilo salva`. Cambia la lingua di tutti i video futuri e, se serve, la voce, con quella predefinita. Poi fai ascoltare le voci (punto 6) e, se ne sceglie un'altra, salvala. Fine.
 - `--template`: crea un documento Google con il contenuto di `${CLAUDE_PLUGIN_ROOT}/modelli/documento-setup.md` e dai il link, tradotto se l'utente non scrive in italiano. Crealo da HTML: Arial 11, titolo `h1`, tabella con bordi larga tutta la pagina, colonne 38/36/26%, intestazione in grassetto su `#E5EDF9`, celle con `padding:2.5pt 6pt`, 10 pt di spazio sotto l'introduzione. Deve stare in una pagina: con il connettore Docs porta poi i margini sopra e sotto a 42 pt (`updateDocumentStyle`). Se il connettore Docs o Drive non c'è, dillo e mostra il modello in chat, da copiare. Fine.
-- `--refresh`: prendi il link da `VS profilo mostra` (campo `documento`), rileggi il documento con le regole del punto 3 qui sotto, passa i valori a `VS profilo confronta`, mostra le differenze e salva solo dopo l'ok. Se `hd_assets` passa a sì, vale anche `--hd-assets on`: peso e conferma prima di scaricare.
+- `--refresh`: prendi il link da `VS profilo mostra` (campo `documento`), rileggi il documento con le regole del punto 3 qui sotto, passa i valori a `VS profilo confronta`, mostra le differenze e salva solo dopo l'ok. Passa anche le caselle vuote, come `""`: se una aveva un valore, esce con `vuoto`. Elencale a parte e chiedi se tornare al predefinito; per quelle confermate salva il valore in `dopo`, perché `salva` ignora i vuoti. Se `hd_assets` passa a sì, vale anche `--hd-assets on`: peso e conferma prima di scaricare.
+- `--niche "..."`: cambia nicchia, vedi "Cambiare nicchia" in fondo.
+- `--reset`: riparte da zero, vedi "Ripartire da zero" in fondo.
 - Un link, oppure nessun argomento: prima configurazione, qui sotto.
 
 ## Prima configurazione
@@ -65,3 +67,20 @@ JSON
 Campi ammessi: nicchia, pubblico, tono, obiettivo, iscritti, lingua, voce, formato, durata_9x16, durata_16x9, canva, edits, hd_assets, colori, font, logo, brand_kit, argomenti_da_evitare, foglio_idee, cartella_drive, servizi_a_pagamento, documento.
 
 8. Chiudi con `VS controlla` e una riga: pronto, oppure cosa manca.
+
+## Cambiare nicchia
+
+Se il profilo non esiste, fai la prima configurazione. Senza un valore, chiedi la nuova nicchia.
+
+1. Mostra i valori di oggi e chiedi, in una volta sola: il pubblico, e se tono, obiettivo e argomenti da evitare vanno ancora bene. Colori, font, logo e brand kit solo se ci sono. Non chiedere altro: lingua, voce, formato e durate restano.
+2. Passa i valori nuovi a `VS profilo confronta`, mostra le differenze e, dopo l'ok, `VS profilo salva`. Per togliere un valore scrivi il predefinito, ad esempio `nessuno`.
+3. **Foglio delle idee**, se è nel profilo e il connettore c'è: le righe `to do` hanno la precedenza in `/full-generation`. Elenca quelle fuori dalla nuova nicchia e chiedi se metterle `on hold`, che nessun comando sceglie. Cambia solo la cella dello stato, mai cancellare righe. Se il foglio non si legge, dillo.
+4. **Documento**, se è nel profilo: di' di scrivere anche lì la nuova nicchia, altrimenti il prossimo `--refresh` propone di rimettere la vecchia.
+5. Gli argomenti già usati restano: servono solo a non ripetersi. Se è nuovo anche il canale YouTube, indica `--reset`.
+
+## Ripartire da zero
+
+1. `VS profilo azzera`, senza conferma: non modifica nulla. Mostra cosa toglie (nicchia, quanti argomenti usati, cosa scollega) e cosa resta: i video e le consegne, il documento e il foglio su Google, il canale YouTube, voci, musica e librerie scaricate. **Aspetta un sì esplicito**, anche se il comando era chiaro.
+2. `VS profilo azzera --confirm`. Di' dov'è la copia (`copia`): per tornare indietro basta rimettere quei file in `${CLAUDE_PLUGIN_DATA}`. L'accesso a YouTube non è nella copia, si rifà con `/setup --google`.
+3. Se `scollega` conteneva `youtube`, il permesso resta nell'account Google finché l'utente non lo toglie da myaccount.google.com/connections: serve solo se vuole revocarlo del tutto.
+4. Continua con la prima configurazione dal punto 2. Non riusare il vecchio documento o il vecchio foglio senza chiedere.
