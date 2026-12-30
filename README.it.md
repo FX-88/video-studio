@@ -391,15 +391,7 @@ La voce inglese è Andrew e quella italiana è Diego (edge-tts, gratuite, richie
 
 ## Licenza
 
-Puoi usare, studiare, modificare e condividere il plugin gratis. **Non puoi venderlo.** La licenza è la MIT con la [Commons Clause](https://commonsclause.com): il testo completo, in inglese, è in [LICENSE](LICENSE).
-
-| Permesso | Vietato senza il mio permesso scritto |
-|---|---|
-| fare video, monetizzarli e venderli ai clienti: sono tuoi | vendere il plugin, o una sua versione modificata |
-| modificarlo e condividere gratis la tua versione, con lo stesso avviso di licenza | metterlo in un pacchetto, corso, community o servizio a pagamento in cui è ciò che si compra |
-| parlarne, recensirlo, mostrare come lo usi | togliere il nome dell'autore o la licenza |
-
-Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/` restano con le loro licenze, che questa non modifica.
+Open source con [licenza MIT](LICENSE): puoi usare, modificare, condividere e vendere il plugin, purché mantieni l'avviso di copyright e di licenza. I video che fai sono tuoi. Le parti di altri in `vendor/` restano con le loro licenze.
 
 ## Cosa non è stato provato
 

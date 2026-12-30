@@ -393,15 +393,7 @@ The Italian voice is Diego and the English one is Andrew (edge-tts, free, needs 
 
 ## Licence
 
-You can use, study, change and share the plugin for free. **You cannot sell it.** The licence is MIT with the [Commons Clause](https://commonsclause.com): the full text is in [LICENSE](LICENSE).
-
-| Allowed | Not allowed without my written permission |
-|---|---|
-| making videos, monetising them, and selling them to clients: they are yours | selling the plugin, or a modified version |
-| changing it and sharing your version for free, with the same licence notice | putting it in a paid package, course, community or service where it is what people pay for |
-| talking about it, reviewing it, showing how you use it | removing the author's name or the licence |
-
-For a commercial licence, open an issue. The third-party parts in `vendor/` stay under their own licences, which this one does not change.
+Open source under the [MIT licence](LICENSE): you can use, change, share and sell the plugin, as long as you keep the copyright and licence notice. The videos you make are yours. The third-party parts in `vendor/` stay under their own licences.
 
 ## What has not been tested
 
