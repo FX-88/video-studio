@@ -1,7 +1,7 @@
 ---
 name: full-generation
 description: Crea un video completo da solo, dall'argomento alla consegna, con più agenti in parallelo. Usala solo se l'utente scrive /full-generation, o se lo scrive un'attività programmata da lui: dura molto e consuma molto. Per una richiesta generica di un video non avviarla, proponila.
-argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt] [--style cartoon-3d|stickman-cartoon|whiteboard|cutout|B3|B7|nome-dal-catalogo] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]"
+argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt] [--question [\"domanda\"]] [--style cartoon-3d|stickman-cartoon|whiteboard|cutout|B3|B7|nome-dal-catalogo] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]"
 ---
 
 # /full-generation
@@ -31,6 +31,7 @@ Argomenti: `$ARGUMENTS`
 4. **Lingua**: `--lang`, altrimenti `lingua` del profilo. Vale per script, voce, testi a schermo, SEO e testo di copertina: dilla a ogni agente e passa `--lang XX` a `voce` e `script-prepara`. Con l'utente parla nella sua lingua.
 5. **`--style`**: senza, tutto procede come sotto. Con uno stile cambia **la fase 4** (con `cartoon-3d` e `cutout` anche argomento e script): vedi in fondo. I valori sono quelli della tabella in fondo, `B3`, `B7` e gli ID di `style-catalog.md`. Ogni altro valore non esiste (nemmeno `stickman` o `cartoon`): con `--auto` fermati e dillo, altrimenti fai scegliere. **Controlla lo stile e installa ciò che gli serve adesso**, prima di spendere in argomento e script.
 6. **`--long-video`**: solo 16:9, 540 secondi se manca `--duration`. Cambia **solo la fase 4**, vedi in fondo. Con `--format 9:16` o `both`, con `--style`, o sotto i 180 secondi non vale: dillo e chiedi come procedere, o con `--auto` fermati. Prima di partire avvisa che consuma molto più di un video breve.
+7. **`--question`**: il video risponde a una domanda di tutti i giorni, scritta dopo l'opzione o come argomento. Le fasi 1 e 2 seguono anche `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md`; il resto non cambia. Senza `--question` valgono solo le regole classiche, anche se l'argomento è una domanda. Non vale con `--long-video`: dillo e chiedi come procedere, o con `--auto` fermati.
 
 ## Fase 1: argomento
 
@@ -38,11 +39,14 @@ Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la ri
 
 Se l'argomento dato dall'utente risulta già fatto (`VS stato argomenti` o foglio), senza `--auto` dillo e chiedi se rifarlo; con `--auto` prosegui e scrivilo nel log.
 
-`VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... model=... long-video auto economy"` crea `C` (solo le opzioni usate). Ogni altra cartella o file che ti serve ha un nome inglese. Poi chiudi la fase `argomento`.
+Con `--question` l'argomento è la domanda. Se non è scritta: senza `--auto` chiedila; con `--auto` prendi una domanda dalle idee `to do`, o falla trovare a `ideas-find` chiedendo domande di tutti i giorni della nicchia.
+
+`VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... model=... question long-video auto economy"` crea `C` (solo le opzioni usate). Ogni altra cartella o file che ti serve ha un nome inglese. Poi chiudi la fase `argomento`.
 
 ## Fase 2: script
 
 1. Scrivi il patto in `C/script/brief.md`, come nel punto 1 di `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`. Se l'argomento è un'idea precisa, la promessa è quella: non allargarla.
+   **Con `--question`, prima di scrivere** verifica la domanda come dice il punto 1 di `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md` e scrivi verdetto e fonti in `C/script/check.md`. Con `unclear`: fermati e proponi un'altra domanda (con `--auto`, se la domanda non era scritta nel comando, prendine un'altra). Agli scrittori dai quel file di regole e il verdetto, che non si cambia; i tre si distinguono per protagonista, situazione e gancio, non per le strade qui sotto.
 2. Tre agenti `video-studio:script-writer` in parallelo, stesso argomento e stesso patto, cartelle `C/script/1`, `2`, `3`. Cambia solo la strada:
    - 1 **diretto**: la risposta, il fatto o il metodo, un passo dopo l'altro;
    - 2 **controcorrente**: ciò che quasi tutti credono o sbagliano, smontato con prove;
@@ -130,11 +134,15 @@ Gli altri codici (`B1`, `B2`, `B4`-`B6`, `B8`, `B10`, `A1`-`A10`) qui non valgon
 
 ### Solo `cartoon-3d`, che racconta storie
 
+Con `--question` le righe **Argomento** e **Script** non valgono: la storia è quella delle regole della domanda.
+
 - **Argomento** (fase 1): una storia vera e sorprendente, con più luoghi e più personaggi e un oggetto al centro. Dillo a `ideas-find`. Se l'argomento dato non è una storia, cerca quella vera che lo racconta meglio.
 - **Script** (fase 2): ogni autore racconta **una sola storia vera** dal suo angolo, con una causa fisica e fatti verificati. Almeno due terzi delle frasi mostrano qualcuno che fa qualcosa in un luogo, in almeno 4 luoghi o momenti diversi; la spiegazione sta in una o due frasi, e si vede in un'azione.
 - **Scene**, da scrivere all'agente: il primo secondo mostra un personaggio o un'azione, non un tavolo vuoto; un'inquadratura ogni 1-2 secondi, con personaggi in almeno due su tre e ambienti pieni.
 
 ### Solo `cutout`
+
+Con `--question` valgono invece le regole della domanda.
 
 - **Script** (fase 2): racconto in seconda persona o con un protagonista, con date, prezzi e fatti verificati; un fatto per frase e un colpo di scena a metà.
 

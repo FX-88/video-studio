@@ -1,12 +1,14 @@
 ---
 name: script-short
 description: Scrive lo script parlato, in inglese o in un'altra lingua, per un video breve 9:16 animato (Shorts, Reels, TikTok), con ricerca e fonti. Usala quando serve uno script fino a 3 minuti. Non per video 16:9 lunghi né per la sola didascalia.
-argument-hint: "[argomento] [--lang it|en|es|fr|de|pt]"
+argument-hint: "[argomento] [--question [\"domanda\"]] [--lang it|en|es|fr|de|pt]"
 ---
 
 # /script-short
 
 Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
+
+**`--question`:** lo script risponde a una domanda di tutti i giorni, scritta dopo l'opzione o come argomento (se manca, chiedila). Leggi `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md`, che prevale su struttura e gancio: **prima verifica la domanda**, poi scrivi. In `script.md` aggiungi la traduzione nella lingua dell'utente, se è diversa. Senza `--question` questo file di regole non si usa.
 
 **Lingua:** quella indicata con `--lang`, altrimenti `lingua` del profilo (italiano, inglese, spagnolo, francese, tedesco, portoghese). Tutto ciò che sente o legge il pubblico è in quella lingua, scritto direttamente e non tradotto; le fonti possono essere in qualsiasi lingua. Con l'utente parla nella sua. Passa `--lang` a ogni comando `voce`.
 

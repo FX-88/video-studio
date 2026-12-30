@@ -57,6 +57,24 @@ The same rules apply to every topic: curiosities, tutorials, stories, opinions, 
 | Can be drawn | 10 |
 | Originality | 5 |
 
+### Videos from an everyday question
+
+```text
+/full-generation --question "Why does soda go flat even when the bottle is closed?"
+/script-short --question "Why is my charger hot with no phone on it?"
+```
+
+With `--question` the video answers something people wonder about at home. Without it nothing changes. **The question is checked first**, on serious sources, and the answer decides the script:
+
+| What the check finds | How the script goes |
+|---|---|
+| it really happens and it is normal | question, a surprising first answer, a short story that leads to the cause, advice |
+| it is a sign of a fault or a danger | question, "it shouldn't", the cause, what to do now, how to avoid it |
+| it is a myth | question, "no", "if it were true..." told as a story, what really happens, what to do |
+| the sources are not enough | no script: you are told, and asked for another question |
+
+The advice is always the safest one, especially with chemicals: nothing about opening, repairing, mixing or trying at home. The plugin can still be wrong: read the script and its `sources.md` before making the video. `/script-short` is the cheap way to see it first. Not for `--long-video`.
+
 ### Long videos
 
 With `--long-video` the script and the voice stay in one piece. One agent draws a sample scene and the drawings shared by the whole video; without `--auto` you approve it before the expensive part. Then three agents draw one part each, and the plugin joins everything with a single soundtrack.
@@ -225,6 +243,7 @@ Sunset and indoor scenes have the richest light: long shadows, a lit edge around
 | `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | length in seconds |
 | `--long-video` | `/full-generation` | horizontal video of about 9 minutes, or the `--duration` you give (at least 180): one style, scenes shared by three agents |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | video language, English if omitted; with `/setup` it becomes the default |
+| `--question "..."` | `/full-generation`, `/script-short` | the video [answers an everyday question](#videos-from-an-everyday-question), checked on sources first |
 | `--style` | `/full-generation`: [these values](#values-of---style-in-full-generation). `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes: [see each style](#see-each-style-before-choosing) |
 | `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | one model for every agent; without it, see [the agents](#the-agents) |
 | `--auto` | `/full-generation` | no questions; decisions are written in `log.md` |
@@ -490,6 +509,24 @@ Le regole valgono per ogni argomento: curiosità, tutorial, storie, opinioni, co
 | Si può disegnare | 10 |
 | Originalità | 5 |
 
+### Video da una domanda di tutti i giorni
+
+```text
+/full-generation --question "Perché la soda si sgasa anche da chiusa?" --lang it
+/script-short --question "Perché il caricatore scalda senza telefono?" --lang it
+```
+
+Con `--question` il video risponde a una cosa che ci si chiede in casa. Senza, non cambia nulla. **Prima si verifica la domanda**, su fonti serie, e la risposta decide lo script:
+
+| Cosa si scopre | Come va lo script |
+|---|---|
+| succede davvero ed è normale | domanda, un primo pezzo di risposta inatteso, una breve storia che porta alla causa, consiglio |
+| è il segnale di un guasto o di un pericolo | domanda, "non dovrebbe succedere", la causa, cosa fare subito, come evitarlo |
+| è un falso mito | domanda, "no", "se fosse vero..." raccontato con una storia, cosa succede davvero, cosa fare |
+| le fonti non bastano | nessuno script: te lo dice e chiede un'altra domanda |
+
+Il consiglio è sempre il più prudente, soprattutto con la chimica: niente aprire, riparare, mescolare o provare a casa. Il plugin può comunque sbagliare: leggi lo script e il suo `sources.md` prima di creare il video. `/script-short` è il modo economico per vederlo prima. Non vale con `--long-video`.
+
 ### Video lunghi
 
 Con `--long-video` script e voce restano in un pezzo solo. Un agente disegna una scena campione e i disegni comuni a tutto il video; senza `--auto` la approvi prima della parte costosa. Poi tre agenti disegnano una parte ciascuno e il plugin unisce tutto con una sola colonna sonora.
@@ -658,6 +695,7 @@ Le scene al tramonto e negli interni hanno la luce più curata: ombre lunghe, un
 | `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | durata in secondi |
 | `--long-video` | `/full-generation` | video orizzontale di circa 9 minuti, o della `--duration` indicata (almeno 180): un solo stile, scene divise tra tre agenti |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | lingua del video, inglese se manca; con `/setup` diventa quella predefinita |
+| `--question "..."` | `/full-generation`, `/script-short` | il video [risponde a una domanda di tutti i giorni](#video-da-una-domanda-di-tutti-i-giorni), prima verificata sulle fonti |
 | `--style` | `/full-generation`: [questi valori](#i-valori-di---style-in-full-generation). `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene: [guarda ogni stile](#guardare-ogni-stile-prima-di-scegliere) |
 | `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | un solo modello per tutti gli agenti; senza, vedi [gli agenti](#gli-agenti) |
 | `--auto` | `/full-generation` | nessuna domanda; le scelte finiscono in `log.md` |

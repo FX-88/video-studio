@@ -329,7 +329,7 @@ The copies in `vendor/` keep their own licence, found in each folder; `tyler-ski
 ## /full-generation
 
 ```
-/full-generation [topic] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt]
+/full-generation [topic] [--question "..."] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt]
                  [--style cartoon-3d|stickman-cartoon|whiteboard|cutout|B3|B7|catalogue-name] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]
 ```
 
@@ -340,6 +340,8 @@ The script writers, the judges, the two video builders, and thumbnail and SEO wo
 `--long-video`: horizontal video of about 9 minutes, or the `--duration` you give (at least 180). Three agents share the scenes; script, voice and music stay in one piece. It uses far more than a short video: without `--auto` you approve a sample scene before the expensive part.
 
 `--economy`: 2 scripts, one judge, and a single complete video whose style is chosen from two samples.
+
+`--question "Why is my charger hot with no phone on it?"`: the video answers an everyday question. The question is checked on sources first (normal, a fault, or a myth) and the script follows from that, with careful advice. Also in `/script-short`. See the [guide](docs/guide.md#videos-from-an-everyday-question).
 
 ### Measured usage
 
@@ -422,6 +424,7 @@ For a commercial licence, open an issue. The third-party parts in `vendor/` stay
 - Linux on a real PC, on Intel or AMD processors and on Debian. In an Ubuntu 24.04 ARM container the plugin and all three optional styles installed, the automatic tests passed and a 6-second video was made with voice and music. Not tried there: `/setup` and the other commands inside Claude, videos in the stickman, cutout and cartoon 3D styles, the video judge.
 - `/full-generation` from a [scheduled task](docs/guide.md#scheduling-a-video).
 - `--format both`.
+- `--question`: the rules are new. Three sample scripts were written following them, one per case; neither command has been launched with the option, and no video has been made.
 - `--style whiteboard`, `cutout`, `B3`, `B7` and catalogue names in `/full-generation`: the instructions are new and no video has been made this way. `B3` and `B7` have never been tried at all, not even with `/stickman-video`.
 - The Spanish, French, German and Portuguese voices have not been listened to yet. The English one was, in several videos: natural, and more expressive than the Italian one. The Italian one thoroughly: the test videos were listened to in full and the voice came out well made, though not very expressive. The plugin itself measures the audio but cannot hear it, so listen to every new video.
 - `/edit-edits` with the real Edits app: only tested against a fake server that imitates it, based on what other open-source projects verified with versions 454 and 455.

@@ -10,6 +10,8 @@ Cartella: `$ARGUMENTS`. Leggi `${CLAUDE_PLUGIN_ROOT}/vendor/writers-room/skills/
 
 **Al posto dei file che chiedono:** il profilo in `${CLAUDE_PLUGIN_DATA}/profile.md` fa da brand (pubblico, tono, argomenti da evitare); `sources.md` è il materiale; `script-verdict.md`, se c'è, dà innesti, punti deboli e apertura da rifare. Le regole di `${CLAUDE_PLUGIN_ROOT}/modelli/script.md` prevalgono.
 
+Se `sources.md` inizia con `Verdict:`, segui anche `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md`: la struttura del verdetto e la prudenza restano.
+
 **Adattamenti, prevalgono sull'originale:**
 - **Prima l'apertura**: rifai la prova di `script.md`. Con un solo no, o se il verdetto la segnala, scrivi 3 aperture nuove e tieni la migliore, adattando ciò che segue. Poi il finale: deve rispondere alla promessa.
 - Poi gli innesti (massimo 3), poi le critiche. Un innesto deve portare con sé la sua fonte.
