@@ -1,6 +1,6 @@
 ---
 name: cutout-video
-description: Crea un racconto animato con personaggi piatti ritagliati, etichette, timbri e fumetti (stile growkaz-cutout-tales). Usala per "E se fossi nato nel...", vite, mestieri, epoche, western o quando l'utente chiede cutout, ritagli o growkaz. Non è uno stile di full-generation.
+description: Crea un racconto animato con personaggi piatti ritagliati, etichette, timbri e fumetti (stile growkaz-cutout-tales). Usala per "E se fossi nato nel...", vite, mestieri, epoche, western o quando l'utente chiede cutout, ritagli o growkaz. Per il processo completo c'è full-generation --style cutout.
 argument-hint: "[argomento o cartella] [--format 9:16|16:9] [--duration N] [--lang it|en|es|fr|de|pt] [--model opus|sonnet]"
 ---
 

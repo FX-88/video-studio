@@ -30,6 +30,23 @@ class Motori(unittest.TestCase):
         una = {"lingua": "de", "cues": [{"start": 0, "end": 1, "text": "Geschwindigkeitsbegrenzung", "words": [p[0]]}]}
         self.assertEqual(render.righe_corte(una, "9:16"), una["cues"])
 
+    def test_i_valori_di_style_descritti_esistono(self):
+        leggi = lambda f: (RADICE / f).read_text(encoding="utf-8")
+        catalogo = set(re.findall(r"styles/([\w-]+)/STYLE\.md", leggi("vendor/explainer-video/skills/explainer-video/references/style-catalog.md")))
+        stili = leggi("skills/full-generation/SKILL.md").split("## `--style`")[1].split("## `--long-video`")[0]
+        motori = dict(re.findall(r"^\| `([\w-]+)` \| `([\w-]+)` \|", stili, re.M))
+        self.assertEqual(set(motori.values()), set(render.SCENE) - {None})
+        ammessi = set(motori) | catalogo | {"B3", "B7"}
+        for f, titolo in (("docs/guide.md", "### Values of `--style`"), ("docs/guide.md", "### I valori di `--style`")):
+            tabelle = leggi(f).split(titolo)[1].split("\n## ")[0]
+            voci = set(re.findall(r"^\| `([\w-]+)` \|", tabelle, re.M))
+            self.assertGreater(len(voci), 15)
+            self.assertEqual(voci - ammessi, set(), titolo)
+        for f in ("README.md", "README.it.md", "docs/guide.md"):
+            for riga in leggi(f).splitlines():
+                if "/full-generation" in riga and "/stickman-video" not in riga and "/video-segments" not in riga:
+                    self.assertEqual(set(re.findall(r"--style ([\w-]+)(?![\w|-])", riga)) - ammessi, set(), f"{f}: {riga[:80]}")
+
     def test_gli_oggetti_3d_descritti_esistono(self):
         qui = RADICE / "modelli/cartoon-3d"
         esistono = set(re.findall(r"^export const (\w+)", "".join((qui / f).read_text(encoding="utf-8") for f in ("oggetti.ts", "cose.ts", "effetti.ts", "citta.ts", "animali.ts", "officina.ts", "epoche.ts")), re.M))

@@ -16,7 +16,7 @@ Per `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DA
 4. `VS segmenti CARTELLA --format F --engine whiteboard|cartoon`, poi segui `${CLAUDE_PLUGIN_ROOT}/modelli/stickman.md` fino a `/edit-join`. Per video oltre i 30 secondi affida le scene a un agente `video-studio:stickman-builder`.
 5. A video finito, `VS stato ricorda CARTELLA "argomento in una frase"`, poi "Video fatto" di `video-studio:ideas-save`: così non si ripete.
 
-Per il processo completo con giudici, copertina, SEO e consegna: `/full-generation --style stickman-cartoon`. La lavagna esiste solo qui: dopo il video aggiungi `/video-judge`, `/thumb-prompt`, `/seo-package`, `/deliver`.
+Per il processo completo con giudici, copertina, SEO e consegna: `/full-generation --style stickman-cartoon` o `--style whiteboard` (anche `B3` e `B7`).
 
 ## Gli altri stili (B1-B10, A1-A10)
 

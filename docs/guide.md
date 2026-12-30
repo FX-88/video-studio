@@ -91,12 +91,48 @@ To make a topic available again: `/ideas-save --forget "pigeons"` for one, `/ide
 | Engine | Look | How to choose it |
 |---|---|---|
 | explainer-video (default) | over 100 2D and 3D styles | nothing to add |
-| `whiteboard` | stick figures drawn by hand, one stroke at a time | `/stickman-video`, or `/stickman-video --style whiteboard` |
+| `whiteboard` | stick figures drawn by hand, one stroke at a time | `--style whiteboard`, or `/stickman-video` |
 | `cartoon` | flat coloured stick characters that walk and hold objects | `--style stickman-cartoon`, or `/stickman-video --style cartoon` |
-| `cutout` | flat cutout characters, name tags, stamps, speech bubbles | `/cutout-video` |
+| `cutout` | flat cutout characters, name tags, stamps, speech bubbles | `--style cutout`, or `/cutout-video` |
 | `cartoon-3d` | paper characters in a 3D miniature | `--style cartoon-3d`, or `/cartoon-3d` |
 
-Only the drawing changes: script, voice, music, effects, judge and delivery are the same for all of them. A folder uses one engine. `/full-generation` has the default engine, `cartoon` and `cartoon-3d`. `whiteboard` and `cutout` exist only as separate commands, which stop at the finished video: you add judge, thumbnail, SEO and delivery with their own commands.
+Only the drawing changes: script, voice, music, effects, judge and delivery are the same for all of them. A folder uses one engine. `/full-generation` uses all of them. The separate commands stop at the finished video: you add judge, thumbnail, SEO and delivery with their own commands.
+
+### Values of `--style` in `/full-generation`
+
+With a value you get one video in that style, with judge, thumbnail, SEO and delivery. Without it, two videos (one 2D, one 3D) and the better one wins.
+
+| Value | Look | Download the first time |
+|---|---|---|
+| `cartoon-3d` | paper characters in a 3D miniature | about 370 MB |
+| `stickman-cartoon` | flat coloured stick characters that walk and hold objects | about 310 MB |
+| `whiteboard` | stick figures drawn by hand, one stroke at a time | nothing |
+| `cutout` | flat cutout characters, name tags, stamps, speech bubbles; told in the second person or through one character | less than 1 MB, needs `cairo` |
+| `B3` | white glowing figures on an old dark television | about 800 MB, after you confirm |
+| `B7` | pixel art, like a small video game | about 800 MB, after you confirm |
+| any catalogue name | one of the 132 in the [full style list](#full-style-list), for example the ones below | nothing |
+
+| Catalogue name | Good for |
+|---|---|
+| `kurzgesagt-cosmos` | science and space |
+| `nasa-cosmos-sim` | planets, orbits, missions |
+| `branch-hardware-3d` | what is inside a device |
+| `lesics-engineering-3d` | how a machine works |
+| `amerra-medical-3d` | the human body |
+| `infographics-flat-motion` | quick facts and numbers |
+| `clean-vector-explainer` | clear general explanations |
+| `vox-halftone` | news and investigations |
+| `lemmino-noir-dossier` | mysteries |
+| `fern-3d-crime-room` | crimes reconstructed in 3D |
+| `oversimplified-history-stage` | history told as comedy |
+| `teded-editorial-cutout` | animated illustration, like TED-Ed |
+| `cgpgrey-stick-logic` | ideas and reasoning with stick figures |
+
+`B1`, `B2`, `B4`-`B6`, `B8`, `B10` and `A1`-`A10` are not values here: they need images or videos from outside services, or do not give a finished video with a voice. Use them with `/stickman-video`.
+
+### Full style list
+
+All 132 names are in the **[style catalogue](../vendor/explainer-video/skills/explainer-video/references/style-catalog.md)**, in 8 collections. The value for `--style` is the name in the `Slug` column; click it to open the style's sheet. The catalogue also says what each style is good for and which YouTube channel it recalls. It comes from the original project, so some headings are in Chinese too, and it has no pictures: for those use the gallery under [the default styles](#the-default-styles).
 
 ## See each style before choosing
 
@@ -105,15 +141,15 @@ Every look comes from a public project with sample images. The links open the ve
 | Command | Original skill | See it |
 |---|---|---|
 | `/full-generation`, `/video-segments`, `/video-explainer`, with no style | [explainer-video](https://github.com/doorlessai/explainer-video) | [gallery with moving samples](https://doorlessai.github.io/explainer-video/), see [the default styles](#the-default-styles) |
-| `/stickman-video`, or with `--style whiteboard` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), style B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
+| `/full-generation --style whiteboard`<br>`/stickman-video` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), style B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
 | `/full-generation --style stickman-cartoon`<br>`/stickman-video --style cartoon`<br>`/stickman-short` | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts) | [Last Train](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/lasttrain-p1.gif), [FreshCo](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/freshco-p1.gif); [made with the plugin](examples/lost-en.mp4) |
-| `/stickman-video --style B1`...`B10`, `A1`...`A10` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director) | [the other stickman styles](#the-other-stickman-styles) |
-| `/cutout-video` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `growkaz-cutout-tales` | [sample](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/growkaz-cutout-tales.gif) |
+| `/stickman-video --style B1`...`B10`, `A1`...`A10` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director) | [the other stickman styles](#the-other-stickman-styles); in `/full-generation` also `B3` and `B7` |
+| `/full-generation --style cutout`<br>`/cutout-video` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `growkaz-cutout-tales` | [sample](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/growkaz-cutout-tales.gif) |
 | `/full-generation --style cartoon-3d`<br>`/cartoon-3d` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `cartoon-3d-short` | [sample](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/cartoon-3d-short.gif); [made with the plugin](examples/solar-storm-en.mp4) |
 
 ### The default styles
 
-There are 132, in 8 collections. Without instructions the plugin picks: `/full-generation` makes one 2D and one 3D version. `--style` does not accept these names: to ask for one, write it in the request, for example `/video-segments FOLDER, in the kurzgesagt-cosmos style`. After the video, the style used is in `style.json`.
+There are 132, in 8 collections. Without instructions the plugin picks: `/full-generation` makes one 2D and one 3D version. In `/full-generation` these names work with `--style`; in the other commands write the name in the request, for example `/video-segments FOLDER, in the kurzgesagt-cosmos style`. After the video, the style used is in `style.json`.
 
 Collection names open the gallery, style names open a picture. The gallery belongs to the original project and may also show newer styles that the plugin does not have.
 
@@ -189,7 +225,7 @@ Sunset and indoor scenes have the richest light: long shadows, a lit edge around
 | `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | length in seconds |
 | `--long-video` | `/full-generation` | horizontal video of about 9 minutes, or the `--duration` you give (at least 180): one style, scenes shared by three agents |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | video language, English if omitted; with `/setup` it becomes the default |
-| `--style` | `/full-generation`: `stickman-cartoon`, `cartoon-3d`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes: [see each style](#see-each-style-before-choosing) |
+| `--style` | `/full-generation`: [these values](#values-of---style-in-full-generation). `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | who draws the scenes: [see each style](#see-each-style-before-choosing) |
 | `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | one model for every agent; without it, see [the agents](#the-agents) |
 | `--auto` | `/full-generation` | no questions; decisions are written in `log.md` |
 | `--economy` | `/full-generation` | 2 scripts, 1 judge, 1 video: cheaper |
@@ -488,12 +524,48 @@ Per rendere di nuovo disponibile un argomento: `/ideas-save --forget "pigeons"` 
 | Motore | Aspetto | Come si sceglie |
 |---|---|---|
 | explainer-video (predefinito) | oltre 100 stili 2D e 3D | niente da aggiungere |
-| `whiteboard` | omini disegnati a mano, un tratto alla volta | `/stickman-video`, oppure `/stickman-video --style whiteboard` |
+| `whiteboard` | omini disegnati a mano, un tratto alla volta | `--style whiteboard`, oppure `/stickman-video` |
 | `cartoon` | omini piatti a colori che camminano e tengono oggetti | `--style stickman-cartoon`, oppure `/stickman-video --style cartoon` |
-| `cutout` | personaggi piatti ritagliati, etichette, timbri, fumetti | `/cutout-video` |
+| `cutout` | personaggi piatti ritagliati, etichette, timbri, fumetti | `--style cutout`, oppure `/cutout-video` |
 | `cartoon-3d` | personaggi di carta in un modellino 3D | `--style cartoon-3d`, oppure `/cartoon-3d` |
 
-Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono gli stessi per tutti. Ogni cartella usa un solo motore. `/full-generation` ha il motore predefinito, `cartoon` e `cartoon-3d`. `whiteboard` e `cutout` esistono solo come comandi singoli, che si fermano al video finito: giudice, copertina, SEO e consegna si aggiungono con i comandi separati.
+Cambia solo il disegno: script, voce, musica, effetti, giudice e consegna sono gli stessi per tutti. Ogni cartella usa un solo motore. `/full-generation` li usa tutti. I comandi singoli si fermano al video finito: giudice, copertina, SEO e consegna si aggiungono con i comandi separati.
+
+### I valori di `--style` in `/full-generation`
+
+Con un valore ottieni un video solo in quello stile, con giudice, copertina, SEO e consegna. Senza, due video (uno 2D e uno 3D) e vince il migliore.
+
+| Valore | Aspetto | Si scarica la prima volta |
+|---|---|---|
+| `cartoon-3d` | personaggi di carta in un modellino 3D | circa 370 MB |
+| `stickman-cartoon` | omini piatti a colori che camminano e tengono oggetti | circa 310 MB |
+| `whiteboard` | omini disegnati a mano, un tratto alla volta | niente |
+| `cutout` | personaggi piatti ritagliati, etichette, timbri, fumetti; racconto in seconda persona o con un protagonista | meno di 1 MB, serve `cairo` |
+| `B3` | figure bianche luminose su un vecchio televisore scuro | circa 800 MB, dopo la tua conferma |
+| `B7` | pixel art, come un piccolo videogioco | circa 800 MB, dopo la tua conferma |
+| un nome del catalogo | uno dei 132 nell'[elenco completo](#elenco-completo-degli-stili), ad esempio quelli sotto | niente |
+
+| Nome del catalogo | Adatto a |
+|---|---|
+| `kurzgesagt-cosmos` | scienza e spazio |
+| `nasa-cosmos-sim` | pianeti, orbite, missioni |
+| `branch-hardware-3d` | cosa c'è dentro un apparecchio |
+| `lesics-engineering-3d` | come funziona una macchina |
+| `amerra-medical-3d` | il corpo umano |
+| `infographics-flat-motion` | curiosità veloci e numeri |
+| `clean-vector-explainer` | spiegazioni pulite di ogni tipo |
+| `vox-halftone` | attualità e inchieste |
+| `lemmino-noir-dossier` | misteri |
+| `fern-3d-crime-room` | delitti ricostruiti in 3D |
+| `oversimplified-history-stage` | storia in chiave comica |
+| `teded-editorial-cutout` | illustrazione animata, stile TED-Ed |
+| `cgpgrey-stick-logic` | idee e ragionamenti con gli omini |
+
+`B1`, `B2`, `B4`-`B6`, `B8`, `B10` e `A1`-`A10` qui non valgono: chiedono immagini o video da servizi esterni, o non danno un video finito con la voce. Si usano con `/stickman-video`.
+
+### Elenco completo degli stili
+
+Tutti i 132 nomi sono nel **[catalogo degli stili](../vendor/explainer-video/skills/explainer-video/references/style-catalog.md)**, in 8 raccolte. Il valore per `--style` è il nome nella colonna `Slug`; cliccandolo si apre la scheda dello stile. Il catalogo dice anche a cosa è adatto ogni stile e quale canale YouTube ricorda. Viene dal progetto originale, quindi è in inglese (con titoli anche in cinese) e non ha immagini: per quelle usa la galleria in [gli stili predefiniti](#gli-stili-predefiniti).
 
 ## Guardare ogni stile prima di scegliere
 
@@ -502,15 +574,15 @@ Ogni aspetto viene da un progetto pubblico con immagini di esempio. I link apron
 | Comando | Skill originale | Guardalo |
 |---|---|---|
 | `/full-generation`, `/video-segments`, `/video-explainer`, senza indicare uno stile | [explainer-video](https://github.com/doorlessai/explainer-video) | [galleria con esempi animati](https://doorlessai.github.io/explainer-video/), vedi [gli stili predefiniti](#gli-stili-predefiniti) |
-| `/stickman-video`, anche con `--style whiteboard` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), stile B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
+| `/full-generation --style whiteboard`<br>`/stickman-video` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director), stile B9 | [B9 · Whiteboard Animation](https://github.com/doorlessai/stickman-video-director/blob/cfe229e4ef6dd36febd540c9af40808a14124ed4/assets/readme/previews/b9-bridge.gif) |
 | `/full-generation --style stickman-cartoon`<br>`/stickman-video --style cartoon`<br>`/stickman-short` | [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts) | [Last Train](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/lasttrain-p1.gif), [FreshCo](https://github.com/SyedBahjat/claude-stickman-shorts/blob/2fb64aa5c3e8a1df59a7cdd1651126cdc9cc2d9e/assets/freshco-p1.gif); [fatto con il plugin](examples/lost-en.mp4) |
-| `/stickman-video --style B1`...`B10`, `A1`...`A10` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director) | [gli altri stili stickman](#gli-altri-stili-stickman) |
-| `/cutout-video` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `growkaz-cutout-tales` | [esempio](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/growkaz-cutout-tales.gif) |
+| `/stickman-video --style B1`...`B10`, `A1`...`A10` | [stickman-video-director](https://github.com/doorlessai/stickman-video-director) | [gli altri stili stickman](#gli-altri-stili-stickman); in `/full-generation` anche `B3` e `B7` |
+| `/full-generation --style cutout`<br>`/cutout-video` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `growkaz-cutout-tales` | [esempio](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/growkaz-cutout-tales.gif) |
 | `/full-generation --style cartoon-3d`<br>`/cartoon-3d` | [roblox-reels-skill](https://github.com/playlikemen/roblox-reels-skill), `cartoon-3d-short` | [esempio](https://github.com/playlikemen/roblox-reels-skill/blob/fd5397d9f4dd28640caabd70c4ccf7bcf8c03047/docs/skills/cartoon-3d-short.gif); [fatto con il plugin](examples/solar-storm-en.mp4) |
 
 ### Gli stili predefiniti
 
-Sono 132, in 8 raccolte. Senza indicazioni sceglie il plugin: `/full-generation` fa una versione 2D e una 3D. `--style` non accetta questi nomi: per chiederne uno scrivilo nella richiesta, ad esempio `/video-segments CARTELLA, nello stile kurzgesagt-cosmos`. A video fatto, lo stile usato è in `style.json`.
+Sono 132, in 8 raccolte. Senza indicazioni sceglie il plugin: `/full-generation` fa una versione 2D e una 3D. In `/full-generation` questi nomi valgono con `--style`; negli altri comandi scrivi il nome nella richiesta, ad esempio `/video-segments CARTELLA, nello stile kurzgesagt-cosmos`. A video fatto, lo stile usato è in `style.json`.
 
 I nomi delle raccolte aprono la galleria, quelli degli stili un'immagine. La galleria è del progetto originale e può mostrare anche stili più recenti che il plugin non ha.
 
@@ -586,7 +658,7 @@ Le scene al tramonto e negli interni hanno la luce più curata: ombre lunghe, un
 | `--duration N` | `/full-generation`, `/stickman-video`, `/cutout-video`, `/cartoon-3d` | durata in secondi |
 | `--long-video` | `/full-generation` | video orizzontale di circa 9 minuti, o della `--duration` indicata (almeno 180): un solo stile, scene divise tra tre agenti |
 | `--lang it\|en\|es\|fr\|de\|pt` | `/full-generation`, `/setup`, `/script-short`, `/script-long`, `/audio-voice`, `/video-explainer`, `/stickman-video`, `/stickman-short`, `/cutout-video`, `/cartoon-3d` | lingua del video, inglese se manca; con `/setup` diventa quella predefinita |
-| `--style` | `/full-generation`: `stickman-cartoon`, `cartoon-3d`. `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene: [guarda ogni stile](#guardare-ogni-stile-prima-di-scegliere) |
+| `--style` | `/full-generation`: [questi valori](#i-valori-di---style-in-full-generation). `/stickman-video`: `whiteboard`, `cartoon`, `B1`-`B10`, `A1`-`A10` | chi disegna le scene: [guarda ogni stile](#guardare-ogni-stile-prima-di-scegliere) |
 | `--model opus\|sonnet` | `/full-generation`, `/cutout-video`, `/cartoon-3d` | un solo modello per tutti gli agenti; senza, vedi [gli agenti](#gli-agenti) |
 | `--auto` | `/full-generation` | nessuna domanda; le scelte finiscono in `log.md` |
 | `--economy` | `/full-generation` | 2 script, 1 giudice, 1 video: costa meno |

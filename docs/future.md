@@ -9,6 +9,7 @@ Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin.
 | [Pubblicare con Postiz](#pubblicare-con-postiz) | programmare i video su TikTok, Instagram e altri social | piccolo: solo una sezione nella guida |
 | [Modelli creati apposta per ogni video](#modelli-su-misura) | oggetti molto più dettagliati, fatti da agenti dedicati | grande, consuma molto |
 | [Cambi di visuale veloci negli altri stili](#cambi-di-visuale) | più effetto visivo, chi guarda resta di più | piccolo |
+| [Scelta della qualità con `--quality`](#scelta-della-qualità) | una sola scelta tra spendere poco e puntare al migliore | piccolo |
 
 ## Materiali personali
 
@@ -114,3 +115,22 @@ Il cartoon 3D ha già un'inquadratura nuova ogni 1-2 secondi. Stickman, cutout e
 **Da fare:** abbassare il ritmo anche lì, con il controllo automatico dove manca.
 
 **Da provare:** che il ritmo resti leggibile con scritte e disegni che compaiono un po' alla volta.
+
+## Scelta della qualità
+
+Un'opzione di `/full-generation` per scegliere quanto spendere:
+
+| Valore | Cosa fa |
+|---|---|
+| `--quality economy` | come `--economy` di oggi: meno script, un giudice, un solo video completo |
+| `--quality high` | genera entrambi i video e sceglie il migliore |
+
+**Oggi:** senza `--style` e senza `--economy` il comando fa già ciò che farebbe `high`. La differenza vera sarebbe con `--style`, che oggi crea sempre un video solo.
+
+**Da decidere:**
+
+- Con `--style`, `high` crea due versioni nello stesso stile e tiene la migliore? Consuma circa il doppio nella parte dei video.
+- Quale valore vale se l'opzione manca.
+- `--economy` resta valido, per non rompere le attività già programmate.
+
+**Perché non `--effort`:** in Claude Code "effort" indica già quanto ragiona il modello, e si sceglie dalla chat.

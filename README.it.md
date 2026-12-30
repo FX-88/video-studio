@@ -199,10 +199,16 @@ Per aggiungere una lingua basta una voce in `scripts/lingue.py`. Quelle che non 
 |---|---|---|
 | `--style stickman-cartoon` | personaggi piatti a colori che camminano e usano oggetti | circa 310 MB, la prima volta |
 | `--style cartoon-3d` | personaggi di carta dentro un modellino 3D, vedi [sotto](#storie-cutout-e-cartoon-3d) | circa 370 MB, la prima volta |
+| `--style whiteboard` | omini disegnati a mano, un tratto alla volta | niente |
+| `--style cutout` | personaggi piatti ritagliati, etichette, timbri, fumetti | meno di 1 MB, serve `cairo` |
+| `--style B3`, `--style B7` | vecchia TV, pixel art | circa 800 MB, dopo la tua conferma |
+| `--style kurzgesagt-cosmos` | un nome qualsiasi dei 132 stili predefiniti | niente |
 
-`--style` cambia solo il disegno: script, giudici, voce, musica, copertina, SEO e consegna restano uguali. Crea un solo video invece di due a confronto. Senza `--style` non cambia nulla.
+La [guida](docs/guide.md#i-valori-di---style-in-full-generation) elenca i valori e i nomi utili del catalogo.
 
-- `/stickman-video`: un video stickman senza tutto il processo. Il suo stile predefinito è la lavagna, disegnata a mano un tratto alla volta, che ha solo questo comando. Dà accesso anche agli altri stili di [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--style B3`), scaricando la skill completa dopo una conferma. Molti richiedono immagini o video generati da servizi a pagamento: il comando lo dice prima.
+`--style` cambia solo il disegno: script, giudici, voce, musica, copertina, SEO e consegna restano uguali. Crea un solo video invece di due a confronto. Senza `--style` ottieni un video 2D e uno 3D, e vince il migliore.
+
+- `/stickman-video`: un video stickman senza tutto il processo. Il suo stile predefinito è la lavagna, disegnata a mano un tratto alla volta, disponibile anche con `/full-generation --style whiteboard`. Dà accesso anche agli altri stili di [stickman-video-director](https://github.com/doorlessai/stickman-video-director) (`--style B3`), scaricando la skill completa dopo una conferma. Molti richiedono immagini o video generati da servizi a pagamento: il comando lo dice prima.
 - `/stickman-short`: storie a puntate in cui il pubblico sceglie A o B, da [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts).
 
 Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendenti, a pagamento per quelle più grandi ([licenza](https://www.remotion.dev/license)).
@@ -220,7 +226,7 @@ Lo stile cartoon usa Remotion: gratuito per privati e aziende fino a 3 dipendent
 | `/cutout-video` | personaggi piatti ritagliati su ambienti a strati, con etichette, timbri e fumetti | vite, mestieri, epoche, "E se fossi nato..." | meno di 1 MB |
 | `/cartoon-3d` | personaggi di carta dentro un modellino 3D, con ombre vere, luce calda al tramonto e negli interni e un'inquadratura nuova ogni 1-2 secondi | storie vere, invenzioni, fatti storici | circa 370 MB, la prima volta |
 
-Per tutto il processo in cartoon 3D usa `/full-generation --style cartoon-3d`: sceglie una storia vera con più luoghi e personaggi, e aggiunge giudici, copertina, SEO e consegna. Lo stile cutout lì non c'è.
+Per tutto il processo in cartoon 3D usa `/full-generation --style cartoon-3d`: sceglie una storia vera con più luoghi e personaggi, e aggiunge giudici, copertina, SEO e consegna. `--style cutout` fa lo stesso con lo stile cutout.
 
 I due comandi qui sopra sono la via breve. Scrivono lo script, te lo mostrano, poi creano voce, scene, musica ed effetti con gli stessi strumenti gratuiti degli altri video. Non lanciano giudici, copertina, SEO o consegna: aggiungi `/video-judge`, `/thumb-prompt`, `/seo-package` e `/deliver` quando ti servono. `--format`, `--duration`, `--lang` e `--model` funzionano come al solito.
 
@@ -269,7 +275,7 @@ Meta non pubblica la documentazione di questo collegamento: un aggiornamento di 
 | Voce | `/audio-voice` |
 | Video | `/video-explainer`, `/video-segments`, `/video-judge` |
 | Stickman | `/stickman-video`, `/stickman-short`, `/full-generation --style stickman-cartoon` |
-| Cutout e cartoon 3D | `/cutout-video`, `/cartoon-3d`, `/full-generation --style cartoon-3d` |
+| Cutout e cartoon 3D | `/cutout-video`, `/cartoon-3d`, `/full-generation --style cartoon-3d` o `cutout` |
 | Montaggio | `/edit-join`, `/edit-ffmpeg`, `/edit-handoff`; con Edits acceso `/edit-edits` |
 | Copertina | `/thumb-prompt`; con Canva attivo `/thumb-canva` e `/canva-visuals` |
 | SEO | `/seo-package`, `/seo-keywords` |
@@ -322,7 +328,7 @@ Le copie in `vendor/` mantengono la loro licenza, che è in ogni cartella; `tyle
 
 ```
 /full-generation [argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt]
-                 [--style stickman-cartoon|cartoon-3d] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]
+                 [--style cartoon-3d|stickman-cartoon|whiteboard|cutout|B3|B7|nome-dal-catalogo] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]
 ```
 
 Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di video, copertina e SEO. I render si mettono in coda e girano a bassa priorità, così il computer resta utilizzabile. Lo stato è in `state.json` e le scelte in `log.md`, nella cartella del lavoro: se si interrompe, `--resume` riparte dall'ultima fase completata.
@@ -414,5 +420,6 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - Linux su un PC vero, su processori Intel o AMD e su Debian. In un container Ubuntu 24.04 ARM si sono installati il plugin e i tre stili facoltativi, i test automatici sono passati ed è stato creato un video di 6 secondi con voce e musica. Lì non sono stati provati `/setup` e gli altri comandi dentro Claude, i video negli stili stickman, cutout e cartoon 3D e il giudice video.
 - `/full-generation` da un'[attività programmata](docs/guide.md#programmare-un-video).
 - `--format both`.
+- `--style whiteboard`, `cutout`, `B3`, `B7` e i nomi del catalogo in `/full-generation`: istruzioni nuove, nessun video è stato fatto così. `B3` e `B7` non sono mai stati provati, nemmeno con `/stickman-video`.
 - Le voci spagnola, francese, tedesca e portoghese non sono ancora state ascoltate. Quella inglese in più video: naturale, e più espressiva di quella italiana. Quella italiana a fondo: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
 - `/edit-edits` con la vera app Edits: provato solo contro un server finto che la imita, costruito su ciò che altri progetti aperti hanno verificato con le versioni 454 e 455.

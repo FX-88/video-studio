@@ -1,7 +1,7 @@
 ---
 name: full-generation
 description: Crea un video completo da solo, dall'argomento alla consegna, con più agenti in parallelo. Usala solo se l'utente scrive /full-generation, o se lo scrive un'attività programmata da lui: dura molto e consuma molto. Per una richiesta generica di un video non avviarla, proponila.
-argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt] [--style stickman-cartoon|cartoon-3d] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]"
+argument-hint: "[argomento] [--format 9:16|16:9|both] [--duration N] [--long-video] [--lang it|en|es|fr|de|pt] [--style cartoon-3d|stickman-cartoon|whiteboard|cutout|B3|B7|nome-dal-catalogo] [--model opus|sonnet] [--auto] [--economy] [--canva on|off] [--resume]"
 ---
 
 # /full-generation
@@ -29,7 +29,7 @@ Argomenti: `$ARGUMENTS`
 2. `--resume`: `VS stato riprendi`, poi salta alla fase `prossima` con formato, durata e opzioni salvate. Riusa ciò che c'è: non rifare le fasi finite. Un lavoro iniziato prima della versione 0.9 ha cartelle e file con nomi italiani (`voce`, `giudizio-script`, `parte-1`, `disegni.js`, `voti-1.json`): continua con quelli.
 3. Formato e durata: dal comando, altrimenti dal profilo (`entrambi` nel profilo = `both`). Canva: `--canva` vale solo per questo video, altrimenti il profilo. Se è spento, non cercare nemmeno il connettore.
 4. **Lingua**: `--lang`, altrimenti `lingua` del profilo. Vale per script, voce, testi a schermo, SEO e testo di copertina: dilla a ogni agente e passa `--lang XX` a `voce` e `script-prepara`. Con l'utente parla nella sua lingua.
-5. **`--style`**: senza, tutto procede come sotto. Con `stickman-cartoon` cambia **solo la fase 4**; con `cartoon-3d` anche la scelta dell'argomento e lo script: vedi in fondo. Un altro valore non esiste, nemmeno `stickman`: la lavagna si fa con `/stickman-video`. In quel caso con `--auto` fermati e dillo, altrimenti fai scegliere.
+5. **`--style`**: senza, tutto procede come sotto. Con uno stile cambia **la fase 4** (con `cartoon-3d` e `cutout` anche argomento e script): vedi in fondo. I valori sono quelli della tabella in fondo, `B3`, `B7` e gli ID di `style-catalog.md`. Ogni altro valore non esiste (nemmeno `stickman` o `cartoon`): con `--auto` fermati e dillo, altrimenti fai scegliere. **Controlla lo stile e installa ciò che gli serve adesso**, prima di spendere in argomento e script.
 6. **`--long-video`**: solo 16:9, 540 secondi se manca `--duration`. Cambia **solo la fase 4**, vedi in fondo. Con `--format 9:16` o `both`, con `--style`, o sotto i 180 secondi non vale: dillo e chiedi come procedere, o con `--auto` fermati. Prima di partire avvisa che consuma molto più di un video breve.
 
 ## Fase 1: argomento
@@ -94,24 +94,49 @@ Ricorda che il video si può rifinire a mano con i segmenti separati nella carte
 
 ## `--style`
 
-Sostituisce la fase 4. Un solo motore, isolato dagli altri stili: niente `style-catalog.md`, `video-builder` o `canva-visuals`.
+Sostituisce la fase 4. Un solo video e un solo stile: nessun secondo video a confronto e nessun provino, nemmeno con `--economy`. Con `both`, due cartelle (`V-9x16`, `V-16x9`), ognuna con la sua composizione. Alla fine `video-studio:video-judge` approva o indica i difetti: correggi solo i segmenti interessati, massimo 2 volte (1 con `--economy`). Nel resoconto finale scrivi lo stile al posto del confronto tra due video.
 
-| Valore | Motore | Prima | Cartella `V` |
+### Stili con un motore del plugin
+
+Isolati dagli altri: niente `style-catalog.md`, `video-builder` o `canva-visuals`.
+
+| Valore | Motore | Da installare | Cartella `V` |
 |---|---|---|---|
-| `stickman-cartoon` | `cartoon` | `VS stickman cartoon` (la prima volta circa 310 MB) | `C/video-stickman` |
 | `cartoon-3d` | `cartoon-3d` | `VS stili cartoon-3d` (la prima volta circa 370 MB) | `C/video-cartoon-3d` |
+| `stickman-cartoon` | `cartoon` | `VS stickman cartoon` (la prima volta circa 310 MB) | `C/video-stickman` |
+| `whiteboard` | `whiteboard` | niente | `C/video-whiteboard` |
+| `cutout` | `cutout` | `VS stili cutout` (meno di 1 MB; se manca `cairo` mostra il comando indicato e fermati) | `C/video-cutout` |
 
-1. Installa il motore; se scarica qualcosa scrivilo nel log.
-2. Prepara `V` con gli stessi file del punto 2 della fase 4, poi `VS segmenti V --format F --engine MOTORE`. Con `both`, due cartelle (`V-9x16`, `V-16x9`), ognuna con la sua composizione.
-3. Un agente `video-studio:stickman-builder` per cartella, con motore, lingua e pubblico. Nessun secondo video a confronto e nessun provino, nemmeno con `--economy`.
-4. Skill `video-studio:video-judge` sul video: approva o indica i difetti. Correzioni solo sui segmenti interessati, sempre con `stickman-builder`, massimo 2 volte (1 con `--economy`).
+1. Se scarica qualcosa scrivilo nel log.
+2. Prepara `V` con gli stessi file del punto 2 della fase 4, poi `VS segmenti V --format F --engine MOTORE`.
+3. Un agente `video-studio:stickman-builder` per cartella, con motore, lingua e pubblico. Anche le correzioni le fa lui.
 
-**Solo `cartoon-3d`**, che racconta storie:
+### Uno stile del catalogo (`kurzgesagt-cosmos`, `vox-halftone`, ...)
+
+Il valore è l'ID esatto in `${CLAUDE_PLUGIN_ROOT}/vendor/explainer-video/skills/explainer-video/references/style-catalog.md`. Se non c'è, proponi i più simili (con `--auto` fermati).
+
+1. Prepara `C/video` come al punto 2 della fase 4. Se Canva è attivo, `video-studio:canva-visuals`.
+2. Un agente `video-studio:video-builder` per cartella, con quello stile. Anche le correzioni le fa lui.
+
+### `B3` (vecchia TV) e `B7` (pixel art)
+
+Usano la skill originale di stickman-video-director, non un motore del plugin.
+
+- Al controllo iniziale: se `${CLAUDE_PLUGIN_DATA}/stickman-director/.commit` manca, di' che scarica circa 800 MB e chiedi conferma, poi `VS stickman completa`. Con `--auto` fermati.
+- Cartella `V`: `C/video-b3` o `C/video-b7`. Il video lo fai tu seguendo "Gli altri stili" di `${CLAUDE_PLUGIN_ROOT}/skills/stickman-video/SKILL.md`, con `voice.wav` e i testi già fatti. Niente servizi a pagamento.
+- Per giudice, copertina, SEO e consegna `V` deve avere `video-9x16.mp4` (o `video-16x9.mp4`), `script.txt`, `captions.json`, `captions.srt`, `sources.md`, `style.json` (`{"formato": "9:16", "lingua": "XX", "stile": "B3"}`) e `segments.json` (`[]`). Nel video i sottotitoli devono vedersi: se l'originale non li mette, aggiungili con `/edit-ffmpeg`.
+
+Gli altri codici (`B1`, `B2`, `B4`-`B6`, `B8`, `B10`, `A1`-`A10`) qui non valgono: chiedono immagini o video da servizi esterni, o non danno un video con la voce. Si usano con `/stickman-video`.
+
+### Solo `cartoon-3d`, che racconta storie
+
 - **Argomento** (fase 1): una storia vera e sorprendente, con più luoghi e più personaggi e un oggetto al centro. Dillo a `ideas-find`. Se l'argomento dato non è una storia, cerca quella vera che lo racconta meglio.
 - **Script** (fase 2): ogni autore racconta **una sola storia vera** dal suo angolo, con una causa fisica e fatti verificati. Almeno due terzi delle frasi mostrano qualcuno che fa qualcosa in un luogo, in almeno 4 luoghi o momenti diversi; la spiegazione sta in una o due frasi, e si vede in un'azione.
-- **Scene** (punto 3), da scrivere all'agente: il primo secondo mostra un personaggio o un'azione, non un tavolo vuoto; un'inquadratura ogni 2 secondi circa, con personaggi in almeno due su tre e ambienti pieni.
+- **Scene**, da scrivere all'agente: il primo secondo mostra un personaggio o un'azione, non un tavolo vuoto; un'inquadratura ogni 1-2 secondi, con personaggi in almeno due su tre e ambienti pieni.
 
-Nel resoconto finale scrivi lo stile al posto del confronto tra due video.
+### Solo `cutout`
+
+- **Script** (fase 2): racconto in seconda persona o con un protagonista, con date, prezzi e fatti verificati; un fatto per frase e un colpo di scena a metà.
 
 ## `--long-video`
 
