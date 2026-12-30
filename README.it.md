@@ -339,7 +339,7 @@ Lavorano in parallelo: gli autori degli script, i giudici, i due costruttori di 
 
 `--economy`: 2 script, un giudice, un solo video completo con lo stile scelto da due provini.
 
-`--question "Perché il caricatore scalda senza telefono?"`: il video risponde a una domanda di tutti i giorni. Prima la domanda si verifica sulle fonti (normale, guasto o falso mito) e lo script segue da lì, con consigli prudenti. Vale anche in `/script-short`. Vedi la [guida](docs/guide.md#video-da-una-domanda-di-tutti-i-giorni).
+`--question "Perché il caricatore scalda senza telefono?"`: il video risponde a una domanda di tutti i giorni. Se non la scrivi, il plugin ne cerca una interessante nella tua nicchia, o la inventa se la ricerca non trova nulla di adatto. Prima la domanda si verifica sulle fonti (normale, guasto o falso mito) e lo script segue da lì, con consigli prudenti. Vale anche in `/script-short`. Vedi la [guida](docs/guide.md#video-da-una-domanda-di-tutti-i-giorni).
 
 ### Consumi misurati
 
@@ -422,7 +422,7 @@ Per una licenza commerciale apri una segnalazione. Le parti di altri in `vendor/
 - Linux su un PC vero, su processori Intel o AMD e su Debian. In un container Ubuntu 24.04 ARM si sono installati il plugin e i tre stili facoltativi, i test automatici sono passati ed è stato creato un video di 6 secondi con voce e musica. Lì non sono stati provati `/setup` e gli altri comandi dentro Claude, i video negli stili stickman, cutout e cartoon 3D e il giudice video.
 - `/full-generation` da un'[attività programmata](docs/guide.md#programmare-un-video).
 - `--format both`.
-- `--question`: regole nuove. Tre script di esempio sono stati scritti seguendole, uno per caso; nessuno dei due comandi è stato lanciato con l'opzione, e nessun video è stato creato.
+- `--question`: regole nuove. Alcuni script di esempio sono stati scritti seguendole in una chat; nessuno dei due comandi è stato lanciato con l'opzione, la ricerca della domanda non è mai stata eseguita dal comando, e nessun video è stato creato.
 - `--style whiteboard`, `cutout`, `B3`, `B7` e i nomi del catalogo in `/full-generation`: istruzioni nuove, nessun video è stato fatto così. `B3` e `B7` non sono mai stati provati, nemmeno con `/stickman-video`.
 - Le voci spagnola, francese, tedesca e portoghese non sono ancora state ascoltate. Quella inglese in più video: naturale, e più espressiva di quella italiana. Quella italiana a fondo: i video di prova sono stati ascoltati per intero e la voce è risultata ben fatta, anche se poco espressiva. Il plugin da solo misura l'audio ma non lo sente, quindi ogni video nuovo va ascoltato.
 - `/edit-edits` con la vera app Edits: provato solo contro un server finto che la imita, costruito su ciò che altri progetti aperti hanno verificato con le versioni 454 e 455.

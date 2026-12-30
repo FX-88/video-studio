@@ -27,7 +27,7 @@ Idea: `$ARGUMENTS`. Leggi `foglio_idee` in `${CLAUDE_PLUGIN_DATA}/profile.md`.
 
 1. `VS stato dimentica "PAROLE"` o `VS stato dimentica all`. Se le parole indicano più argomenti lo script si ferma e li elenca: chiedi quale. Se `liberati` è vuoto, mostra l'elenco e chiedi.
 2. Di' quali argomenti sono di nuovo liberi e che i video già fatti restano dove sono. Il vecchio elenco è in `${CLAUDE_PLUGIN_DATA}/topics-backup.json`.
-3. Se c'è `foglio_idee`, le righe `done` di quegli argomenti li bloccano ancora: elencale e **chiedi** se riportarle a `to do`. Non cancellare righe.
+3. Se c'è `foglio_idee`, le righe `done` o `in progress` di quegli argomenti li bloccano ancora: elencale e **chiedi** se riportarle a `to do`. Non cancellare righe.
 
 ## Video fatto
 

@@ -64,7 +64,7 @@ The same rules apply to every topic: curiosities, tutorials, stories, opinions, 
 /script-short --question "Why is my charger hot with no phone on it?"
 ```
 
-With `--question` the video answers something people wonder about at home. Without it nothing changes. **The question is checked first**, on serious sources, and the answer decides the script:
+With `--question` the video answers something people wonder about at home. Without it nothing changes. **You can leave the question out** (`--question` alone, same in both commands). The plugin makes at most 3 searches for questions people ask in your niche (Quora, reader-question columns, the web) and picks the most interesting one: something people often see or do and want to talk about, or something little known ("Have you ever heard of...?"). Personal and adult questions are dropped. Only if nothing is left does it invent one for your niche. It says where the question comes from and marks it as used (also in your ideas sheet, as `in progress`). A `to do` question of yours in the sheet comes first. YouTube is not used to find questions, and Reddit does not allow the search. **The question is checked first**, on serious sources, and the answer decides the script:
 
 | What the check finds | How the script goes |
 |---|---|
@@ -516,7 +516,7 @@ Le regole valgono per ogni argomento: curiosità, tutorial, storie, opinioni, co
 /script-short --question "Perché il caricatore scalda senza telefono?" --lang it
 ```
 
-Con `--question` il video risponde a una cosa che ci si chiede in casa. Senza, non cambia nulla. **Prima si verifica la domanda**, su fonti serie, e la risposta decide lo script:
+Con `--question` il video risponde a una cosa che ci si chiede in casa. Senza, non cambia nulla. **La domanda si può non scrivere** (`--question` da solo, uguale nei due comandi). Il plugin fa al massimo 3 ricerche tra le domande che la gente si pone nella tua nicchia (Quora, rubriche con le domande dei lettori, web) e sceglie la più interessante: qualcosa che si vede o si fa spesso e di cui si ha voglia di parlare, oppure qualcosa di poco noto ("Hai mai sentito parlare di...?"). Le domande personali o per adulti si scartano. Solo se non resta nulla ne inventa una sulla tua nicchia. Ti dice da dove viene la domanda e la segna come usata (anche nel tuo foglio delle idee, come `in progress`). Prima vengono le tue domande `to do` del foglio. YouTube non si usa per trovare domande, e Reddit non permette la ricerca. **Prima si verifica la domanda**, su fonti serie, e la risposta decide lo script:
 
 | Cosa si scopre | Come va lo script |
 |---|---|

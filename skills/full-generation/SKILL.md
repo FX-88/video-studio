@@ -39,14 +39,14 @@ Il primo che funziona: (1) quello scritto nel comando; (2) senza `--auto`, la ri
 
 Se l'argomento dato dall'utente risulta già fatto (`VS stato argomenti` o foglio), senza `--auto` dillo e chiedi se rifarlo; con `--auto` prosegui e scrivilo nel log.
 
-Con `--question` l'argomento è la domanda. Se non è scritta: senza `--auto` chiedila; con `--auto` prendi una domanda dalle idee `to do`, o falla trovare a `ideas-find` chiedendo domande di tutti i giorni della nicchia.
+Con `--question` l'argomento è la domanda. Se non è scritta, con o senza `--auto` non chiederla e non usare l'ordine qui sopra: scegli la domanda come dice il punto 0 di `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md` e verificala (punto 1) **prima** di `stato nuovo`, come fa `script-short`.
 
 `VS stato nuovo "argomento" --format F --duration N --options "lang=XX style=... model=... question long-video auto economy"` crea `C` (solo le opzioni usate). Ogni altra cartella o file che ti serve ha un nome inglese. Poi chiudi la fase `argomento`.
 
 ## Fase 2: script
 
 1. Scrivi il patto in `C/script/brief.md`, come nel punto 1 di `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`. Se l'argomento è un'idea precisa, la promessa è quella: non allargarla.
-   **Con `--question`, prima di scrivere** verifica la domanda come dice il punto 1 di `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md` e scrivi verdetto e fonti in `C/script/check.md`. Con `unclear`: fermati e proponi un'altra domanda (con `--auto`, se la domanda non era scritta nel comando, prendine un'altra). Agli scrittori dai quel file di regole e il verdetto, che non si cambia; i tre si distinguono per protagonista, situazione e gancio, non per le strade qui sotto.
+   **Con `--question`, prima di scrivere** verifica la domanda come dice il punto 1 di `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md` e scrivi verdetto e fonti in `C/script/check.md` (se l'hai già verificata nella fase 1, scrivi solo il file). Con `unclear` per una domanda scritta dall'utente: fermati e proponine un'altra. Agli scrittori dai quel file di regole e il verdetto, che non si cambia. Lo script scelto ha in `script.md` la traduzione nella lingua dell'utente, se è diversa. I tre scrittori si distinguono per protagonista, situazione e gancio, non per le strade qui sotto.
 2. Tre agenti `video-studio:script-writer` in parallelo, stesso argomento e stesso patto, cartelle `C/script/1`, `2`, `3`. Cambia solo la strada:
    - 1 **diretto**: la risposta, il fatto o il metodo, un passo dopo l'altro;
    - 2 **controcorrente**: ciò che quasi tutti credono o sbagliano, smontato con prove;

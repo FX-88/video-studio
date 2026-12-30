@@ -1,6 +1,6 @@
 # Idee per il futuro
 
-Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin. Dati verificati il 28 e 29 dicembre 2026, da ricontrollare prima di iniziare.
+Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin. Dati verificati dal 28 al 30 dicembre 2026, da ricontrollare prima di iniziare.
 
 | Idea | A cosa serve | Impegno |
 |---|---|---|
@@ -10,6 +10,9 @@ Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin.
 | [Modelli creati apposta per ogni video](#modelli-su-misura) | oggetti molto più dettagliati, fatti da agenti dedicati | grande, consuma molto |
 | [Cambi di visuale veloci negli altri stili](#cambi-di-visuale) | più effetto visivo, chi guarda resta di più | piccolo |
 | [Scelta della qualità con `--quality`](#scelta-della-qualità) | una sola scelta tra spendere poco e puntare al migliore | piccolo |
+| [Voci ElevenLabs](#voci-elevenlabs) | voce più naturale, per chi ha un abbonamento | medio |
+| [Audio gratuito migliore](#audio-gratuito-migliore) | musica, effetti e voce più curati, senza pagare nulla | medio |
+| [Identità del canale](#identità-del-canale) | personaggio, watermark ed elementi che fanno riconoscere il canale | medio |
 
 ## Materiali personali
 
@@ -88,6 +91,8 @@ Oggi gli effetti sono 16, tutti "grafici": fruscii, colpi, pop. Mancano i suoni 
 
 Un comando che, a script pronto, crea sul momento più agenti: ognuno costruisce **un solo oggetto** di quel video, nel modo più dettagliato e preciso possibile. Ogni video è diverso, quindi gli agenti si creano ogni volta.
 
+**Le istruzioni da scrivere** per chi costruisce un modello, lette al momento di creare il video: come si ricava l'oggetto dallo script, forme e materiali, stile di carta, proporzioni rispetto ai personaggi, quanti fotogrammi di controllo guardare e quando fermarsi.
+
 **Come:**
 
 1. Dallo script si ricava l'elenco degli oggetti che si vedranno.
@@ -134,3 +139,44 @@ Un'opzione di `/full-generation` per scegliere quanto spendere:
 - `--economy` resta valido, per non rompere le attività già programmate.
 
 **Perché non `--effort`:** in Claude Code "effort" indica già quanto ragiona il modello, e si sceglie dalla chat.
+
+## Voci ElevenLabs
+
+Un'opzione per far leggere lo script a una voce di [ElevenLabs](https://elevenlabs.io), al posto di quella gratuita.
+
+**Com'è oggi:** la voce si crea con `edge-tts`, gratis, con i tempi di ogni parola per i sottotitoli.
+
+- **Spenta di norma.** Senza chiave tutto resta com'è.
+- **Chiave:** dell'utente, salvata solo sul suo computer. Mai nel repo, nei log o in chat.
+- **Costi e diritti** ([prezzi](https://elevenlabs.io/pricing), controllati il 30 dicembre 2026): il piano gratuito dà 10.000 crediti al mese ma **non permette l'uso commerciale** e chiede di citare ElevenLabs. Per un canale che guadagna serve un piano a pagamento, da circa 6 dollari al mese.
+- **Da dire prima di usarla:** il testo dello script viene inviato a ElevenLabs.
+
+**Da provare:** che i tempi delle parole restino precisi per i sottotitoli, e quanti crediti consuma un video.
+
+## Audio gratuito migliore
+
+Migliorare voce, musica ed effetti usando ciò che il plugin ha già, senza servizi a pagamento.
+
+**Com'è oggi:** 18 brani e 16 effetti creati in codice (`vendor/music-engine`, `scripts/effetti.mjs`), mixati con `vendor/video-sound`.
+
+**Da studiare:**
+
+- Anche `vendor/explainer-video` ha un suo generatore di suoni e un montaggio audio (`core/audio`): vedere se suonano meglio dei nostri.
+- Scegliere brano ed effetti in base a ciò che succede in ogni scena, non solo all'argomento.
+- Regolare il volume di musica ed effetti sotto la voce.
+- Voce: pause, ritmo ed enfasi scritti nella regia.
+
+**Da tenere presente:** Claude non sente l'audio. Il giudizio sulla resa resta all'utente, con provini brevi prima e dopo. I suoni registrati dal mondo reale sono un'idea a parte: [Suoni reali](#suoni-reali).
+
+## Identità del canale
+
+Elementi propri del canale, aggiunti una volta e ripresi in ogni video, perché chi guarda lo riconosca: un **personaggio del canale**, un **watermark**, colori, un oggetto ricorrente, una sigla breve.
+
+- **Come:** un comando per impostarli (ad esempio in `/setup`), con un'anteprima. Ognuno si può spegnere per un singolo video.
+- **Watermark:** piccolo, semitrasparente, in un angolo che non copra sottotitoli e pulsanti delle app.
+- **Personaggio:** descritto una volta e salvato, così resta uguale da un video all'altro e tra gli stili.
+- **Da dove vengono:** disegnati dal plugin su indicazione dell'utente, oppure file suoi, con la strada di [Materiali personali](#materiali-personali).
+- **Diritti:** solo elementi dell'utente. Niente personaggi o marchi di altri.
+
+**In che ordine:** prima il watermark (piccolo, vale per tutti gli stili), poi il personaggio nel cartoon 3D, poi gli altri stili.
+

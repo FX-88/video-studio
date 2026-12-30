@@ -8,7 +8,7 @@ argument-hint: "[argomento] [--question [\"domanda\"]] [--lang it|en|es|fr|de|pt
 
 Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
 
-**`--question`:** lo script risponde a una domanda di tutti i giorni, scritta dopo l'opzione o come argomento (se manca, chiedila). Leggi `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md`, che prevale su struttura e gancio: **prima verifica la domanda**, poi scrivi. In `script.md` aggiungi la traduzione nella lingua dell'utente, se è diversa. Senza `--question` questo file di regole non si usa.
+**`--question`:** lo script risponde a una domanda di tutti i giorni, scritta dopo l'opzione o come argomento. **Se manca, non chiederla: cercala** come dice il punto 0 delle regole (`VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DATA}"`; crea la cartella del lavoro prima di segnarla). Leggi `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md`, che prevale su struttura e gancio: **prima verifica la domanda**, poi scrivi. In `script.md` aggiungi la traduzione nella lingua dell'utente, se è diversa. Senza `--question` questo file di regole non si usa.
 
 **Lingua:** quella indicata con `--lang`, altrimenti `lingua` del profilo (italiano, inglese, spagnolo, francese, tedesco, portoghese). Tutto ciò che sente o legge il pubblico è in quella lingua, scritto direttamente e non tradotto; le fonti possono essere in qualsiasi lingua. Con l'utente parla nella sua. Passa `--lang` a ogni comando `voce`.
 
