@@ -1,6 +1,6 @@
 # Idee per il futuro
 
-Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin. Dati verificati dal 28 al 30 dicembre 2026, da ricontrollare prima di iniziare.
+Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin. Dati verificati dal 28 al 31 dicembre 2026, da ricontrollare prima di iniziare.
 
 | Idea | A cosa serve | Impegno |
 |---|---|---|
@@ -13,6 +13,8 @@ Appunti, non promesse: niente di ciò che è scritto qui esiste già nel plugin.
 | [Voci ElevenLabs](#voci-elevenlabs) | voce più naturale, per chi ha un abbonamento | medio |
 | [Audio gratuito migliore](#audio-gratuito-migliore) | musica, effetti e voce più curati, senza pagare nulla | medio |
 | [Identità del canale](#identità-del-canale) | personaggio, watermark ed elementi che fanno riconoscere il canale | medio |
+| [Editor per rifinire: OpenChatCut o OpenFilm](#editor-per-rifinire) | ritoccare a mano un video finito, con l'aiuto di Claude. **Da scegliere il migliore tra i due** | piccolo: provarli |
+| [Video di testi e grafiche con HyperFrames](#hyperframes) | un nuovo stile per grafiche, scritte e grafici | da provare, poi medio |
 
 ## Materiali personali
 
@@ -179,4 +181,37 @@ Elementi propri del canale, aggiunti una volta e ripresi in ogni video, perché 
 - **Diritti:** solo elementi dell'utente. Niente personaggi o marchi di altri.
 
 **In che ordine:** prima il watermark (piccolo, vale per tutti gli stili), poi il personaggio nel cartoon 3D, poi gli altri stili.
+
+## Editor per rifinire
+
+**Da decidere: quale dei due è il migliore.** Se ne tiene uno solo, come strumento esterno e facoltativo per il passaggio dopo `/edit-handoff`, che oggi prepara i file per CapCut o Edits.
+
+| | [OpenChatCut](https://github.com/0xsline/OpenChatCut) | [OpenFilm](https://github.com/openfilm/openfilm) |
+|---|---|---|
+| Cos'è | programma di montaggio con linea del tempo e assistente AI, basato su Remotion | crea video da pagine web, con un piccolo editor |
+| Montaggio | tagli, transizioni, sottotitoli automatici | tagli, ordine, velocità, volume, sottotitoli; transizioni solo dalla comunità |
+| Con Claude Code | MCP e skill, con il programma aperto | skill, plugin o MCP |
+| Licenza | AGPL-3.0, con una versione Pro a pagamento | MIT |
+| Da sapere | l'app per Mac non è firmata né verificata da Apple; le funzioni AI interne richiedono chiavi | si sovrappone a ciò che il plugin fa già |
+
+Primo parere, solo dalle loro pagine: per rifinire sembra più adatto OpenChatCut.
+
+**Come scegliere:** la stessa cartella di `/edit-handoff` in entrambi, poi si confronta:
+
+- se importano bene segmenti, voce, musica e sottotitoli (le pagine non dicono se leggono i file SRT);
+- quanto è facile ritoccare a mano, e far fare a Claude un taglio o una modifica;
+- qualità del file esportato, installazione e token consumati.
+
+**Regole:** nessun codice copiato nel plugin (l'AGPL di OpenChatCut non va d'accordo con la nostra licenza MIT), nessuna chiave salvata, niente pubblicazione automatica.
+
+## HyperFrames
+
+[HyperFrames](https://github.com/heygen-com/hyperframes) trasforma pagine web animate (HTML, CSS, GSAP, Three.js) in video. L'idea è un nuovo `--style` per i video fatti di testi, grafiche e grafici.
+
+- **Non serve a migliorare il cartoon 3D:** la resa dipende da modelli, luci e inquadrature, non dal motore.
+- **Cosa serve:** Node 22.19 o più recente e FFmpeg.
+- **Licenza e costi:** Apache 2.0, gratis in locale. I servizi online sono a pagamento.
+- **Remotion:** si eviterebbe la sua licenza solo sostituendolo del tutto, non aggiungendo uno stile.
+
+**Prima di collegarlo:** provarlo da solo con un video breve, guardare la resa e contare i token consumati. Se non è chiaramente meglio degli stili di oggi per le grafiche, si lascia stare.
 
