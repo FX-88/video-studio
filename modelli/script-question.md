@@ -38,7 +38,7 @@ Vale uguale per `script-short` e `full-generation`. Se la domanda è scritta nel
 
 ## 2. La struttura dipende dal verdetto
 
-La domanda arriva sempre nei primi 3 secondi, con l'azione già in vista.
+La domanda arriva sempre nei primi 3 secondi, con l'azione già in vista. Il **primo testo a schermo** è la domanda stessa, accorciata a massimo 6 parole ("Why do moths love lamps?"), **mai la risposta**: qui prevale su `script.md`.
 
 | Verdetto | Ordine dello script |
 |---|---|
