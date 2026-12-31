@@ -15,7 +15,7 @@ type Posto = { x?: number; y?: number; z?: number; ry?: number; scala?: number }
 type Disegno = (g: CanvasRenderingContext2D, w: number, h: number) => void;
 export const G = (dove: Dove, nome: string, o: Posto) => { const g = gruppo(dove, nome, o); g.rotation.y = o.ry ?? 0; g.scale.setScalar(o.scala ?? 1); return g; };
 /** Texture disegnata: per schermi, cartelli, fogli, scudi. */
-export const tela = (w: number, h: number, disegna: Disegno) => { const c = document.createElement("canvas"); c.width = w; c.height = h; disegna(c.getContext("2d")!, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+export const tela = (w: number, h: number, disegna: Disegno) => { const c = document.createElement("canvas"); c.width = w; c.height = h; disegna(c.getContext("2d")!, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 export const cil = (dove: Dove, su: number, giu: number, h: number, m: Mat, x = 0, y = 0, z = 0, lati = 28) => metti(dove, new THREE.CylinderGeometry(su, giu, h, lati), m, x, y + h / 2, z);
 export const palla = (dove: Dove, r: number, m: Mat, x = 0, y = 0, z = 0, lati = 26) => metti(dove, new THREE.SphereGeometry(r, lati, Math.round(lati * 0.7)), m, x, y, z);
 /** Asta tra due punti. */

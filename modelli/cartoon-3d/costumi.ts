@@ -8,7 +8,7 @@ type Riquadro = { x: number; su: number; giu: number; a: number }; // centro, al
 type K = { p: Pen; o: Vestito; u: number; luce: number; b: Riquadro; t: Riquadro; orlo: number; bordo: P2[]; suola: number; base?: string };
 type Costume = { base: Partial<Vestito>; maniche?: { c?: string; w: number; polso?: string }; gamba?: Gamba; dietro?: (k: K) => void; busto?: (k: K) => void; testa?: (k: K) => void; sopra?: (k: K) => void };
 /** mantello: colore, si aggiunge a qualunque costume. stemma: colore della croce o del disegno sul petto. */
-export type Vestito = Outfit & { costume?: keyof typeof COSTUMI; mantello?: string; stemma?: string; carnagione?: keyof typeof CARNAGIONI };
+export type Vestito = Outfit & { cuffie?: boolean; cornetta?: boolean; costume?: keyof typeof COSTUMI; mantello?: string; stemma?: string; carnagione?: keyof typeof CARNAGIONI };
 /** Carnagioni, dalla più chiara alla più scura. Colorano viso e, nei costumi che le scoprono, braccia, gambe e petto. */
 export const CARNAGIONI = { porcellana: "#fbeadf", chiara: "#f8dcc4", rosata: "#f3c9ab", olivastra: "#e6bd90", dorata: "#dba872", ambrata: "#c98f60", bruna: "#ad744c", scura: "#94603f", ebano: "#7f5036" };
 /** Nei costumi indica la pelle di chi lo porta, invece di un colore fisso. */
@@ -153,13 +153,29 @@ Pen.prototype.stroke = function (this: Pen, pts, w, fill) { // le braccia divent
 };
 /** Mantello dietro al corpo: si apre in basso e segue l'inclinazione. */
 const mantello = (k: K, c: string) => { const y0 = k.b.su + 0.02 * (k.b.giu - k.b.su), y1 = k.suola - 46 * k.u, a = k.b.a; f(k, [[k.b.x - a * 0.8, y0], [k.b.x + a * 0.8, y0], ...curva([k.b.x + a * 1.12, y0 + 40 * k.u], [k.b.x + a * 1.5, (y0 + y1) / 2], [k.b.x + a * 1.72, y1]), ...Array.from({ length: 13 }, (_, i): P2 => [k.b.x + a * 1.72 * (1 - i / 6), y1 + (i % 2 ? 9 : 0) * k.u]), ...curva([k.b.x - a * 1.72, y1], [k.b.x - a * 1.5, (y0 + y1) / 2], [k.b.x - a * 1.12, y0 + 40 * k.u])], c, 3); for (const v of [-0.8, -0.35, 0.35, 0.8]) riga(k, [[k.b.x + v * a * 0.9, y0 + 60 * k.u], [k.b.x + v * a * 1.7, y1 - 4 * k.u]], 2, shade(c, 0.62)); };
+/** Ciò che sta sulla testa e la segue in ogni movimento: cuffie, cornetta del telefono all'orecchio. */
+const inTesta = ({ p, o, t, u }: K) => {
+  const HH = t.giu - t.su, cy = (t.su + t.giu) / 2;
+  if (o.cuffie) {
+    p.band(Array.from({ length: 25 }, (_, i): P2 => { const q = Math.PI * (1 - i / 24); return [t.x + Math.cos(q) * t.a * 1.08, cy - Math.sin(q) * HH * 0.57]; }), "#23252b", 9 * u, 2 * u, "round");
+    for (const s of [-1, 1]) { p.ell(t.x + s * t.a * 1.05, cy, 15 * u, 25 * u, "#8e2430", 3 * u); p.ell(t.x + s * t.a * 1.14, cy, 6 * u, 12 * u, "#e5b23c", 1.5 * u); }
+  }
+  if (o.cornetta) { // rossa e grande, con i due capi ben staccati: orecchio in alto, bocca in basso
+    const x = t.x + 0.66 * HH, y = t.giu - 0.3 * HH, su: P2 = [x - 14 * u, y - 46 * u], giu: P2 = [x - 44 * u, y + 34 * u];
+    p.stroke(Array.from({ length: 30 }, (_, k): P2 => [giu[0] + k * 1.2 * u + Math.sin(k * 1.7) * 5 * u, giu[1] + 8 * u + k * 4 * u]), 2.4 * u, "#1f2124");
+    p.band(curva(su, [x + 26 * u, y + 2 * u], giu), "#d8352a", 13 * u, 3 * u, "round");
+    p.ell(su[0] - 4 * u, su[1] + 2 * u, 17 * u, 14 * u, "#d8352a", 3 * u); p.ell(giu[0], giu[1], 17 * u, 14 * u, "#d8352a", 3 * u);
+    p.ell(x + 6 * u, y - 2 * u, 9 * u, 9 * u, "#14101a", 0); // la mano
+  }
+};
 /** Prepara tutto prima di bodyFront: gambe col passo e, se c'è, il costume. Restituisce cosa fare dopo (elmi e visiere sopra la faccia). */
 export const vesti = (pen: Pen, o: Vestito, d: { gambe?: Parameters<typeof preparaGambe>[1]; hipX?: number; sink?: number; seed?: number; lean?: number; panno?: Panno }): (() => void) => {
   const def = o.costume ? (COSTUMI[o.costume] as Costume) : undefined, hipX = d.hipX ?? 0, sink = d.sink ?? 0;
-  if (!def && !o.mantello) { ora = null; preparaGambe(o, d.gambe, hipX, sink, d.seed); return () => {}; }
+  const testa = o.cuffie || o.cornetta;
+  if (!def && !o.mantello && !testa) { ora = null; preparaGambe(o, d.gambe, hipX, sink, d.seed); return () => {}; }
   const R = frontRig(o, d.seed), giu = R.hipY + 0.12 * R.HH + sink, su = giu - R.torsoH, k: K = { p: pen, o, u: R.u, luce: LUCE, b: { x: 300, su, giu, a: R.Ta }, t: { x: 300, su: su - R.HH, giu: su, a: 50 * R.u }, orlo: su - R.HH / 2 - 33 * R.u, bordo: [], suola: 975, base: def?.base.jacket };
   ora = { c: def ?? { base: {} }, o, k, fase: 0, occupato: false, panno: d.panno ?? { x: 0, y: 0, onda: 0, f: 0 }, da: null, braccio: mix(o.jacket, INK, 0.5), rotTesta: null };
   pen.rot = [((d.lean ?? 0) * Math.PI) / 180, 300, R.hipY + sink, hipX, 0]; if (o.mantello) disegna((q) => mantello(q, o.mantello!), k.b.su + 50 * k.u); disegna(def?.dietro); pen.rot = null;
   preparaGambe(o, d.gambe, hipX, sink, d.seed, def?.gamba && { ...def.gamba, c: def.gamba.c === PELLE ? nuda(o) : def.gamba.c === def.base.pants ? o.pants : def.gamba.c });
-  return () => { if (!ora) return; if (def?.sopra && ora.rotTesta !== undefined) { pen.rot = ora.rotTesta; disegna(def.sopra); pen.rot = null; } ora = null; };
+  return () => { if (!ora) return; if (ora.rotTesta !== undefined) { pen.rot = ora.rotTesta; disegna(def?.sopra); if (testa) disegna(inTesta); pen.rot = null; } ora = null; };
 };

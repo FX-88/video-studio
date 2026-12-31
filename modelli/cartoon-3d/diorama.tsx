@@ -136,6 +136,13 @@ const giornale = (p: Pen, o: Outfit, [xr, y]: P2, [xl]: P2) => {
 };
 
 type Disegno = FrontOpts & { gambe?: Gambe; panno?: Panno };
+/** Dove va la mano che regge la cornetta: all'orecchio, ruotata insieme a busto e testa. */
+const allOrecchio = (o: Outfit, q: Disegno): P2 => {
+  const R = frontRig(o, q.seed), chin = R.chin + (q.sink ?? 0), A = (((q.tilt ?? 0) + (q.lean ?? 0)) * Math.PI) / 180;
+  const ruota = ([x, y]: P2, a: number, [cx, cy]: P2): P2 => [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)];
+  const perno = ruota([300, chin], A, [300, R.hipY + (q.sink ?? 0)]), p = ruota([300 + 0.66 * R.HH, chin - 0.3 * R.HH], A + ((q.headTilt ?? 0) * Math.PI) / 180, [300, chin]);
+  return [p[0] + perno[0] - 300 + (q.hipX ?? 0), p[1] + perno[1] - chin];
+};
 /** Ombra morbida sotto i piedi: è ciò che incolla la figura al terreno. */
 let MACCHIA: THREE.Texture | null = null;
 const macchia = () => { if (MACCHIA) return MACCHIA; const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!, s = g.createRadialGradient(64, 64, 4, 64, 64, 64); s.addColorStop(0, "rgba(20,12,24,.75)"); s.addColorStop(0.45, "rgba(20,12,24,.4)"); s.addColorStop(1, "rgba(20,12,24,0)"); g.fillStyle = s; g.fillRect(0, 0, 128, 128); return (MACCHIA = new THREE.CanvasTexture(c)); };
@@ -154,8 +161,11 @@ class Carta extends Card {
     const k = 1 / (1 + m.y * 2.2); this.ombra.position.set(x - Math.sin(a) * 0.75 * scala, y + 0.012, z + 0.04); this.ombra.rotation.y = this.mesh.rotation.y; this.ombra.scale.set(scala * (0.75 + 0.25 * k + Math.abs(Math.sin(a)) * 0.9), 1, scala); (this.ombra.material as THREE.MeshBasicMaterial).opacity = k;
   }
   draw(opzioni: Disegno) {
+    let chi = this.o as Vestito;
+    // la cornetta del kit, in mano, non si riconosce: al suo posto una rossa all'orecchio
+    if (opzioni.prop === "phone") { chi = { ...chi, cornetta: true }; opzioni = { ...opzioni, prop: null, handR: allOrecchio(chi, opzioni) }; }
     const legge = opzioni.prop === "newspaper";
-    if (!this.liscia && !legge && !(this.o as Vestito).costume && !(this.o as Vestito).mantello) { if (JSON.stringify(opzioni) !== this.key) vesti(new Pen(this.cv.getContext("2d")!), this.o, { ...opzioni, gambe: opzioni.gambe }); return super.draw(opzioni); } // con il giornale la giacca è comunque liscia: la stoffa finirebbe sulla carta
+    if (!this.liscia && !legge && !chi.costume && !chi.mantello && !chi.cuffie && !chi.cornetta) { if (JSON.stringify(opzioni) !== this.key) vesti(new Pen(this.cv.getContext("2d")!), this.o, { ...opzioni, gambe: opzioni.gambe }); return super.draw(opzioni); } // con il giornale la giacca è comunque liscia: la stoffa finirebbe sulla carta
     const chiave = JSON.stringify(opzioni);
     if (chiave === this.key) return;
     this.key = chiave;
@@ -163,7 +173,7 @@ class Carta extends Card {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height);
     g.setTransform(k, 0, 0, k, 0, this.cv.height - 1000 * k);
     const mani = maniGiornale(this.o, opzioni.hipX, opzioni.lean);
-    const penna = new Pen(g), dopo = vesti(penna, this.o, opzioni); bodyFront(penna, this.o, legge ? { ...opzioni, prop: null, ...mani } : opzioni); dopo();
+    const penna = new Pen(g), dopo = vesti(penna, chi, opzioni); bodyFront(penna, this.o, legge ? { ...opzioni, prop: null, ...mani } : opzioni); dopo();
     if (legge) giornale(new Pen(g), this.o, mani.handR!, mani.handL!);
     g.setTransform(1, 0, 0, 1, 0, 0);
     // Margine di carta bianca e bordo tagliato, come nell'originale.
@@ -209,6 +219,13 @@ const Dentro: React.FC<Proprieta & { inizio: number }> = ({ n, durata, costruisc
     const finestre: THREE.Object3D[] = []; m.traverse((o) => { if (o.userData.vano) finestre.push(o); });
     const F = finestre.length ? ricca?.finestra : undefined;
     if (F) { sole.position.set(...F.sole).multiplyScalar(2); sole.intensity = F.forza; diffusa.intensity = F.riempi; }
+    let astro: number[] | undefined; m.traverse((o) => { if (o.userData.astro) astro = o.userData.astro; });
+    if (astro && !F) {
+      const [x, y, z] = astro, piano = Math.hypot(x, z);
+      // stessa direzione del disco disegnato; l'altezza è alzata (45°, al tramonto 12°) o le ombre coprirebbero tutto
+      sole.position.set(x, piano * (y < 12 ? 0.22 : 1), z).normalize().multiplyScalar(22);
+      if (!ricca) { const schiarita = new THREE.DirectionalLight("#eef4ff", 1.1); schiarita.position.set(-2, 3, 8); m.add(schiarita, schiarita.target); }
+    }
     if (ricca) {
       sole.shadow.radius = 3.5;
       const [da, tinta, forza] = ricca.dietro, dietro = new THREE.DirectionalLight(tinta, forza), davanti = new THREE.DirectionalLight("#ffe2c4", F?.davanti ?? ricca.davanti);
