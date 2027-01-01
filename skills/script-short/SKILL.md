@@ -12,7 +12,7 @@ Argomento: `$ARGUMENTS`. Se c'è, usalo subito senza domande.
 
 **Lingua:** quella indicata con `--lang`, altrimenti `lingua` del profilo (italiano, inglese, spagnolo, francese, tedesco, portoghese). Tutto ciò che sente o legge il pubblico è in quella lingua, scritto direttamente e non tradotto; le fonti possono essere in qualsiasi lingua. Con l'utente parla nella sua. Passa `--lang` a ogni comando `voce`.
 
-1. Leggi `${CLAUDE_PLUGIN_DATA}/profile.md`. Se non esiste, proponi `/setup` e fermati. Non chiedere nulla che il profilo contiene già: nicchia, pubblico, obiettivo e durata vengono da lì.
+1. Leggi `${CLAUDE_PLUGIN_DATA}/profile.md`. Se non esiste, proponi `/setup` e fermati. Non chiedere nulla che il profilo contiene già: nicchia, pubblico, obiettivo e durata vengono da lì. Se esiste `${CLAUDE_PLUGIN_DATA}/channel-lessons.md`, leggilo e usalo come dice `modelli/script.md`.
 2. Leggi `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/sub-skills/shorts.md` e i riferimenti che indica, in `${CLAUDE_PLUGIN_ROOT}/vendor/claude-youtube/skills/claude-youtube/references/`. Segui la sua struttura: gancio in 1-3 secondi, cambio visivo almeno ogni 3 secondi, finale che si ricollega all'inizio. Poi leggi `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`, che prevale: patto, apertura, corpo.
 3. Fai la ricerca. Ogni dato o affermazione verificabile va in `sources.md` con link. Preferisci fonti primarie; se due fonti non concordano, scrivilo. Senza fonte, l'affermazione esce dallo script.
 4. Prima di consegnare rifai la prova dell'apertura: quattro sì, altrimenti riscrivila.

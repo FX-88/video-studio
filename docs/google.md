@@ -96,6 +96,7 @@ The keys stay on your computer, in the plugin's data folder, readable only by yo
 
 The first time, it looks for the video on your channel by title and length and asks you to confirm. Then it writes `retention.md` in that folder: where viewers left, on which sentence and scene, likely causes, the searches that brought them, what to try next.
 
+- It also keeps a short list of lessons, `channel-lessons.md` in the plugin's data folder, that the script commands read before writing the next video. Videos with fewer than 500 views add nothing to it. You can edit or delete it.
 - The graph arrives a few days after publishing. Below 500 views, treat the results as hints.
 - The published video must be as long as the one in the folder. If you cut it in another program, times no longer match.
 - Videos delivered before version 0.6.0 lack the timing data: use their work folder in `video-projects/` instead.
@@ -210,6 +211,7 @@ Le chiavi restano sul tuo computer, nella cartella dati del plugin, leggibili so
 
 La prima volta cerca il video sul tuo canale per titolo e durata e ti chiede conferma. Poi scrive `retention.md` in quella cartella: dove il pubblico se n'è andato, su quale frase e scena, le cause probabili, le ricerche che l'hanno portato lì, cosa provare dopo.
 
+- Tiene anche un breve elenco di lezioni, `channel-lessons.md` nella cartella dati del plugin, che i comandi di script leggono prima di scrivere il video successivo. I video sotto le 500 visualizzazioni non aggiungono nulla. Puoi modificarlo o cancellarlo.
 - Il grafico arriva qualche giorno dopo la pubblicazione. Sotto le 500 visualizzazioni, considera i risultati solo indizi.
 - Il video pubblicato deve durare quanto quello nella cartella. Se l'hai tagliato in un altro programma, i tempi non corrispondono più.
 - I video consegnati prima della versione 0.6.0 non hanno i dati sui tempi: usa la loro cartella di lavoro in `video-projects/`.

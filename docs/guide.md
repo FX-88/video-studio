@@ -97,7 +97,7 @@ To make a topic available again: `/ideas-save --forget "pigeons"` for one, `/ide
 | Command | What changes | What stays |
 |---|---|---|
 | `/setup --niche "cooking"` | niche and audience; it asks whether tone, goal and topics to avoid are still right | language, voice, format, topics already used |
-| `/setup --reset` | profile and topics already used are cleared; document, ideas sheet and YouTube are disconnected; then the questions start again | videos, your Google files, your YouTube channel, downloaded voices, music and libraries |
+| `/setup --reset` | profile, topics already used and channel lessons are cleared; document, ideas sheet and YouTube are disconnected; then the questions start again | videos, your Google files, your YouTube channel, downloaded voices, music and libraries |
 
 - **Old ideas:** with an ideas sheet, `--niche` lists the `to do` ones that no longer fit and asks whether to set them to `on hold`. Otherwise `/full-generation` would pick them first.
 - **Google document:** if you use one, write the new niche there too, or the next `/setup --refresh` will offer the old one again.
@@ -351,7 +351,7 @@ How the app works is explained in [Claude's documentation](https://code.claude.c
 | `/channel-competitor` | compares competitors and finds gaps |
 | `/channel-monetize` | income sources suited to size and niche |
 | `/channel-repurpose` | turns a finished video into other content |
-| `/channel-retention` | where viewers leave a published video, on which sentence and scene, and what to try next; needs Google access |
+| `/channel-retention` | where viewers leave a published video, on which sentence and scene, and what to try next; keeps lessons that the next scripts read; needs Google access |
 | `/channel-analytics` | your private YouTube statistics; needs Google access |
 | `/channel-upload` | uploads to YouTube, only after you confirm; needs Google access |
 | `/channel-replies` | drafts replies to comments and sends them one by one after you confirm; needs Google access |
@@ -549,7 +549,7 @@ Per rendere di nuovo disponibile un argomento: `/ideas-save --forget "pigeons"` 
 | Comando | Cosa cambia | Cosa resta |
 |---|---|---|
 | `/setup --niche "cucina"` | nicchia e pubblico; chiede se tono, obiettivo e argomenti da evitare vanno ancora bene | lingua, voce, formato, argomenti già usati |
-| `/setup --reset` | svuota profilo e argomenti già usati; scollega documento, foglio delle idee e YouTube; poi rifà le domande | video, i tuoi file Google, il tuo canale YouTube, voci, musica e librerie scaricate |
+| `/setup --reset` | svuota profilo, argomenti già usati e lezioni del canale; scollega documento, foglio delle idee e YouTube; poi rifà le domande | video, i tuoi file Google, il tuo canale YouTube, voci, musica e librerie scaricate |
 
 - **Idee vecchie:** se usi il foglio, `--niche` elenca quelle `to do` che non c'entrano più e chiede se metterle `on hold`. Altrimenti `/full-generation` le sceglierebbe per prime.
 - **Documento Google:** se lo usi, scrivi anche lì la nuova nicchia, o il prossimo `/setup --refresh` riproporrà la vecchia.
@@ -803,7 +803,7 @@ In tutto 43: 42 comandi e una skill interna.
 | `/channel-competitor` | confronta i concorrenti e trova spazi liberi |
 | `/channel-monetize` | fonti di guadagno adatte a dimensione e nicchia |
 | `/channel-repurpose` | ricava altri contenuti da un video finito |
-| `/channel-retention` | dove il pubblico abbandona un video pubblicato, su quale frase e scena, e cosa provare; serve l'accesso Google |
+| `/channel-retention` | dove il pubblico abbandona un video pubblicato, su quale frase e scena, e cosa provare; tiene le lezioni che i prossimi script leggono; serve l'accesso Google |
 | `/channel-analytics` | le tue statistiche YouTube private; serve l'accesso Google |
 | `/channel-upload` | carica su YouTube, solo dopo la tua conferma; serve l'accesso Google |
 | `/channel-replies` | prepara risposte ai commenti e le invia una per una dopo la tua conferma; serve l'accesso Google |

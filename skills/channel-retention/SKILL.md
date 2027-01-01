@@ -25,6 +25,8 @@ Per `$ARGUMENTS`. `VS` = `"${CLAUDE_PLUGIN_ROOT}/scripts/vs" "${CLAUDE_PLUGIN_DA
    - parole chiave da riusare e da provare;
    - massimo 3 cose da provare nel prossimo video.
 
-Se `pochi_dati` è vero (meno di 500 visualizzazioni), scrivilo all'inizio: indizi, non conclusioni. Un solo video non basta mai per una regola: proponi prove, non leggi. Non modificare script, profilo o altri video, e non cambiare il video pubblicato.
+6. **Lezioni del canale.** Aggiorna `${CLAUDE_PLUGIN_DATA}/channel-lessons.md` (crealo se manca), nella lingua dell'utente: è ciò che leggerà chi scrive i prossimi script. Solo cose da fare o evitare in apertura, ritmo, testi e immagini, non argomenti. Una riga l'una: lezione · prova (video, visualizzazioni, data dei dati, calo) · `da provare` (un video) o `ripetuta` (due o più). Unisci i doppioni, togli quelle smentite dai dati nuovi, al massimo 10 righe. Mai copiarci titoli, ricerche o commenti. Con `pochi_dati` non aggiungere nulla e dillo: sarebbe rumore che guida tutti i video successivi.
+
+Se `pochi_dati` è vero (meno di 500 visualizzazioni), scrivilo all'inizio: indizi, non conclusioni. Un solo video non basta mai per una regola: proponi prove, non leggi. Oltre a questi due file, non modificare script, profilo o altri video, e non cambiare il video pubblicato.
 
 Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

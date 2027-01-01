@@ -14,4 +14,6 @@ argument-hint: "[--days 28] [--video ID] [--shorts]"
 
 Analizza seguendo i passi 3 e 4 di `${CLAUDE_PLUGIN_ROOT}/vendor/tyler-skills/yt-analytics/SKILL.md`, con questi adattamenti: brevi e lunghi sempre separati; confronti con la media del canale; massimo 3 consigli, ognuno legato a un dato; niente riferimenti al canale dell'autore. Con meno di 10 video o 1.000 visualizzazioni di' che i dati sono troppo pochi per trarre conclusioni.
 
+Se un confronto tra video dice qualcosa su come scrivere i prossimi, e i dati bastano, aggiungilo a `${CLAUDE_PLUGIN_DATA}/channel-lessons.md` con le regole del punto 6 di `/channel-retention`.
+
 Non modificare i file del plugin (`${CLAUDE_PLUGIN_ROOT}`): se trovi un errore, segnalalo all'utente.

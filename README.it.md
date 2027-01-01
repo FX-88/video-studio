@@ -398,9 +398,9 @@ Open source con [licenza MIT](LICENSE): puoi usare, modificare, condividere e ve
 - `/setup` con un vero documento Google e `/ideas-save` come comando: provati con connettori simulati, su documenti e fogli compilati bene e male. Il foglio delle idee è stato invece creato, scritto e letto su un vero account Google.
 - `/setup --niche` e `/setup --reset` dentro Claude: il reset è stato provato su dati inventati, le vecchie idee del foglio mai.
 - Consegna su Google Drive reale, aggiornamento automatico del foglio delle idee a fine video, Canva (`/thumb-canva`, `/canva-visuals`).
-- `/channel-retention` e `/setup --google` con un account vero: provati i calcoli su grafici inventati e il comando con un canale finto.
+- `/channel-retention` su un video vero con il grafico di permanenza, e le lezioni del canale che i prossimi script leggono: provati i calcoli su grafici inventati e il comando con un canale finto. L'accesso è stato provato con un account vero.
 - `--long-video` a durata piena, 8-9 minuti: provato fino a 3 minuti e 10.
-- `/channel-analytics`, `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
+- `/channel-analytics` su un canale con dati sufficienti (ha letto un canale vero ancora senza statistiche); `/channel-upload`, `/channel-replies` con un account vero: provati i controlli e il blocco senza conferma.
 - TikTok con una chiave Apify.
 - Una serie A/B di più puntate e un video stickman più lungo di un minuto: completati un video cartoon di 63 secondi e uno a lavagna di 22, con tutti i controlli tecnici superati. `/full-generation --style stickman-cartoon` non è mai stato eseguito dall'inizio alla fine.
 - `/cutout-video`: un video verticale completo di 31 secondi, con tutti i controlli tecnici superati ma senza il voto del giudice. In 16:9 solo una scena di prova.

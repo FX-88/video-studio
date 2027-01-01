@@ -50,13 +50,14 @@ class Profilo(unittest.TestCase):
                 (d / c).mkdir()
             for f in ("google/client.json", "google/token-upload.json", "google/token-comments.json", "comments/drafts.json", "music/brano.mp3"):
                 (d / f).write_text("x", encoding="utf-8")
+            (d / "channel-lessons.md").write_text("x", encoding="utf-8")
             (d / "topics.json").write_text(json.dumps([{"argomento": "a"}, {"argomento": "b"}]), encoding="utf-8")
             profilo.salva({**BASE, "foglio_idee": "https://esempio"})
             file = lambda: {str(f.relative_to(d)) for f in d.rglob("*") if f.is_file() and f.suffix != ".lock"}
             prima, r = file(), profilo.azzera(False)
             self.assertEqual((r["argomenti_usati"], r["scollega"], file()), (2, ["foglio_idee", "youtube"], prima))
             copia = Path(profilo.azzera(True)["copia"]).relative_to(d)
-            self.assertEqual(file(), {"google/client.json", "music/brano.mp3", *(f"{copia}/{n}" for n in ("profile.md", "topics.json", "comments/drafts.json"))})
+            self.assertEqual(file(), {"google/client.json", "music/brano.mp3", *(f"{copia}/{n}" for n in ("profile.md", "topics.json", "channel-lessons.md", "comments/drafts.json"))})
             self.assertEqual(profilo.leggi(), {})
             self.assertNotIn("copia", profilo.azzera(True))  # niente da togliere: nessuna copia vuota
             profilo.salva(BASE)

@@ -47,7 +47,7 @@ Con `--question` l'argomento è la domanda. Se non è scritta, con o senza `--au
 
 1. Scrivi il patto in `C/script/brief.md`, come nel punto 1 di `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`. Se l'argomento è un'idea precisa, la promessa è quella: non allargarla.
    **Con `--question`, prima di scrivere** verifica la domanda come dice il punto 1 di `${CLAUDE_PLUGIN_ROOT}/modelli/script-question.md` e scrivi verdetto e fonti in `C/script/check.md` (se l'hai già verificata nella fase 1, scrivi solo il file). Con `unclear` per una domanda scritta dall'utente: fermati e proponine un'altra. Agli scrittori dai quel file di regole e il verdetto, che non si cambia. Lo script scelto ha in `script.md` la traduzione nella lingua dell'utente, se è diversa. I tre scrittori si distinguono per protagonista, situazione e gancio, non per le strade qui sotto.
-2. Tre agenti `video-studio:script-writer` in parallelo, stesso argomento e stesso patto, cartelle `C/script/1`, `2`, `3`. Cambia solo la strada:
+2. Tre agenti `video-studio:script-writer` in parallelo, stesso argomento e stesso patto, cartelle `C/script/1`, `2`, `3`. Se esiste `${CLAUDE_PLUGIN_DATA}/channel-lessons.md`, dai a tutti e tre il percorso: lo usano come dice `modelli/script.md`. Cambia solo la strada:
    - 1 **diretto**: la risposta, il fatto o il metodo, un passo dopo l'altro;
    - 2 **controcorrente**: ciò che quasi tutti credono o sbagliano, smontato con prove;
    - 3 **caso concreto**: una persona, un episodio o un esperimento, con tensione e soluzione.

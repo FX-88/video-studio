@@ -400,9 +400,9 @@ Open source under the [MIT licence](LICENSE): you can use, change, share and sel
 - `/setup` with a real Google document and `/ideas-save` as a command: tested with simulated connectors, on well and badly filled documents and sheets. The ideas sheet itself was created, written and read on a real Google account.
 - `/setup --niche` and `/setup --reset` inside Claude: the reset was tested on made-up data, the sheet's old ideas never.
 - Delivery to a real Google Drive, updating the ideas sheet by itself at the end of a video, Canva (`/thumb-canva`, `/canva-visuals`).
-- `/channel-retention` and `/setup --google` with a real account: the calculations were tested on made-up graphs and the command with a fake channel.
+- `/channel-retention` on a real video with a retention graph, and the channel lessons that the next scripts read: the calculations were tested on made-up graphs and the command with a fake channel. Signing in was tested with a real account.
 - `--long-video` at full length, 8-9 minutes: tested up to 3 minutes 10.
-- `/channel-analytics`, `/channel-upload`, `/channel-replies` with a real account: only the checks and the block without confirmation were tested.
+- `/channel-analytics` on a channel with enough data (it read a real channel with no statistics yet); `/channel-upload`, `/channel-replies` with a real account: only the checks and the block without confirmation were tested.
 - TikTok with an Apify key.
 - An A/B series with several episodes, and a stickman video longer than a minute: a 63-second cartoon video and a 22-second whiteboard one were completed, with all technical checks passed. `/full-generation --style stickman-cartoon` has never been run from start to finish.
 - `/cutout-video`: one complete 31-second vertical video, with all technical checks passed but no judge's score. In 16:9 only a sample scene.

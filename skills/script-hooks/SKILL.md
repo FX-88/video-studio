@@ -6,7 +6,7 @@ argument-hint: "[argomento o cartella dello script]"
 
 # /script-hooks
 
-Per `$ARGUMENTS`. Leggi `hooks.md` e la sezione "Hook score" di `script-rules.md` in `${CLAUDE_PLUGIN_ROOT}/vendor/studio-script/skills/studio-script/references/`. Usa solo la modalità `hook`. Prima leggi `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`, che prevale: patto, apertura secondo il contenuto, prova dell'apertura.
+Per `$ARGUMENTS`. Leggi `hooks.md` e la sezione "Hook score" di `script-rules.md` in `${CLAUDE_PLUGIN_ROOT}/vendor/studio-script/skills/studio-script/references/`. Usa solo la modalità `hook`. Prima leggi `${CLAUDE_PLUGIN_ROOT}/modelli/script.md`, che prevale: patto, apertura secondo il contenuto, prova dell'apertura. Se esiste `${CLAUDE_PLUGIN_DATA}/channel-lessons.md`, leggilo e usalo come dice quel file.
 
 **Adattamenti, prevalgono sull'originale:**
 - `voice.md` e `swipe.md` non servono: pubblico, tono e nicchia vengono da `${CLAUDE_PLUGIN_DATA}/profile.md`. Nessuna domanda, nessun servizio esterno.

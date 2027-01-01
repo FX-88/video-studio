@@ -122,7 +122,7 @@ def azzera(conferma: bool) -> dict:
     dati = percorso().parent
     with coda("topics"):
         argomenti, accessi, vecchi = dati / "topics.json", sorted((dati / "google").glob("token-*.json")), leggi()
-        da_parte = [f for f in (percorso(), argomenti, dati / "comments") if f.exists()]
+        da_parte = [f for f in (percorso(), argomenti, dati / "channel-lessons.md", dati / "comments") if f.exists()]
         r = {"nicchia": vecchi.get("nicchia"), "argomenti_usati": len(leggi_json(argomenti)) if argomenti.exists() else 0,
              "scollega": [k for k in ("documento", "foglio_idee") if vecchi.get(k, "nessuno") != "nessuno"] + (["youtube"] if accessi else []),
              "da_parte": [f.name for f in da_parte]}
